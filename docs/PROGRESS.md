@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:30:15Z
+heartbeat: 2026-12-18T23:32:32Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -54,3 +54,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T23:18:29Z run-20261218T2103Z: Gibbs sampler for the backlog; US forecasts split into two shards
 - 2026-12-18T23:21:29Z run-20261218T2103Z: report prose pass; US forecasts 157 of 323
 - 2026-12-18T23:30:15Z run-20261218T2103Z: US forecasts 244 of 323; FinBERT through 2012
+- 2026-12-18T23:32:32Z run-20261218T2103Z: worker restarted; jobs resumed (US 263 of 323, FinBERT through 2013)
