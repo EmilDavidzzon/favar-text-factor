@@ -2,27 +2,30 @@
 
 This is the list for the Phase 2 checkpoint in `docs/SPEC.md`: gaps, breaks, short series and every judgment call behind the Swedish panel, plus a proposal for the policy indicator. Nothing has been modelled on Swedish data. The numbers come from `reports/sweden_panel_summary.md` and `reports/results/sweden_panel_series.csv`, both written by `python -m src.panel.run_sweden_panel`. The series list, with a one-line reason per transformation, is `config/series_sweden.yaml`. All data were downloaded on 18 December 2026.
 
-## Decisions for Emil
+Status: closed on 18 December 2026 by the unattended run under `docs/RUNBOOK.md`, without Emil's sign-off. Each open item was settled by the runbook's decision protocol (its section 4; rule 1 means the runbook or the decisions log settles it, rule 2 follows the paper, rule 5 takes the more conservative option). The table gives the answer and the rule. The sections below keep the analysis written for the checkpoint, with the decisions added where they change something. The frozen panel is recorded in `reports/results/sweden_panel_freeze.json`.
 
-| # | decision | proposal | section |
-|---|---|---|---|
-| 1 | Policy indicator | 2-year government bond yield as the main indicator, the policy rate as the robustness run | 11 |
-| 2 | Sample start | Keep 2001-02 (308 months, 98 series). The alternative, 2005-10, gives 252 months and 104 series | 2 |
-| 3 | Survey series | Keep the ten EC survey series added after Eurostat came back; alternatives listed but not fetched | 8 |
-| 4 | Tax changes in 2026 | Keep the CPI-type series as published and note the April and July 2026 tax effects; constant-tax totals exist as an alternative | 6 |
-| 5 | Residual seasonality in one survey series | Leave the EC's adjustment as it is | 5 |
-| 6 | No stock market series | Accept the gap, or approve another source | 9 |
-| 7 | Slow/fast split | As in the appendix table, following BBE's appendix by analogy | 4 |
-| 8 | Seasonal adjustment rule | STL only where an F-test finds seasonality, with the look-ahead caveat for Phase 5 | 5 |
+## Decisions
+
+| # | item | proposal at the checkpoint | decision (rule) | section |
+|---|---|---|---|---|
+| 1 | Policy indicator | 2-year government bond yield, policy rate as robustness | 2-year government bond yield (GVB_2Y), by the runbook's test: the 12-month T-bill covers 36% of the sample (it ends in 2010-10) and fails; the 2-year yield covers all of it and moves in all 87 months from 2015-02 to 2022-04. Robustness: the policy rate, and the 12-month T-bill on 2001-02 to 2010-09 (rule 1) | 11 |
+| 2 | Sample start | 2001-02; alternative 2005-10 | 2001-02 main (99 series, 308 months); 2005-01 robustness (105 series, 261 months) (rule 1) | 2 |
+| 3 | Survey series | keep the ten EC series; alternatives listed | kept; no alternative source fetched (rule 5) | 8 |
+| 4 | Tax changes in 2026 | keep published series, note the two months | CPIF at constant taxes (CPIF-CT, SCB table KPIFKS2020) added to the panel; the forecast target stays CPIF (rule 1) | 6 |
+| 5 | Residual seasonality in one survey series | leave the EC's adjustment | EC survey balances are not adjusted again (rule 1) | 5 |
+| 6 | No stock market series | accept the gap or approve a source | OECD monthly share price index for Sweden from FRED (SPASTT01SEM661N), complete over the sample, added as fast with tcode 5 (rule 1) | 9 |
+| 7 | Slow/fast split | BBE's appendix by analogy | as proposed (rule 2) | 4 |
+| 8 | Seasonal adjustment rule | STL where the F-test finds seasonality | kept (rule 1); how STL is handled inside forecast windows is decided in Phase 5 | 5 |
 
 ## 1. Sources
 
 | source | used for | access | series |
 |---|---|---|---|
-| SCB, PxWeb API v1 (api.scb.se) | output, labour, housing, trade, money, prices | 29 tables, one query per table, paced at one call per 1.1 s | 73, three of them spliced from two tables each |
+| SCB, PxWeb API v1 (api.scb.se) | output, labour, housing, trade, money, prices | 30 tables (incl. CPIF-CT, added at closing), one query per table, paced at one call per 1.1 s | 74, three of them spliced from two tables each |
 | SCB, PxWeb API v2 beta | table notes only (breaks, revisions) | notes saved next to the raw data | none |
 | Riksbank, SWEA API (api.riksbank.se) | policy rate, T-bills, government and mortgage bond yields, KIX, exchange rates | no key; paced at one call per 2 s; daily data averaged to months, current month dropped | 18 |
 | Eurostat, dissemination API (JSON-stat) | business and consumer surveys | three datasets, `geo=SE` | 10 |
+| FRED API (api.stlouisfed.org) | OECD share price index for Sweden (added at closing, decision 6) | key from `FRED_API_KEY`, never stored | 1 |
 | derived | spreads, computed as differences of monthly averages | | 5 |
 
 Every raw response is cached under `data/raw/<source>/2026-12-18/` with its query, and listed in `data/raw/MANIFEST.csv`. Nothing older is overwritten.
@@ -41,11 +44,13 @@ X-13ARIMA-SEATS was not available: the Census Bureau binary cannot be downloaded
 - End. 2026-09 is the last month for the two wage indexes. Of the 98 series in the panel, 51 end in 2026-11, 45 in 2026-10 and 2 in 2026-09.
 - Six series start later and are dropped by the 5% missing rule (section 7): LFS hours (2005-01), MFI loans to households and to firms (2004-01), the two MFI lending rates (2005-09) and the household deposit rate (monthly from 2005-09, sparse before).
 
-Alternative: starting in 2005-10 keeps 104 series (everything except IP food and IP chemicals, which SCB suppresses) over 252 months. It gives up 2001-02 to 2005-09, which has the 2001 slowdown and four and a half years of conventional rate changes. The six series it would add have rough stand-ins already in the panel: LFS employment for hours, M1 to M3 for loans, T-bill and mortgage bond rates for lending and deposit rates. I propose keeping 2001-02. With 13 lags, 56 extra months matter more than six series that overlap with others.
+Decision: 2001-02 is the main sample and 2005-01 the robustness sample (105 series, 261 months). The text below is the analysis written for the checkpoint.
+
+Alternative considered then: starting in 2005-10 keeps 104 series (everything except IP food and IP chemicals, which SCB suppresses) over 252 months. It gives up 2001-02 to 2005-09, which has the 2001 slowdown and four and a half years of conventional rate changes. The six series it would add have rough stand-ins already in the panel: LFS employment for hours, M1 to M3 for loans, T-bill and mortgage bond rates for lending and deposit rates. I propose keeping 2001-02. With 13 lags, 56 extra months matter more than six series that overlap with others.
 
 ## 3. Panel size and makeup
 
-106 series considered, 98 in the panel after the missing-data rule: 61 slow, 37 fast. The spec's target is 60 to 100 series. Once the policy indicator is chosen it leaves the panel, as the funds rate does in the US panel, so the factor panel will have 97 series.
+After closing: 108 series considered, 99 in the factor panel: 62 slow, 37 fast. The spec's target is 60 to 100 series. The policy indicator (the 2-year yield) is kept out of the factor panel, as the funds rate is in the US panel. At the checkpoint the counts were 106 considered and 98 in the panel; CPIF-CT and the share price index were added at closing.
 
 | group | name | in panel | considered |
 |---|---|---|---|
@@ -54,9 +59,9 @@ Alternative: starting in 2005-10 keeps 104 series (everything except IP food and
 | 3 | Housing | 1 | 1 |
 | 4 | Consumption, orders and trade | 14 | 14 |
 | 5 | Money and credit | 3 | 5 |
-| 6 | Interest and exchange rates | 23 | 26 |
-| 7 | Prices | 18 | 18 |
-| 8 | Stock market | 0 | 0 |
+| 6 | Interest and exchange rates (2-year yield excluded as the indicator) | 22 | 26 |
+| 7 | Prices | 19 | 19 |
+| 8 | Stock market | 1 | 1 |
 | 9 | Business and consumer surveys (not a FRED-MD group) | 10 | 10 |
 
 Compared with the US panel, interest and exchange rates make up a larger share (23 of 98), and housing and the stock market are thin or missing. Housing has a single series, the average purchase price of one- or two-dwelling buildings. I did not find a monthly housing starts or building permits series in SCB's database, but I did not search all of it.
@@ -112,7 +117,7 @@ Rule: use the source's seasonally adjusted series where one exists (SCB or the E
 | Effective exchange rate | KIX (SEKKIX92). The TCW index ends in 2021. | |
 | Short rates | STIBOR in the Riksbank database ends in 2020-07, so T-bills are used. The 12-month T-bill ends in 2010, so there is no 1-year rate for the whole sample. | |
 
-Tax effects in 2026. CPIF food falls 4.5% in 2026-04 (from 129.50 to 123.68). To check whether this is a tax change, I compared CPIF with SCB's CPIF at constant taxes (KPIFKS2020, fetched for this check only). In 2026-04 CPIF fell 0.59% and CPIF at constant taxes rose 0.17%, a gap of 0.76 percentage points. In 2026-07 the gap was 0.56 points. Since 2001 the monthly gap has had a standard deviation of 0.09 points, and the next-largest gaps are 0.38 points (2009-05) and 0.31 points (2001-09). So both 2026 months contain a tax change. Which taxes changed, I have not checked against an official source. The size of the April gap fits a cut in food VAT, but that is an inference from the numbers. Neither month is flagged by the outlier rule. Constant-tax versions exist for CPI, CPIF and HICP totals, not for the CPIF sub-indexes. Proposal: keep the published series and note these two months; the alternative is to use the constant-tax totals.
+Tax effects in 2026. CPIF food falls 4.5% in 2026-04 (from 129.50 to 123.68). To check whether this is a tax change, I compared CPIF with SCB's CPIF at constant taxes (KPIFKS2020, fetched for this check only). In 2026-04 CPIF fell 0.59% and CPIF at constant taxes rose 0.17%, a gap of 0.76 percentage points. In 2026-07 the gap was 0.56 points. Since 2001 the monthly gap has had a standard deviation of 0.09 points, and the next-largest gaps are 0.38 points (2009-05) and 0.31 points (2001-09). So both 2026 months contain a tax change. Which taxes changed, I have not checked against an official source. The size of the April gap fits a cut in food VAT, but that is an inference from the numbers. Neither month is flagged by the outlier rule. Constant-tax versions exist for CPI, CPIF and HICP totals, not for the CPIF sub-indexes. Decision 4: CPIF-CT is added to the panel next to CPIF (STL applied, F = 16.1), and CPIF stays the forecast target.
 
 ## 7. Gaps, short series and dropped series
 
@@ -176,7 +181,7 @@ Possible alternatives or additions, none fetched, for Emil to decide on:
 
 ## 9. Gaps that cannot be filled from the three sources
 
-- Stock market (FRED-MD group 8). Neither SCB nor the Riksbank publishes a Swedish stock index, and Eurostat's catalogue (searched for share and stock price datasets on 18 December 2026) has none. Options: accept the gap; ask whether the ECB Data Portal carries a Swedish index (not checked); or approve a source such as Nasdaq OMX Stockholm, whose index data would need permission.
+- Stock market (FRED-MD group 8). Filled at closing with the OECD share price index from FRED (decision 6). The checkpoint text: neither SCB nor the Riksbank publishes a Swedish stock index, and Eurostat's catalogue (searched for share and stock price datasets on 18 December 2026) has none. Options: accept the gap; ask whether the ECB Data Portal carries a Swedish index (not checked); or approve a source such as Nasdaq OMX Stockholm, whose index data would need permission.
 - Housing beyond prices (section 3).
 - A 1-year interest rate for the whole sample (section 6).
 
@@ -235,7 +240,18 @@ Correlation of this month's change with the change in the policy rate over the n
 
 There is no 1-year yield for the whole sample (the 12-month T-bill ends in 2010).
 
-### Proposal
+### Decision
+
+Settled by the runbook's rule (section 5 of `docs/RUNBOOK.md`): take the first candidate, in the order 12-month T-bill, 2-year government bond yield, with at least 95% coverage of the sample and non-zero monthly changes in at least 80% of the months from 2015-02 to 2022-04.
+
+| candidate | first | last | coverage | moving share 2015-02 to 2022-04 | passes |
+|---|---|---|---|---|---|
+| 12-month T-bill (SETB12MBENCH) | 1990-01 | 2010-10 | 0.36 | no data | no |
+| 2-year government bond (SEGVB2YC) | 1990-01 | 2026-11 | 1.00 | 1.00 | yes |
+
+The indicator is the 2-year government bond yield. Robustness runs: the policy rate as indicator, and the 12-month T-bill over 2001-02 to 2010-09, the only span it covers. The runbook's basis: Gertler and Karadi (2015) for a roughly one-year yield under forward guidance, Riksbank Working Paper 445 for the warning that Swedish 2-year rates move with euro-area news, and the absence of a published Swedish shadow rate series. The choice was frozen before any Swedish impulse response was computed. Results are in `reports/results/sweden_policy_rule.csv`.
+
+### Proposal at the checkpoint
 
 Main indicator: the 2-year government bond yield. Robustness: the policy rate. The reason is the spec's question, what a Riksbank policy shock does. With the policy rate, seven of the 25 years carry almost no policy variation, and the policy that did happen in those years is assigned to other shocks. The 2-year yield sees more of it, at the cost of a noisier shock.
 
@@ -332,7 +348,7 @@ Whichever is chosen leaves the factor panel, and the spreads against the policy 
 | TB_1M | Treasury bill, 1 month | riksbank | 1 | none | fast | 1990-01 | yes |
 | TB_3M | Treasury bill, 3 months | riksbank | 1 | none | fast | 1990-01 | yes |
 | TB_6M | Treasury bill, 6 months | riksbank | 1 | none | fast | 1990-01 | yes |
-| GVB_2Y | Government bond, 2 years | riksbank | 1 | none | fast | 1990-01 | yes |
+| GVB_2Y | Government bond, 2 years | riksbank | 1 | none | fast | 1990-01 | indicator |
 | GVB_5Y | Government bond, 5 years | riksbank | 1 | none | fast | 1990-01 | yes |
 | GVB_7Y | Government bond, 7 years | riksbank | 1 | none | fast | 1990-01 | yes |
 | GVB_10Y | Government bond, 10 years | riksbank | 1 | none | fast | 1990-01 | yes |
@@ -361,6 +377,7 @@ Whichever is chosen leaves the factor panel, and the spreads against the policy 
 |---|---|---|---|---|---|---|---|
 | CPI | CPI | scb | 5 | STL | slow | 1980-01 | yes |
 | CPIF | CPIF (fixed interest rate) | scb | 5 | STL | slow | 1987-01 | yes |
+| CPIF_CT | CPIF at constant taxes (CPIF-CT) | scb | 5 | STL | slow | 1987-01 | yes |
 | CPIF_XE | CPIF excluding energy | scb | 5 | STL | slow | 1987-01 | yes |
 | HICP | HICP | scb | 5 | STL | slow | 1996-01 | yes |
 | CPIF_SERV | CPIF services excl. capital stock | scb | 5 | STL | slow | 1987-01 | yes |
@@ -377,6 +394,12 @@ Whichever is chosen leaves the factor panel, and the spreads against the policy 
 | PPI_CAG | PPI capital goods | scb | 5 | STL tested, not applied | slow | 1990-01 | yes |
 | PPI_COG | PPI consumer goods | scb | 5 | STL tested, not applied | slow | 1990-01 | yes |
 | PPI_NRG | PPI energy | scb | 5 | STL | slow | 1990-01 | yes |
+
+**8. Stock market**
+
+| id | series | source | tcode | SA | speed | first | in panel |
+|---|---|---|---|---|---|---|---|
+| SHARE_PRICES | Share prices, all shares, Sweden (OECD, 2015=100) | fred | 5 | none | fast | 1950-01 | yes |
 
 **9. Business and consumer surveys**
 

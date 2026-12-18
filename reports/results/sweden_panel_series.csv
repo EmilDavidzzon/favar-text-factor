@@ -55,7 +55,7 @@ POLICY_RATE,Riksbank policy rate,6,riksbank,none,1,fast,rate in levels,1994-06,2
 TB_1M,"Treasury bill, 1 month",6,riksbank,none,1,fast,rate in levels,1990-01,2026-11,,,,,,,,0,0.0,True
 TB_3M,"Treasury bill, 3 months",6,riksbank,none,1,fast,rate in levels,1990-01,2026-11,,,,,,,,0,0.0,True
 TB_6M,"Treasury bill, 6 months",6,riksbank,none,1,fast,rate in levels,1990-01,2026-11,,,,,,,,1,0.003,True
-GVB_2Y,"Government bond, 2 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+GVB_2Y,"Government bond, 2 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,False
 GVB_5Y,"Government bond, 5 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
 GVB_7Y,"Government bond, 7 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
 GVB_10Y,"Government bond, 10 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
@@ -79,6 +79,7 @@ FX_DKK,SEK per 100 DKK,6,riksbank,none,5,fast,exchange rate; log difference,1993
 FX_CHF,SEK per CHF,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
 CPI,CPI,7,scb,stl,5,slow,price index (shadow index numbers: the fixed index numbers start 2026 in this table); STL then log difference,1980-01,2026-11,7.65,0.0,True,0.169,1.71,0.069,False,0,0.0,True
 CPIF,CPIF (fixed interest rate),7,scb,stl,5,slow,price index (Riksbank target since 2017); STL then log difference,1987-01,2026-11,11.36,0.0,True,0.206,2.0,0.026,False,0,0.0,True
+CPIF_CT,CPIF at constant taxes (CPIF-CT),7,scb,stl,5,slow,price index without tax changes (RUNBOOK section 5); STL then log difference,1987-01,2026-11,16.09,0.0,True,0.286,2.73,0.002,False,0,0.0,True
 CPIF_XE,CPIF excluding energy,7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,19.26,0.0,True,0.299,1.02,0.431,False,0,0.0,True
 HICP,HICP,7,scb,stl,5,slow,price index; STL then log difference,1996-01,2026-11,21.82,0.0,True,0.308,1.24,0.259,False,0,0.0,True
 CPIF_SERV,CPIF services excl. capital stock,7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,8.18,0.0,True,0.298,1.53,0.118,False,0,0.0,True
@@ -95,6 +96,7 @@ PPI_ING,PPI intermediate goods,7,scb,stl,5,slow,price index; STL then log differ
 PPI_CAG,PPI capital goods,7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,1.7,0.071,False,0.06,1.7,0.071,False,0,0.0,True
 PPI_COG,PPI consumer goods,7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,1.04,0.412,False,0.0,1.04,0.412,False,0,0.0,True
 PPI_NRG,PPI energy,7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,4.84,0.0,True,0.196,1.43,0.155,False,0,0.0,True
+SHARE_PRICES,"Share prices, all shares, Sweden (OECD, 2015=100)",8,fred,none,5,fast,"price index; log difference, as BBE treat the S&P 500",1950-01,2026-11,,,,,,,,0,0.0,True
 SURV_ESI,Economic sentiment indicator,9,eurostat,source,1,slow,survey index in levels,1990-01,2026-11,0.9,0.545,,,0.9,0.545,False,0,0.0,True
 SURV_IND_CONF,Industrial confidence indicator,9,eurostat,source,1,slow,balance in levels,1996-01,2026-11,0.83,0.613,,,0.83,0.613,False,0,0.0,True
 SURV_SERV_CONF,Services confidence indicator,9,eurostat,source,1,slow,balance in levels,1996-04,2026-11,0.57,0.85,,,0.57,0.85,False,0,0.0,True

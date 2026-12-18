@@ -139,6 +139,41 @@ def md_table(df: pd.DataFrame) -> str:
     return "\n".join(rows)
 
 
+def policy_rule_check(levels: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    """RUNBOOK section 5: coverage of the sample and share of moving months in the lower-bound window."""
+    from src.fetch import riksbank
+    rc = cfg["policy"]["rule_check"]
+    series = {"TB_12M": None, **{c: levels[c] for c in rc["candidates"] if c in levels}}
+    rob = {r["indicator"]: r for r in cfg["policy"]["robustness"]}
+    if "TB_12M" in rob:
+        series["TB_12M"] = riksbank.fetch_series(rob["TB_12M"]["series"], start="1990-01-01")[1]
+    full = pd.date_range(cfg["sample"]["start"], cfg["sample"]["end"], freq="MS")
+    a, b = rc["window"]
+    rows = []
+    for name in rc["candidates"]:
+        x = series[name]
+        cov = float(x.reindex(full).notna().mean())
+        ch = x.diff().reindex(pd.date_range(a, b, freq="MS"))
+        moving = float((ch.abs() > 1e-9).sum() / len(ch))
+        rows.append({"candidate": name, "first_obs": x.dropna().index.min().strftime("%Y-%m"),
+                     "last_obs": x.dropna().index.max().strftime("%Y-%m"), "coverage": round(cov, 4),
+                     f"moving share {a} to {b}": round(moving, 4),
+                     "passes": bool(cov >= rc["min_coverage"] and moving >= rc["min_moving_share"])})
+    out = pd.DataFrame(rows)
+    first = out.loc[out.passes, "candidate"]
+    out["chosen"] = out.candidate == (first.iloc[0] if len(first) else None)
+    return out
+
+
+def freeze_record(cfg_path: Path, files: list[Path]) -> dict:
+    import hashlib
+    rec = {"config": cfg_path.relative_to(REPO).as_posix(),
+           "config_sha256": hashlib.sha256(cfg_path.read_bytes()).hexdigest()}
+    for f in files:
+        rec[f.relative_to(REPO).as_posix()] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return rec
+
+
 def main() -> None:
     cfg = yaml.safe_load(fetch.CONFIG.read_text())
     if not fetch.OUT.exists() or not fetch.INFO.exists():
@@ -156,6 +191,20 @@ def main() -> None:
     meta.round(3).to_csv(RESULTS / "sweden_panel_series.csv")
     pol = policy_statistics(levels)
     pol.to_csv(RESULTS / "sweden_policy_indicators.csv", index=False)
+    rule = policy_rule_check(levels, cfg)
+    rule.to_csv(RESULTS / "sweden_policy_rule.csv", index=False)
+    if not rule.chosen.any() or rule.loc[rule.chosen, "candidate"].iloc[0] != cfg["policy"]["indicator"]:
+        raise SystemExit("policy indicator in the config does not match the RUNBOOK rule")
+
+    cfg_rob = {**cfg, "sample": {**cfg["sample"], "start": cfg["sample"]["robustness_start"]}}
+    panel_rob = build_sweden_panel(levels, cfg_rob)
+    panel_rob.X.to_csv(REPO / "data" / "processed" / "sweden_panel_X_2005.csv")
+    freeze = freeze_record(fetch.CONFIG, [fetch.OUT, REPO / "data" / "processed" / "sweden_panel_X.csv",
+                                          REPO / "data" / "processed" / "sweden_panel_X_2005.csv"])
+    freeze.update({"fetched": info.get("fetched"), "panel_shape": list(panel.X.shape),
+                   "panel_2005_shape": list(panel_rob.X.shape), "indicator": cfg["policy"]["indicator"],
+                   "note": "processed files are gitignored; a later fetch can differ through data revisions"})
+    (RESULTS / "sweden_panel_freeze.json").write_text(json.dumps(freeze, indent=2) + "\n")
 
     for g in GROUPS:
         group_figure(panel, cfg, g, FIGURES / f"sweden_panel_group{g}.png")
@@ -168,7 +217,9 @@ def main() -> None:
          f"- Series considered: {len(m)}; in the factor panel: {int(m.in_panel.sum())} "
          f"({int((m.in_panel & (m.speed == 'slow')).sum())} slow, {int((m.in_panel & (m.speed == 'fast')).sum())} fast)",
          f"- Window: {cfg['sample']['start']} to {cfg['sample']['end']}, {len(panel.X)} months",
-         f"- Cells filled by EM: {panel.n_filled}, of which outliers: {len(panel.outliers)}", "",
+         f"- Cells filled by EM: {panel.n_filled}, of which outliers: {len(panel.outliers)}",
+         f"- Policy indicator: {cfg['policy']['indicator']} (kept out of the factor panel)",
+         f"- Robustness panel from {cfg['sample']['robustness_start']}: {panel_rob.X.shape[1]} series, {len(panel_rob.X)} months", "",
          "## Series in the panel by group", "",
          md_table(m[m.in_panel].groupby("group").size().rename("series").reset_index().assign(
              name=lambda x: x.group.map(GROUPS))[["group", "name", "series"]]), "",
@@ -188,7 +239,8 @@ def main() -> None:
          md_table(m.loc[m.residual_seasonality_flag == True, ["label", "sa", "seasonal_F_after", "seasonal_p_after"]]
                   .round(5).reset_index()), "",
          "## Splices", "", md_table(pd.DataFrame(info["splices"]).T.reset_index().rename(columns={"index": "id"})), "",
-         "## Policy indicator statistics", "", md_table(pol), ""]
+         "## Policy indicator statistics", "", md_table(pol), "",
+         "## Policy indicator rule (RUNBOOK section 5)", "", md_table(rule), ""]
     (REPO / "reports" / "sweden_panel_summary.md").write_text("\n".join(L) + "\n")
     print(f"panel {panel.X.shape}, dropped {len(panel.dropped)}, outliers {len(panel.outliers)}")
 
