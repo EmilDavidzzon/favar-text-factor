@@ -2,7 +2,7 @@
 
 Factor-augmented VARs (Bernanke, Boivin and Eliasz 2005) for the US and Sweden, extended with a monthly factor built from central bank speeches. The full build plan is in [docs/SPEC.md](docs/SPEC.md).
 
-Status: Phase 1 rerun after the checkpoint (US replication of the BBE two-step FAVAR on FRED-MD). The check against the BBE data appendix is still open. Results and open decisions: [reports/us_bbe_phase1.md](reports/us_bbe_phase1.md).
+Status: Phase 1 (US replication of the BBE two-step FAVAR on FRED-MD), checked against the paper. Results and open decisions: [reports/us_bbe_phase1.md](reports/us_bbe_phase1.md).
 
 ## Setup
 
@@ -38,4 +38,10 @@ tests/
 .venv/bin/python -m src.fetch.fred_md          # download current FRED-MD and all vintages
 .venv/bin/python -m src.models.run_us_bbe      # estimate the US FAVARs (about 2 minutes), write figures and CSVs to reports/
 .venv/bin/python -m pytest
+```
+
+To put our figures next to the paper's (output goes to the gitignored `reports/local/`, needs poppler's `pdftoppm`):
+
+```bash
+.venv/bin/python -m src.models.compare_bbe_figure --pdf /path/to/bbe-paper.pdf
 ```
