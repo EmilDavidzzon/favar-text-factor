@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T21:03:11Z
+heartbeat: 2026-12-18T21:03:45Z
 run_id: run-20261218T2103Z
 next_step: T1, close Phase 2: apply RUNBOOK section 5 to the Swedish panel (KPIF-KS, OECD share prices from FRED, policy indicator test), resolve the panel report table, freeze the panel, rerun tests.
 
@@ -11,8 +11,8 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 
 | task | state | note |
 |---|---|---|
-| T0 secure the state | doing | branch created from the local Phase 2 branch (6 commits on top of the Phase 1 head e09d5b4) |
-| T1 close Phase 2 | todo | |
+| T0 secure the state | done | branch pushed; merging PR #1 into main was refused by the session's permission check, so main is unchanged |
+| T1 close Phase 2 | doing |  |
 | T2 references and report skeleton | todo | |
 | T3 Sweden FAVAR with the foreign block | todo | |
 | T4 text factor and validation | todo | |
@@ -36,3 +36,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 ## Log
 
 - 2026-12-18T21:03:11Z run-20261218T2103Z: started. Created claude/overnight-build from the local branch claude/phase2-sweden-panel, which was never pushed.
+- 2026-12-18T21:03:45Z run-20261218T2103Z: T0 done. PR #1 merge refused by the permission check; continuing as the runbook says.
