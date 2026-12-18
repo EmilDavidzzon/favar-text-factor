@@ -131,6 +131,13 @@ def sweden() -> None:
     for i, t in ((1, "factors and lags"), (2, "policy indicator and sample"), (3, "foreign block")):
         figure_file(FIG / f"sweden_favar_robustness{i}.png", f"sweden_favar_robustness{i}.png", f"Sweden, robustness: {t}.", f"serob{i}")
     figure_file(FIG / "sweden_policy_indicators.png", "sweden_policy_indicators.png", "Policy indicator candidates.", "sepol")
+    sub = RES / "sweden_favar_subsample_meta.json"
+    if sub.exists():
+        sm = json.loads(sub.read_text())
+        rows = [{"run": k, "sample": f"{v['sample'][0]} to {v['sample'][1]}", "T": v["T"], "lags": v["p"],
+                 "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}"} for k, v in sm.items()]
+        table(pd.DataFrame(rows), GEN / "tab_se_subsample.tex", "Swedish main specification estimated on sub-samples before and after the first month of negative policy rates.", "tab:sesub", "llrrrr")
+        figure_file(FIG / "sweden_favar_subsample.png", "sweden_favar_subsample.png", "Sweden: main specification on sub-samples before and after 2015 (point estimates) against the full-sample main run.", "sesub")
 
 
 # ------------------------------------------------------------------------------------ text

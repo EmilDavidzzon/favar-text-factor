@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:12:33Z
+heartbeat: 2026-12-18T23:13:00Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -29,7 +29,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 |---|---|
 | Bayesian FAVAR by Gibbs sampling | todo |
 | US full-sample extension with the 1-year yield | todo |
-| Sub-sample stability of the Swedish responses | todo |
+| Sub-sample stability of the Swedish responses | done (run while the forecasts ran): pre-2015 root 0.969, post-2015 root 1.181 |
 | Second pass on the report | todo |
 | More tests for fetchers and ledger | todo |
 
@@ -48,3 +48,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T22:49:39Z run-20261218T2103Z: Sweden forecasts 52 origins; FinBERT through 2004
 - 2026-12-18T23:01:55Z run-20261218T2103Z: Sweden 120 origins, US 48, FinBERT through 2007
 - 2026-12-18T23:12:33Z run-20261218T2103Z: Swedish forecasts complete (165 origins)
+- 2026-12-18T23:13:00Z run-20261218T2103Z: backlog: Swedish sub-sample stability

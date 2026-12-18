@@ -1,0 +1,43 @@
+"""Backlog: sub-sample stability of the Swedish responses, before and after 2015.
+
+    python -m src.models.run_subsample
+
+Same specification as the main Swedish run (RUNBOOK section 5), estimated separately on
+2001-02 to 2014-12 and 2015-01 to 2026-09. Split at the first month of negative policy rates.
+Short samples: 6 lags with 7 states leave about 90 to 120 degrees of freedom per equation.
+"""
+
+from __future__ import annotations
+
+import json
+import warnings
+
+import pandas as pd
+
+from src.models import run_sweden_favar as sw
+
+SPLITS = {"pre2015": {"start": "2001-02", "end": "2014-12"}, "post2015": {"start": "2015-01", "end": "2026-09"}}
+
+
+def main() -> None:
+    warnings.simplefilter("ignore", RuntimeWarning)
+    inputs = sw.load_inputs()
+    scfg, ecfg, fcfg, lv, ea = inputs
+    frule = sw.foreign_rule(ea, ecfg, scfg["sample"]["start"], scfg["sample"]["end"])
+    base = {**fcfg["main"], "targets": fcfg["targets"]}
+    frames, metas = [], {}
+    for name, s in SPLITS.items():
+        irf, meta = sw.run_spec(name, {**base, **s, "note": f"sub-sample {s['start']} to {s['end']}"}, inputs, frule, base["n_boot"])
+        frames.append(irf)
+        metas[name] = meta
+        print(name, meta["T"], meta["p"], meta["policy_shock_share"], meta["point_max_root"], flush=True)
+    main_irf = pd.read_csv(sw.RESULTS / "sweden_favar_irf.csv")
+    irf = pd.concat([main_irf[main_irf.spec == "main"]] + frames, ignore_index=True)
+    irf[irf.spec != "main"].round(6).to_csv(sw.RESULTS / "sweden_favar_subsample_irf.csv", index=False)
+    (sw.RESULTS / "sweden_favar_subsample_meta.json").write_text(json.dumps(metas, indent=2) + "\n")
+    sw.robustness_figure(irf, list(SPLITS), {k: k for k in SPLITS}, sw.FIGURES / "sweden_favar_subsample.png",
+                         "Sweden, sub-samples before and after 2015")
+
+
+if __name__ == "__main__":
+    main()
