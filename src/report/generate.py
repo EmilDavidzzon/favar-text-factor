@@ -49,6 +49,9 @@ def tex_escape(s) -> str:
 def table(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str | None = None, fontsize: str = r"\small") -> None:
     cols = list(df.columns)
     colspec = colspec or ("l" * len(cols))
+    if len(df) > 35:   # too long for one float: break across pages
+        longtable(df, path, caption, label, colspec)
+        return
     lines = [r"\begin{table}[H]", r"\centering", fontsize, rf"\begin{{tabular}}{{{colspec}}}", r"\toprule",
              " & ".join(tex_escape(c) for c in cols) + r" \\", r"\midrule"]
     for _, r in df.iterrows():
