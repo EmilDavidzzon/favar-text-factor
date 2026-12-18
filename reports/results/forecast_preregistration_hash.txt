@@ -1,0 +1,4 @@
+preregistration commit: e7ffea972921310537967db41607bfa4f9395abf
+file: config/preregistration.yaml
+sha256 of the file: 60f32459f89107c8d03e52ddf084d557bd51d6f767169335ecda4ed090b73673
+frozen at: 2026-12-18T22:19:42Z
