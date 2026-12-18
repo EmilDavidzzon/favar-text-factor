@@ -10,6 +10,7 @@ Scores, never text, are written to data/scores/ (committed).
 
 from __future__ import annotations
 
+import os
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -108,7 +109,7 @@ class FinBert:
         from transformers import BertForSequenceClassification, BertTokenizer
         cfg = dictionary()["finbert"]
         self.torch = torch
-        torch.set_num_threads(4)
+        torch.set_num_threads(int(os.environ.get("FINBERT_THREADS", "4")))
         self.tok = BertTokenizer.from_pretrained(cfg["model"], revision=cfg.get("revision"))
         self.model = BertForSequenceClassification.from_pretrained(cfg["model"], num_labels=3, revision=cfg.get("revision")).eval()
         labels = {i: l.lower() for i, l in self.model.config.id2label.items()}

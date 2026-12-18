@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import os
 import json
 import time
 import warnings
@@ -28,6 +29,7 @@ REPO = Path(__file__).resolve().parents[2]
 PREREG = REPO / "config" / "preregistration.yaml"
 OUTDIR = REPO / "reports" / "results" / "forecasts"
 SEED = 20261218
+N_JOBS = int(os.environ.get("FC_JOBS", "4"))   # execution only; results do not depend on it
 KIND = {"ip": "growth", "inflation": "growth", "unemployment": "change"}
 LINEAR = ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET"]
 ALL = ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"]
@@ -171,13 +173,13 @@ def make_enet(alpha, l1):
 
 def make_rf(mf, leaf, n_est=300):
     from sklearn.ensemble import RandomForestRegressor
-    return lambda: RandomForestRegressor(n_estimators=n_est, max_features=mf, min_samples_leaf=leaf, n_jobs=4, random_state=SEED)
+    return lambda: RandomForestRegressor(n_estimators=n_est, max_features=mf, min_samples_leaf=leaf, n_jobs=N_JOBS, random_state=SEED)
 
 
 def make_lgbm(leaves, n_est):
     from lightgbm import LGBMRegressor
     return lambda: LGBMRegressor(num_leaves=leaves, n_estimators=n_est, learning_rate=0.05, min_child_samples=10, subsample=0.8,
-                                 subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1, n_jobs=4)
+                                 subsample_freq=1, colsample_bytree=0.8, random_state=SEED, verbose=-1, n_jobs=N_JOBS)
 
 
 GRIDS = {

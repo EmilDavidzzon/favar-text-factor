@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T22:35:20Z
+heartbeat: 2026-12-18T22:40:37Z
 run_id: run-20261218T2103Z
-next_step: Wait for FinBERT and forecasts; then run src.models.run_text_favar, src.text.validate, src.eval.evaluate, src.report.generate, compile; meanwhile T8 automation and T9 dashboard.
+next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -17,7 +17,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T3 Sweden FAVAR with the foreign block | done | main and 8 robustness runs; main VAR root 1.016 reported; WP 445 check written |
 | T4 text factor and validation | doing | BIS corpus: 5970 speeches (ECB 2861, Fed 2606, Riksbank 503); dictionary and scoring code written |
 | T5 FAVAR plus text, US and Sweden | done | Sweden and US, both orderings; shock correlation with no-text model 0.95 (SE) and 0.99 (US) |
-| T6 preregistration and forecast evaluation | doing | preregistration frozen at e7ffea9; evaluation running (Sweden and US, one file per origin) |
+| T6 preregistration and forecast evaluation | doing | evaluation running; resumable: one file per origin in reports/results/forecasts/<country>/ |
 | T7 finish the report | doing | replication, data, design, limitations, results and appendix sections written; generator in src/report/generate.py |
 | T8 automation | todo | |
 | T9 dashboard | doing | site/index.html and site_data.py; leaderboard waits for the evaluation |
@@ -44,3 +44,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T22:07:46Z run-20261218T2103Z: T4/T5/T6 code written; FinBERT running; forecast dev run on Swedish origins inside the first window.
 - 2026-12-18T22:24:07Z run-20261218T2103Z: T7 sections written while T4 FinBERT and T6 forecasts run.
 - 2026-12-18T22:29:23Z run-20261218T2103Z: T8/T9 drafted; speech deduplication fix logged; evaluation restarted.
+- 2026-12-18T22:40:37Z run-20261218T2103Z: worker restarted; long jobs restarted with capped threads
