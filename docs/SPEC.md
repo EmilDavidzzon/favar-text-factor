@@ -152,3 +152,11 @@ Made under `docs/RUNBOOK.md` without Emil's sign-off. "Rule" is the runbook's de
 6. The ten EC survey series stay in the panel; no alternative survey source was fetched. Rule 5 (the more conservative option, and the surveys are already in the panel).
 7. Slow/fast classification as proposed in `reports/panel_report.md`, following BBE's appendix by analogy. Rule 2.
 8. The frozen panel has 99 series (62 slow, 37 fast) over 308 months; hashes of the config and the processed files are in `reports/results/sweden_panel_freeze.json`.
+
+### 2026-12-18: Phase 3, Swedish FAVAR (unattended run)
+
+1. Foreign policy indicator: 12-month Euribor (ECB FM dataset). Rule 1, the runbook's test: the euro-area 1-year yield (ECB yield curve, from 2004-09) covers 86% of the sample and fails; 12-month Euribor covers all of it and moves in all 87 months of 2015-02 to 2022-04. Robustness: 3-month Euribor, the next candidate that passes.
+2. Foreign panel: 31 euro area series from Eurostat and the ECB (`config/series_euro_area.yaml`), same rules as the Swedish panel; 29 enter the factors after the indicator and the short 1-year yield are left out. Rule 4 for the series list (coverage of 2001 to 2026 and the groups of the Swedish panel).
+3. Model as in RUNBOOK section 5: 3 domestic factors, 2 euro area factors, 6 lags, foreign block first and block exogenous, 25 bp shock to the 2-year yield, 500 bootstrap draws with all factors re-estimated, 90% and 68% bands.
+4. The 12-month T-bill robustness run covers 2001-02 to 2009-06, its longest unbroken span (no data for 2009-07 to 2009-11), instead of the planned 2001-02 to 2010-09. Rule 4.
+5. Reported, not acted on: with 6 lags the main VAR has a largest companion root of 1.016, in the domestic block (the 2-year yield has a first-order autocorrelation of 0.994). Its responses grow over the 48-month horizon. The 4-lag (1.006), AIC (2 lags, 0.994) and policy-rate (0.981) runs are kept as robustness. The lag choice was fixed before the responses were computed and is not changed after seeing them (RUNBOOK rule 7).

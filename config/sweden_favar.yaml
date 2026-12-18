@@ -1,0 +1,48 @@
+# Swedish open-economy FAVAR (Phase 3). Choices from RUNBOOK section 5, frozen before any Swedish
+# impulse response was computed. See the decisions log in docs/SPEC.md.
+main:
+  K: 3                # domestic factors (Bai-Ng reported, not used)
+  Kf: 2               # euro area factors
+  p: 6                # lags, fixed (about 300 monthly observations)
+  impact: 0.25        # policy shock scaled to raise the indicator by 25 bp on impact
+  horizon: 48
+  n_boot: 500
+  seed: 20261218
+  bands: [0.05, 0.16, 0.84, 0.95]   # 90% bands as in BBE, plus 68%
+
+robustness:
+  - {name: K5, K: 5, note: "five domestic factors"}
+  - {name: p4, p: 4, note: "four lags"}
+  - {name: pAIC, p: null, max_lags: 6, note: "lags by AIC, capped at 6"}
+  - {name: policy_rate, indicator: POLICY_RATE, note: "policy rate as the indicator; the 2-year yield goes back into the panel"}
+  - {name: tb12m, indicator: TB_12M, end: "2009-06", note: "12-month T-bill as the indicator, 2001-02 to 2009-06 (its longest unbroken span: it has no data for 2009-07 to 2009-11 and ends in 2010-10)"}
+  - {name: start2005, start: "2005-01", note: "sample from 2005-01 (105-series panel)"}
+  - {name: foreign_alt, foreign_alt: true, note: "next euro area indicator candidate that passes the test"}
+  - {name: closed, Kf: 0, no_foreign: true, note: "no foreign block (closed-economy BBE), for comparison"}
+
+# Series whose responses are plotted, with the unit after transformation and cumulation.
+targets:
+  - {id: GDP_IND, label: "GDP indicator", unit: "%"}
+  - {id: IP_BD, label: "Industrial production", unit: "%"}
+  - {id: SERV_PROD, label: "Service production", unit: "%"}
+  - {id: LFS_UNEMP_RATE, label: "Unemployment rate", unit: "pp"}
+  - {id: LFS_EMP, label: "Employment (LFS)", unit: "%"}
+  - {id: HH_CONS, label: "Household consumption", unit: "%"}
+  - {id: RETAIL, label: "Retail sales", unit: "%"}
+  - {id: ORDERS_TOT, label: "Industrial orders", unit: "%"}
+  - {id: EXPORTS, label: "Exports of goods", unit: "%"}
+  - {id: CPIF, label: "CPIF", unit: "%"}
+  - {id: CPIF_XE, label: "CPIF excl. energy", unit: "%"}
+  - {id: PPI_HOME, label: "Home market prices (PPI)", unit: "%"}
+  - {id: WAGES_WORKERS, label: "Wages, wage-earners", unit: "%"}
+  - {id: HOUSE_PRICE, label: "House prices", unit: "%"}
+  - {id: M3, label: "M3", unit: "%"}
+  - {id: KIX, label: "KIX (up = weaker krona)", unit: "%"}
+  - {id: FX_EUR, label: "SEK per EUR", unit: "%"}
+  - {id: POLICY_RATE, label: "Policy rate", unit: "pp"}
+  - {id: TB_3M, label: "3-month T-bill", unit: "pp"}
+  - {id: GVB_10Y, label: "10-year government bond", unit: "pp"}
+  - {id: MB_5Y, label: "5-year mortgage bond", unit: "pp"}
+  - {id: SHARE_PRICES, label: "Share prices", unit: "%"}
+  - {id: SURV_ESI, label: "Economic sentiment", unit: "index"}
+  - {id: SURV_CONS_CONF, label: "Consumer confidence", unit: "balance"}

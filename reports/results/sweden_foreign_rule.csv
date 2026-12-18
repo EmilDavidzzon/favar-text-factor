@@ -1,0 +1,4 @@
+candidate,first_obs,last_obs,coverage,moving share 2015-02 to 2022-04,passes,role
+EA_YIELD_1Y,2004-09,2026-11,0.8604,1.0,False,
+EURIBOR_12M,1994-01,2026-11,1.0,1.0,True,main
+EURIBOR_3M,1994-01,2026-11,1.0,1.0,True,robustness
