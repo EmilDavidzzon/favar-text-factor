@@ -124,3 +124,11 @@ All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rul
 5. CPI: the write-up keeps the point that BBE's Figure 1 shows a small early CPI rise despite their text, worded as our reading of their figure.
 6. The write-up states that all comparisons are against the FEDS 2004-03 working paper.
 7. A `main` branch was created at the spec-only commit as the pull request base. Changing the repository's default branch to `main` was refused by the session's GitHub access and needs to be done in the repository settings.
+
+### 2026-12-18: third Phase 1 review
+
+1. First step: the main spec uses plain K principal components. K + M reduced to K (the second review's main spec) and K + M with all columns kept are robustness runs.
+2. Reason: reproducing BBE's published results is the Phase 1 target, set in the spec before any estimation. BBE's text says K + M components but not how they reduce to K factors. The K + M reading was tried first and does not reproduce the published results: 10 of 14 comparable R2 values within 0.1 of BBE's Table 1 (plain K: 13 of 14), and CPI rising for four years where BBE's falls. It was rejected on that basis. Using the published results as the tie-break for this passage was decided after the K + M run, not written down before it, and for this one choice it reverses the second review's instruction not to choose the first step by fit.
+3. Mechanism, recorded in the write-up: the variance rule that reduces K + M purged columns to K is only valid when the panel has exactly K + M factors; this panel has about 9 (Bai-Ng IC_p2); the dropped direction correlates 0.88 with CPI inflation.
+4. Unchanged from the second review: BBE's appendix codes for matched series, K = 3, 13 lags, LEHM for hourly earnings, payroll growth in the BBE-layout employment panel.
+5. Emil sets `main` as the default branch and merges the Phase 1 pull request.
