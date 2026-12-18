@@ -30,6 +30,7 @@ OUTDIR = REPO / "reports" / "results" / "forecasts"
 SEED = 20261218
 KIND = {"ip": "growth", "inflation": "growth", "unemployment": "change"}
 LINEAR = ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET"]
+ALL = ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"]
 
 
 # ----------------------------------------------------------------------------------------- data
@@ -132,6 +133,10 @@ class UsData:
     def at(self, v: str, window_start: str | None = None) -> dict:
         data, tcodes = self.fred_md.load_vintage(v)
         appendix = self.fred_md.match_appendix(data.columns, self.appendix_all)
+        # series of old vintages without a FRED-MD group in the current appendix cannot be classified
+        # slow or fast; they are left out of that vintage's panel
+        keep = [c for c in data.columns if c in appendix.index and pd.notna(appendix.loc[c, "group"])]
+        data, tcodes = data[keep], tcodes.reindex(keep)
         tc, _ = self.atv(tcodes, appendix, self.ucfg["transforms"]["bbe_appendix"], self.ref["series_map"])
         need = list(self.targets.values()) + [self.ind]
         last = min(data[c].last_valid_index() for c in need)
@@ -176,7 +181,7 @@ def make_lgbm(leaves, n_est):
 
 
 GRIDS = {
-    "ENET": [(a, l) for a in np.logspace(-3, 0, 8) for l in (0.1, 0.5, 0.9, 1.0)],
+    "ENET": [(a, l) for a in np.logspace(-2, 0, 8) for l in (0.1, 0.5, 0.9, 1.0)],
     "RF": [(mf, leaf) for mf in (0.33, 1.0) for leaf in (5, 15)],
     "LGBM": [(nl, ne) for nl in (4, 8) for ne in (100, 300)],
 }
@@ -193,7 +198,7 @@ def select_hp(d: dict, target: str, h: int) -> dict:
     y = M.direct_target(d["x"][target], h, kind)
     hp = {}
     f = feats_for("ENET", d, target)
-    hp["ENET"] = list(M.enet_select(f, y, h, np.logspace(-3, 0, 8), (0.1, 0.5, 0.9, 1.0)))
+    hp["ENET"] = list(M.enet_select(f, y, h, np.logspace(-2, 0, 8), (0.1, 0.5, 0.9, 1.0)))
     for model in ("RF", "LGBM"):
         grid = GRIDS[model]
         f = feats_for(model, d, target)
@@ -271,13 +276,16 @@ def run(country: str, dev: bool, max_origins: int | None) -> None:
                 hp = hp_cache[(tg, h, cyc)]
                 # dev runs on US vintages before 2000 must not see outcomes from the evaluation period
                 truth = np.nan if (dev and country == "us") else D.truth(d["date"], tg, h)
-                fc = forecasts(d, tg, h, hp, ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"])
-                fr = forecasts(d, tg, h, hp, LINEAR, rolling=roll_len)
-                for m in ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"]:
+                # the US windows start in 1960, before the Fed speeches; FAVAR_TEXT runs there only in the 1997 pair
+                exp_models = [m for m in ALL if not (country == "us" and m == "FAVAR_TEXT")]
+                lin_models = [m for m in LINEAR if not (country == "us" and m == "FAVAR_TEXT")]
+                fc = forecasts(d, tg, h, hp, exp_models)
+                fr = forecasts(d, tg, h, hp, lin_models, rolling=roll_len)
+                for m in exp_models:
                     rows.append({"country": country, "origin": key, "data_end": d["date"].strftime("%Y-%m"), "target": tg, "h": h,
                                  "model": m, "window": "expanding", "forecast": fc[m], "truth": truth,
                                  "hp": json.dumps(hp.get(m)) if m in hp else "", "error": fc.get(m + "_error", "")})
-                for m in LINEAR:
+                for m in lin_models:
                     rows.append({"country": country, "origin": key, "data_end": d["date"].strftime("%Y-%m"), "target": tg, "h": h,
                                  "model": m, "window": "rolling", "forecast": fr[m], "truth": truth,
                                  "hp": json.dumps(hp.get(m)) if m in hp else "", "error": fr.get(m + "_error", "")})

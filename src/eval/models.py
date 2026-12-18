@@ -226,7 +226,7 @@ def enet_select(feats: np.ndarray, y: np.ndarray, h: int, alphas, l1_ratios) -> 
     from sklearn.preprocessing import StandardScaler
     ok, splits = ts_splits(feats, y, h)
     Z = StandardScaler().fit_transform(feats[ok])
-    m = ElasticNetCV(l1_ratio=list(l1_ratios), alphas=sorted(alphas, reverse=True), cv=splits, max_iter=5000, n_jobs=1)
+    m = ElasticNetCV(l1_ratio=list(l1_ratios), alphas=sorted(alphas, reverse=True), cv=splits, max_iter=2000, tol=1e-3, n_jobs=1)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         m.fit(Z, y[ok])
