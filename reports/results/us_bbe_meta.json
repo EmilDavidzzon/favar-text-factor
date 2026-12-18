@@ -1,0 +1,1112 @@
+{
+  "data": {
+    "file": "data/raw/fred_md/2026-12-18/2026-11-md.csv",
+    "sha256": "78456359a2be3cf62ccfeb3a9283063fd0865c415a4d8f1b71ab7d70d617f947",
+    "policy": "FEDFUNDS"
+  },
+  "panels": {
+    "bbe": {
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "dropped": [
+        "ACOGNO",
+        "ANDENOx",
+        "TWEXAFEGSMTHx",
+        "UMCSENTx",
+        "VIXCLSx"
+      ],
+      "n_filled": 85,
+      "n_outliers": 35,
+      "outliers_by_series": {
+        "OILPRICEx": 19,
+        "CES1021000001": 6,
+        "NONREVSL": 2,
+        "IPDMAT": 1,
+        "BUSINVx": 1,
+        "CP3Mx": 1,
+        "TB3MS": 1,
+        "TB6MS": 1,
+        "GS1": 1,
+        "WPSID62": 1,
+        "DTCOLNVHFNM": 1
+      },
+      "bai_ng_kmax": 12,
+      "bai_ng": {
+        "IC_p1": 6,
+        "IC_p2": 6,
+        "IC_p3": 12
+      },
+      "bai_ng_table": {
+        "IC_p1": [
+          0.0,
+          -0.12448,
+          -0.16485,
+          -0.19524,
+          -0.22549,
+          -0.24912,
+          -0.25297,
+          -0.25065,
+          -0.24886,
+          -0.24663,
+          -0.24127,
+          -0.23713,
+          -0.23184
+        ],
+        "IC_p2": [
+          0.0,
+          -0.12231,
+          -0.1605,
+          -0.18871,
+          -0.21679,
+          -0.23824,
+          -0.23992,
+          -0.23542,
+          -0.23146,
+          -0.22706,
+          -0.21952,
+          -0.2132,
+          -0.20573
+        ],
+        "IC_p3": [
+          0.0,
+          -0.13169,
+          -0.17927,
+          -0.21687,
+          -0.25434,
+          -0.28518,
+          -0.29624,
+          -0.30113,
+          -0.30655,
+          -0.31154,
+          -0.31339,
+          -0.31646,
+          -0.31838
+        ]
+      },
+      "pc_shares": [
+        0.158,
+        0.071,
+        0.058,
+        0.053,
+        0.045,
+        0.031,
+        0.026,
+        0.025
+      ],
+      "slow_series": [
+        "RPI",
+        "W875RX1",
+        "DPCERA3M086SBEA",
+        "CMRMTSPLx",
+        "RETAILx",
+        "INDPRO",
+        "IPFPNSS",
+        "IPFINAL",
+        "IPCONGD",
+        "IPDCONGD",
+        "IPNCONGD",
+        "IPBUSEQ",
+        "IPMAT",
+        "IPDMAT",
+        "IPNMAT",
+        "IPMANSICS",
+        "IPB51222S",
+        "IPFUELS",
+        "CUMFNS",
+        "HWI",
+        "HWIURATIO",
+        "CLF16OV",
+        "CE16OV",
+        "UNRATE",
+        "UEMPMEAN",
+        "UEMPLT5",
+        "UEMP5TO14",
+        "UEMP15OV",
+        "UEMP15T26",
+        "UEMP27OV",
+        "CLAIMSx",
+        "PAYEMS",
+        "USGOOD",
+        "CES1021000001",
+        "USCONS",
+        "MANEMP",
+        "DMANEMP",
+        "NDMANEMP",
+        "SRVPRD",
+        "USTPU",
+        "USWTRADE",
+        "USTRADE",
+        "USFIRE",
+        "USGOVT",
+        "CES0600000007",
+        "AWOTMAN",
+        "AWHMAN",
+        "AMDMNOx",
+        "AMDMUOx",
+        "BUSINVx",
+        "ISRATIOx",
+        "WPSFD49207",
+        "WPSFD49502",
+        "WPSID61",
+        "WPSID62",
+        "OILPRICEx",
+        "PPICMM",
+        "CPIAUCSL",
+        "CPIAPPSL",
+        "CPITRNSL",
+        "CPIMEDSL",
+        "CUSR0000SAC",
+        "CUSR0000SAD",
+        "CUSR0000SAS",
+        "CPIULFSL",
+        "CUSR0000SA0L2",
+        "CUSR0000SA0L5",
+        "PCEPI",
+        "DDURRG3M086SBEA",
+        "DNDGRG3M086SBEA",
+        "DSERRG3M086SBEA",
+        "CES0600000008",
+        "CES2000000008",
+        "CES3000000008"
+      ],
+      "fast_series": [
+        "HOUST",
+        "HOUSTNE",
+        "HOUSTMW",
+        "HOUSTS",
+        "HOUSTW",
+        "PERMIT",
+        "PERMITNE",
+        "PERMITMW",
+        "PERMITS",
+        "PERMITW",
+        "M1SL",
+        "M2SL",
+        "M2REAL",
+        "BOGMBASE",
+        "TOTRESNS",
+        "NONBORRES",
+        "BUSLOANS",
+        "REALLN",
+        "NONREVSL",
+        "CONSPI",
+        "S&P 500",
+        "S&P div yield",
+        "S&P PE ratio",
+        "CP3Mx",
+        "TB3MS",
+        "TB6MS",
+        "GS1",
+        "GS5",
+        "GS10",
+        "AAA",
+        "BAA",
+        "COMPAPFFx",
+        "TB3SMFFM",
+        "TB6SMFFM",
+        "T1YFFM",
+        "T5YFFM",
+        "T10YFFM",
+        "AAAFFM",
+        "BAAFFM",
+        "EXSZUSx",
+        "EXJPUSx",
+        "EXUSUKx",
+        "EXCAUSx",
+        "DTCOLNVHFNM",
+        "DTCTHFNM",
+        "INVEST"
+      ]
+    },
+    "pre_zlb": {
+      "sample": [
+        "1959-03-01",
+        "2007-12-01"
+      ],
+      "T": 586,
+      "N": 120,
+      "n_slow": 74,
+      "dropped": [
+        "ACOGNO",
+        "ANDENOx",
+        "TWEXAFEGSMTHx",
+        "UMCSENTx",
+        "VIXCLSx"
+      ],
+      "n_filled": 79,
+      "n_outliers": 29,
+      "outliers_by_series": {
+        "CES1021000001": 6,
+        "CP3Mx": 5,
+        "OILPRICEx": 3,
+        "REALLN": 2,
+        "NONREVSL": 2,
+        "WPSID62": 2,
+        "IPDMAT": 1,
+        "BUSINVx": 1,
+        "M1SL": 1,
+        "TOTRESNS": 1,
+        "NONBORRES": 1,
+        "TB3MS": 1,
+        "TB6MS": 1,
+        "GS1": 1,
+        "CPITRNSL": 1
+      },
+      "bai_ng_kmax": 12,
+      "bai_ng": {
+        "IC_p1": 8,
+        "IC_p2": 7,
+        "IC_p3": 12
+      },
+      "bai_ng_table": {
+        "IC_p1": [
+          0.0,
+          -0.11748,
+          -0.15485,
+          -0.19243,
+          -0.21899,
+          -0.24851,
+          -0.2552,
+          -0.25971,
+          -0.26088,
+          -0.25882,
+          -0.25479,
+          -0.25131,
+          -0.24594
+        ],
+        "IC_p2": [
+          0.0,
+          -0.11561,
+          -0.15111,
+          -0.18682,
+          -0.2115,
+          -0.23916,
+          -0.24397,
+          -0.24661,
+          -0.24592,
+          -0.24199,
+          -0.23609,
+          -0.23074,
+          -0.22349
+        ],
+        "IC_p3": [
+          0.0,
+          -0.12378,
+          -0.16745,
+          -0.21133,
+          -0.24418,
+          -0.28001,
+          -0.29299,
+          -0.3038,
+          -0.31128,
+          -0.31551,
+          -0.31779,
+          -0.3206,
+          -0.32153
+        ]
+      },
+      "pc_shares": [
+        0.151,
+        0.068,
+        0.063,
+        0.05,
+        0.049,
+        0.032,
+        0.029,
+        0.026
+      ],
+      "slow_series": [
+        "RPI",
+        "W875RX1",
+        "DPCERA3M086SBEA",
+        "CMRMTSPLx",
+        "RETAILx",
+        "INDPRO",
+        "IPFPNSS",
+        "IPFINAL",
+        "IPCONGD",
+        "IPDCONGD",
+        "IPNCONGD",
+        "IPBUSEQ",
+        "IPMAT",
+        "IPDMAT",
+        "IPNMAT",
+        "IPMANSICS",
+        "IPB51222S",
+        "IPFUELS",
+        "CUMFNS",
+        "HWI",
+        "HWIURATIO",
+        "CLF16OV",
+        "CE16OV",
+        "UNRATE",
+        "UEMPMEAN",
+        "UEMPLT5",
+        "UEMP5TO14",
+        "UEMP15OV",
+        "UEMP15T26",
+        "UEMP27OV",
+        "CLAIMSx",
+        "PAYEMS",
+        "USGOOD",
+        "CES1021000001",
+        "USCONS",
+        "MANEMP",
+        "DMANEMP",
+        "NDMANEMP",
+        "SRVPRD",
+        "USTPU",
+        "USWTRADE",
+        "USTRADE",
+        "USFIRE",
+        "USGOVT",
+        "CES0600000007",
+        "AWOTMAN",
+        "AWHMAN",
+        "AMDMNOx",
+        "AMDMUOx",
+        "BUSINVx",
+        "ISRATIOx",
+        "WPSFD49207",
+        "WPSFD49502",
+        "WPSID61",
+        "WPSID62",
+        "OILPRICEx",
+        "PPICMM",
+        "CPIAUCSL",
+        "CPIAPPSL",
+        "CPITRNSL",
+        "CPIMEDSL",
+        "CUSR0000SAC",
+        "CUSR0000SAD",
+        "CUSR0000SAS",
+        "CPIULFSL",
+        "CUSR0000SA0L2",
+        "CUSR0000SA0L5",
+        "PCEPI",
+        "DDURRG3M086SBEA",
+        "DNDGRG3M086SBEA",
+        "DSERRG3M086SBEA",
+        "CES0600000008",
+        "CES2000000008",
+        "CES3000000008"
+      ],
+      "fast_series": [
+        "HOUST",
+        "HOUSTNE",
+        "HOUSTMW",
+        "HOUSTS",
+        "HOUSTW",
+        "PERMIT",
+        "PERMITNE",
+        "PERMITMW",
+        "PERMITS",
+        "PERMITW",
+        "M1SL",
+        "M2SL",
+        "M2REAL",
+        "BOGMBASE",
+        "TOTRESNS",
+        "NONBORRES",
+        "BUSLOANS",
+        "REALLN",
+        "NONREVSL",
+        "CONSPI",
+        "S&P 500",
+        "S&P div yield",
+        "S&P PE ratio",
+        "CP3Mx",
+        "TB3MS",
+        "TB6MS",
+        "GS1",
+        "GS5",
+        "GS10",
+        "AAA",
+        "BAA",
+        "COMPAPFFx",
+        "TB3SMFFM",
+        "TB6SMFFM",
+        "T1YFFM",
+        "T5YFFM",
+        "T10YFFM",
+        "AAAFFM",
+        "BAAFFM",
+        "EXSZUSx",
+        "EXJPUSx",
+        "EXUSUKx",
+        "EXCAUSx",
+        "DTCOLNVHFNM",
+        "DTCTHFNM",
+        "INVEST"
+      ]
+    },
+    "bbe/bbe_style": {
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "dropped": [
+        "ACOGNO",
+        "ANDENOx",
+        "TWEXAFEGSMTHx",
+        "UMCSENTx",
+        "VIXCLSx"
+      ],
+      "n_filled": 89,
+      "n_outliers": 39,
+      "outliers_by_series": {
+        "OILPRICEx": 30,
+        "CES1021000001": 6,
+        "IPDMAT": 1,
+        "BUSINVx": 1,
+        "NONREVSL": 1
+      },
+      "bai_ng_kmax": 12,
+      "bai_ng": {
+        "IC_p1": 12,
+        "IC_p2": 11,
+        "IC_p3": 12
+      },
+      "bai_ng_table": {
+        "IC_p1": [
+          0.0,
+          -0.1518,
+          -0.28064,
+          -0.32821,
+          -0.36668,
+          -0.39653,
+          -0.40913,
+          -0.41452,
+          -0.42049,
+          -0.42464,
+          -0.42831,
+          -0.43143,
+          -0.43153
+        ],
+        "IC_p2": [
+          0.0,
+          -0.14963,
+          -0.27629,
+          -0.32169,
+          -0.35798,
+          -0.38566,
+          -0.39608,
+          -0.39929,
+          -0.40309,
+          -0.40506,
+          -0.40656,
+          -0.40751,
+          -0.40543
+        ],
+        "IC_p3": [
+          0.0,
+          -0.15902,
+          -0.29506,
+          -0.34985,
+          -0.39553,
+          -0.43259,
+          -0.45241,
+          -0.465,
+          -0.47819,
+          -0.48955,
+          -0.50043,
+          -0.51077,
+          -0.51808
+        ]
+      },
+      "pc_shares": [
+        0.18,
+        0.132,
+        0.062,
+        0.051,
+        0.043,
+        0.031,
+        0.026,
+        0.025
+      ],
+      "slow_series": [
+        "RPI",
+        "W875RX1",
+        "DPCERA3M086SBEA",
+        "CMRMTSPLx",
+        "RETAILx",
+        "INDPRO",
+        "IPFPNSS",
+        "IPFINAL",
+        "IPCONGD",
+        "IPDCONGD",
+        "IPNCONGD",
+        "IPBUSEQ",
+        "IPMAT",
+        "IPDMAT",
+        "IPNMAT",
+        "IPMANSICS",
+        "IPB51222S",
+        "IPFUELS",
+        "CUMFNS",
+        "HWI",
+        "HWIURATIO",
+        "CLF16OV",
+        "CE16OV",
+        "UNRATE",
+        "UEMPMEAN",
+        "UEMPLT5",
+        "UEMP5TO14",
+        "UEMP15OV",
+        "UEMP15T26",
+        "UEMP27OV",
+        "CLAIMSx",
+        "PAYEMS",
+        "USGOOD",
+        "CES1021000001",
+        "USCONS",
+        "MANEMP",
+        "DMANEMP",
+        "NDMANEMP",
+        "SRVPRD",
+        "USTPU",
+        "USWTRADE",
+        "USTRADE",
+        "USFIRE",
+        "USGOVT",
+        "CES0600000007",
+        "AWOTMAN",
+        "AWHMAN",
+        "AMDMNOx",
+        "AMDMUOx",
+        "BUSINVx",
+        "ISRATIOx",
+        "WPSFD49207",
+        "WPSFD49502",
+        "WPSID61",
+        "WPSID62",
+        "OILPRICEx",
+        "PPICMM",
+        "CPIAUCSL",
+        "CPIAPPSL",
+        "CPITRNSL",
+        "CPIMEDSL",
+        "CUSR0000SAC",
+        "CUSR0000SAD",
+        "CUSR0000SAS",
+        "CPIULFSL",
+        "CUSR0000SA0L2",
+        "CUSR0000SA0L5",
+        "PCEPI",
+        "DDURRG3M086SBEA",
+        "DNDGRG3M086SBEA",
+        "DSERRG3M086SBEA",
+        "CES0600000008",
+        "CES2000000008",
+        "CES3000000008"
+      ],
+      "fast_series": [
+        "HOUST",
+        "HOUSTNE",
+        "HOUSTMW",
+        "HOUSTS",
+        "HOUSTW",
+        "PERMIT",
+        "PERMITNE",
+        "PERMITMW",
+        "PERMITS",
+        "PERMITW",
+        "M1SL",
+        "M2SL",
+        "M2REAL",
+        "BOGMBASE",
+        "TOTRESNS",
+        "NONBORRES",
+        "BUSLOANS",
+        "REALLN",
+        "NONREVSL",
+        "CONSPI",
+        "S&P 500",
+        "S&P div yield",
+        "S&P PE ratio",
+        "CP3Mx",
+        "TB3MS",
+        "TB6MS",
+        "GS1",
+        "GS5",
+        "GS10",
+        "AAA",
+        "BAA",
+        "COMPAPFFx",
+        "TB3SMFFM",
+        "TB6SMFFM",
+        "T1YFFM",
+        "T5YFFM",
+        "T10YFFM",
+        "AAAFFM",
+        "BAAFFM",
+        "EXSZUSx",
+        "EXJPUSx",
+        "EXUSUKx",
+        "EXCAUSx",
+        "DTCOLNVHFNM",
+        "DTCTHFNM",
+        "INVEST"
+      ]
+    }
+  },
+  "runs": {
+    "main": {
+      "K": 6,
+      "p": 2,
+      "p_rule": "BIC, cap 13",
+      "bic": [
+        -7.4565,
+        -7.7819,
+        -7.4922,
+        -7.0865,
+        -6.7212,
+        -6.3903,
+        -5.9478,
+        -5.4902,
+        -5.0824,
+        -4.6321,
+        -4.2112,
+        -3.7593,
+        -3.3186
+      ],
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "point_max_root": 0.9844,
+      "share_draws_root_ge_1": 0.0,
+      "policy_shock_share": 0.241,
+      "r2_dY_on_factors": 0.414,
+      "transforms": "fred_md",
+      "n_boot": 500,
+      "seed": 21141410
+    },
+    "K3": {
+      "K": 3,
+      "p": 3,
+      "p_rule": "BIC, cap 13",
+      "bic": [
+        -3.291,
+        -3.4933,
+        -3.4939,
+        -3.4246,
+        -3.3454,
+        -3.2757,
+        -3.1326,
+        -3.007,
+        -2.8971,
+        -2.7377,
+        -2.6249,
+        -2.4791,
+        -2.3396
+      ],
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "point_max_root": 0.9765,
+      "share_draws_root_ge_1": 0.0,
+      "policy_shock_share": 0.7,
+      "r2_dY_on_factors": 0.322,
+      "transforms": "fred_md",
+      "n_boot": 500,
+      "seed": 25816448
+    },
+    "K5": {
+      "K": 5,
+      "p": 2,
+      "p_rule": "BIC, cap 13",
+      "bic": [
+        -5.8864,
+        -6.3027,
+        -6.0578,
+        -5.7603,
+        -5.4939,
+        -5.302,
+        -4.9872,
+        -4.6632,
+        -4.3475,
+        -4.0179,
+        -3.7042,
+        -3.389,
+        -3.0524
+      ],
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "point_max_root": 0.9848,
+      "share_draws_root_ge_1": 0.0,
+      "policy_shock_share": 0.462,
+      "r2_dY_on_factors": 0.392,
+      "transforms": "fred_md",
+      "n_boot": 500,
+      "seed": 35423863
+    },
+    "K7": {
+      "K": 7,
+      "p": 2,
+      "p_rule": "BIC, cap 13",
+      "bic": [
+        -7.6348,
+        -7.8109,
+        -7.3604,
+        -6.8182,
+        -6.2937,
+        -5.8588,
+        -5.2886,
+        -4.7198,
+        -4.1988,
+        -3.5768,
+        -3.038,
+        -2.4296,
+        -1.8527
+      ],
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "point_max_root": 0.9845,
+      "share_draws_root_ge_1": 0.002,
+      "policy_shock_share": 0.24,
+      "r2_dY_on_factors": 0.416,
+      "transforms": "fred_md",
+      "n_boot": 500,
+      "seed": 34549946
+    },
+    "paper": {
+      "K": 3,
+      "p": 13,
+      "p_rule": "fixed",
+      "bic": null,
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "point_max_root": 0.9831,
+      "share_draws_root_ge_1": 0.002,
+      "policy_shock_share": 0.74,
+      "r2_dY_on_factors": 0.322,
+      "transforms": "fred_md",
+      "n_boot": 500,
+      "seed": 23941015
+    },
+    "pre_zlb": {
+      "K": 7,
+      "p": 2,
+      "p_rule": "BIC, cap 13",
+      "bic": [
+        -7.8201,
+        -8.3034,
+        -7.9262,
+        -7.415,
+        -6.9661,
+        -6.5575,
+        -6.0561,
+        -5.5658,
+        -5.0998,
+        -4.5956,
+        -4.1265,
+        -3.6106,
+        -3.0821
+      ],
+      "T": 586,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2007-12-01"
+      ],
+      "point_max_root": 0.9882,
+      "share_draws_root_ge_1": 0.0,
+      "policy_shock_share": 0.314,
+      "r2_dY_on_factors": 0.4,
+      "transforms": "fred_md",
+      "n_boot": 500,
+      "seed": 32432791
+    },
+    "bbe_tc": {
+      "K": 6,
+      "p": 2,
+      "p_rule": "BIC, cap 13",
+      "bic": [
+        -10.0629,
+        -10.3894,
+        -10.2134,
+        -9.7989,
+        -9.3795,
+        -8.9584,
+        -8.5278,
+        -8.1045,
+        -7.6854,
+        -7.2158,
+        -6.7041,
+        -6.333,
+        -5.8677
+      ],
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "point_max_root": 0.988,
+      "share_draws_root_ge_1": 0.0,
+      "policy_shock_share": 0.645,
+      "r2_dY_on_factors": 0.162,
+      "transforms": "bbe_style",
+      "n_boot": 500,
+      "seed": 27894706
+    },
+    "bbe_tc_paper": {
+      "K": 3,
+      "p": 13,
+      "p_rule": "fixed",
+      "bic": null,
+      "T": 510,
+      "N": 120,
+      "n_slow": 74,
+      "sample": [
+        "1959-03-01",
+        "2001-08-01"
+      ],
+      "point_max_root": 0.9785,
+      "share_draws_root_ge_1": 0.0,
+      "policy_shock_share": 0.961,
+      "r2_dY_on_factors": 0.141,
+      "transforms": "bbe_style",
+      "n_boot": 500,
+      "seed": 35687270
+    },
+    "var3": {
+      "p": 13,
+      "variables": [
+        "dlog INDPRO",
+        "dlog CPIAUCSL",
+        "FEDFUNDS"
+      ],
+      "seed": 20261221,
+      "sample": [
+        "1959-03",
+        "2001-08"
+      ],
+      "n_boot": 500
+    }
+  },
+  "transforms": {
+    "fred_md": {
+      "rules": [],
+      "changed": {}
+    },
+    "bbe_style": {
+      "rules": [
+        {
+          "group": 6,
+          "from_tcode": 2,
+          "to_tcode": 1,
+          "reason": "interest rates in levels; in differences one factor tracks the funds-rate change and absorbs part of the policy shock"
+        },
+        {
+          "from_tcode": 6,
+          "to_tcode": 5,
+          "reason": "prices, money, credit and wages in log first differences instead of second differences"
+        }
+      ],
+      "changed": {
+        "FEDFUNDS": [
+          2,
+          1
+        ],
+        "CP3Mx": [
+          2,
+          1
+        ],
+        "TB3MS": [
+          2,
+          1
+        ],
+        "TB6MS": [
+          2,
+          1
+        ],
+        "GS1": [
+          2,
+          1
+        ],
+        "GS5": [
+          2,
+          1
+        ],
+        "GS10": [
+          2,
+          1
+        ],
+        "AAA": [
+          2,
+          1
+        ],
+        "BAA": [
+          2,
+          1
+        ],
+        "M1SL": [
+          6,
+          5
+        ],
+        "M2SL": [
+          6,
+          5
+        ],
+        "BOGMBASE": [
+          6,
+          5
+        ],
+        "TOTRESNS": [
+          6,
+          5
+        ],
+        "BUSLOANS": [
+          6,
+          5
+        ],
+        "REALLN": [
+          6,
+          5
+        ],
+        "NONREVSL": [
+          6,
+          5
+        ],
+        "WPSFD49207": [
+          6,
+          5
+        ],
+        "WPSFD49502": [
+          6,
+          5
+        ],
+        "WPSID61": [
+          6,
+          5
+        ],
+        "WPSID62": [
+          6,
+          5
+        ],
+        "OILPRICEx": [
+          6,
+          5
+        ],
+        "PPICMM": [
+          6,
+          5
+        ],
+        "CPIAUCSL": [
+          6,
+          5
+        ],
+        "CPIAPPSL": [
+          6,
+          5
+        ],
+        "CPITRNSL": [
+          6,
+          5
+        ],
+        "CPIMEDSL": [
+          6,
+          5
+        ],
+        "CUSR0000SAC": [
+          6,
+          5
+        ],
+        "CUSR0000SAD": [
+          6,
+          5
+        ],
+        "CUSR0000SAS": [
+          6,
+          5
+        ],
+        "CPIULFSL": [
+          6,
+          5
+        ],
+        "CUSR0000SA0L2": [
+          6,
+          5
+        ],
+        "CUSR0000SA0L5": [
+          6,
+          5
+        ],
+        "PCEPI": [
+          6,
+          5
+        ],
+        "DDURRG3M086SBEA": [
+          6,
+          5
+        ],
+        "DNDGRG3M086SBEA": [
+          6,
+          5
+        ],
+        "DSERRG3M086SBEA": [
+          6,
+          5
+        ],
+        "CES0600000008": [
+          6,
+          5
+        ],
+        "CES2000000008": [
+          6,
+          5
+        ],
+        "CES3000000008": [
+          6,
+          5
+        ],
+        "DTCOLNVHFNM": [
+          6,
+          5
+        ],
+        "DTCTHFNM": [
+          6,
+          5
+        ],
+        "INVEST": [
+          6,
+          5
+        ]
+      }
+    }
+  }
+}
