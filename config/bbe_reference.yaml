@@ -22,7 +22,7 @@
 source: "BBE, FEDS working paper 2004-03, Appendix B, Figures 1 and 3, Table 1"
 figures:
   main: {page: 39, label: "Figure 1: two-step, K = 3", ours: us_bbe_main_bbe_layout.png}
-  step_K: {page: 39, label: "Figure 1: two-step, K = 3", ours: us_bbe_step_K_bbe_layout.png}
+  step_KM: {page: 39, label: "Figure 1: two-step, K = 3", ours: us_bbe_step_KM_bbe_layout.png}
   K5: {page: 41, label: "Figure 3: two-step, K = 5", ours: us_bbe_K5_bbe_layout.png}
 
 variables:

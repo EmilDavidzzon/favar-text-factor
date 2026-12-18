@@ -42,26 +42,29 @@ transforms:
 
 # Estimation runs. K and lags are fixed for the replication; Bai-Ng is reported but not used to
 # choose K. first_step (see src/models/favar.py):
+#   K         K principal components. Main spec since the third review: reproduces BBE's published
+#             Table 1 and Figure 1; the K+M reading below does not.
 #   K+M       K + M principal components (M = 1, the funds rate), purge the funds rate, keep the
-#             K-dimensional subspace with the most variance. As BBE describe the first step.
-#   K         K principal components.
+#             K-dimensional subspace with the most variance. Tried first (second review), rejected.
 #   K+M_full  K + M principal components, all K + M purged columns kept in the VAR.
 runs:
-  main:          {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: main}
-  step_K:        {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: robustness}
+  main:          {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: main}
+  step_KM:       {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: robustness,
+                  note: "main spec of the second review, rejected at the third"}
   step_K1:       {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K+M_full, role: robustness}
-  K5:            {transforms: bbe_appendix, sample: bbe,     K: 5,      lags: 13,  first_step: K+M,      role: robustness}
-  bic_lags:      {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: bic, first_step: K+M,      role: robustness}
-  hybrid:        {transforms: hybrid,       sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: robustness}
-  fred_md:       {transforms: fred_md,      sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: robustness}
+  K5:            {transforms: bbe_appendix, sample: bbe,     K: 5,      lags: 13,  first_step: K,        role: robustness}
+  bic_lags:      {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: bic, first_step: K,        role: robustness}
+  hybrid:        {transforms: hybrid,       sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: robustness}
+  fred_md:       {transforms: fred_md,      sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: robustness}
   fred_md_first: {transforms: fred_md,      sample: bbe,     K: bai_ng, lags: bic, first_step: K,        role: robustness,
                   note: "first Phase 1 run, before the checkpoint"}
-  pre_zlb:       {transforms: bbe_appendix, sample: pre_zlb, K: 3,      lags: 13,  first_step: K+M,      role: extension}
+  pre_zlb:       {transforms: bbe_appendix, sample: pre_zlb, K: 3,      lags: 13,  first_step: K,        role: extension}
 
-# Point estimates only (no bootstrap), first step K+M: how the CPI response and the identification
-# diagnostics move with K and lag length under each transformation set. K = 3, 5, 7 is the spec's
-# sensitivity set.
+# Point estimates only (no bootstrap), with the main spec's first step: how the CPI response and the
+# identification diagnostics move with K and lag length under each transformation set. K = 3, 5, 7 is
+# the spec's sensitivity set.
 diagnostic_grid:
+  first_step: K
   K: [3, 5, 7]
   lags: [bic, 6, 13]
 

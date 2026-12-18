@@ -146,7 +146,7 @@ def price_puzzle_figure(irfs, meta, path):
     runs = [
         ("var3", "Plain VAR", "IP growth, CPI inflation, funds rate; 13 lags"),
         ("main", "FAVAR, main", desc("main")),
-        ("step_K", "FAVAR, K PCs", desc("step_K")),
+        ("step_KM", "FAVAR, K+M PCs", desc("step_KM")),
         ("bic_lags", "FAVAR, BIC lags", desc("bic_lags")),
         ("hybrid", "FAVAR, hybrid", desc("hybrid")),
         ("fred_md", "FAVAR, FRED-MD", desc("fred_md")),
@@ -227,13 +227,13 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, ref: dict, outdir: Path)
         irfs, variables, "main", [("main", BLUE, "-")],
         "US FAVAR, BBE two-step: responses to a monetary policy shock",
         f"FRED-MD {vintage}, sample {m['sample'][0][:7]} to {m['sample'][1][:7]}, K = {m['K']} factors plus the "
-        f"funds rate, {_lags(m['p'])}. BBE's appendix transformation codes; first step K+M components reduced to K.",
+        f"funds rate, {_lags(m['p'])}. BBE's appendix transformation codes; K principal components in the first step.",
         common.format(n=m["n_boot"], low=meta["low_r2"]),
         outdir / "us_bbe_main.png",
         notes=r2_notes(meta, "main"),
     )
     for run, fig, out in (("main", "Figure 1", "us_bbe_main_bbe_layout.png"),
-                          ("step_K", "Figure 1", "us_bbe_step_K_bbe_layout.png"),
+                          ("step_KM", "Figure 1", "us_bbe_step_KM_bbe_layout.png"),
                           ("K5", "Figure 3", "us_bbe_K5_bbe_layout.png")):
         rr = r[run]
         bbe_layout_figure(
@@ -246,13 +246,13 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, ref: dict, outdir: Path)
     key = ["FEDFUNDS", "INDPRO", "CPIAUCSL", "TB3MS", "GS5", "UNRATE", "M2SL", "EXJPUSx", "WPSID62"]
     grid_figure(
         irfs, key, "main",
-        [("main", BLUE, "-"), ("step_K", ORANGE, "--"), ("step_K1", AQUA, "-.")],
+        [("main", BLUE, "-"), ("step_KM", ORANGE, "--"), ("step_K1", AQUA, "-.")],
         "Robustness: the first step",
-        f"K = {m['K']}, {_lags(m['p'])}, BBE's appendix codes. Main: K+M PCs, funds rate purged, "
-        "then the K directions with the most variance.",
+        f"K = {m['K']}, {_lags(m['p'])}, BBE's appendix codes. Main: K principal components. "
+        "K+M reduced to K keeps the K purged directions with the most variance.",
         "Shaded: 90% bootstrap band of the main run only; R2 is the main run's.",
         outdir / "us_bbe_robustness_first_step.png",
-        legend=["main: K+M PCs reduced to K", "K PCs", "K+M PCs, all kept in the VAR", "90% band, main"],
+        legend=["main: K PCs", "K+M PCs reduced to K", "K+M PCs, all kept in the VAR", "90% band, main"],
         ncols=3,
         notes=r2_notes(meta, "main"),
     )
@@ -262,7 +262,7 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, ref: dict, outdir: Path)
          ("fred_md", MAGENTA, DASH_DOT_DOT)],
         "Robustness: K, lag length and transformation codes",
         f"Each line changes one thing from the main run (K = {m['K']}, {_lags(m['p'])}, BBE's appendix codes, "
-        f"first step K+M reduced to K). BIC picks {_lags(r['bic_lags']['p'])}.",
+        f"K principal components). BIC picks {_lags(r['bic_lags']['p'])}.",
         "Shaded: 90% bootstrap band of the main run only; R2 is the main run's. Bands for every run are in "
         "reports/results/us_bbe_irfs.csv.",
         outdir / "us_bbe_robustness.png",

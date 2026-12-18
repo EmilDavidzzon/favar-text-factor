@@ -8,9 +8,11 @@ Y_t, 1 here):
 
 1. C_t: principal components of the full standardised panel X_t. How many
    depends on `first_step`:
-     "K+M"       K + M components, as BBE describe it (section 2 of the FEDS
-                 2004-03 working paper), reduced to K after step 3.
-     "K"         K components.
+     "K"         K components. Reproduces BBE's published results (Table 1
+                 R2, Figure 1); the default and the main spec.
+     "K+M"       K + M components, as BBE's text describes it (section 2 of
+                 the FEDS 2004-03 working paper), reduced to K after step 3.
+                 The reduction rule is ours; the paper gives none.
      "K+M_full"  K + M components, all kept in the VAR.
 2. F^s_t: first K principal components of the slow-moving variables only
    (those assumed not to respond to the policy shock within the month).
@@ -23,7 +25,11 @@ Y_t, 1 here):
    F'F/T = I): the K-dimensional subspace that explains most of the variance
    of F~_t. The share of variance dropped is reported. Every kept column is a
    linear combination of the purged columns, so it is still free of the
-   direct effect of Y_t.
+   direct effect of Y_t. This rule is only safe if the panel has exactly
+   K + M factors, so that the extra column is the policy rate. With more
+   factors the extra column is a real factor, and one that co-moves with
+   the policy rate loses most of its variance in step 3 and is dropped (on
+   FRED-MD 1959-2001 with K = 3, an inflation factor).
 4. VAR in S_t = [F_t, Y_t], lag length by BIC (capped) unless fixed.
    The policy shock is the last Cholesky shock, scaled to move Y_t by a given
    amount on impact.
@@ -97,7 +103,7 @@ def loading_r2(obs: np.ndarray, resid: np.ndarray) -> tuple[np.ndarray, np.ndarr
     return r2, avail.sum(axis=0)
 
 
-FIRST_STEPS = ("K+M", "K", "K+M_full")
+FIRST_STEPS = ("K", "K+M", "K+M_full")
 
 
 @dataclass
@@ -122,7 +128,7 @@ def reduce_to_k(F_tilde: np.ndarray, K: int) -> tuple[np.ndarray, float]:
 
 
 def two_step(Z: np.ndarray, slow: np.ndarray, Y: np.ndarray, K: int, p: int | None, max_lags: int = 13,
-             first_step: str = "K+M") -> TwoStepFit:
+             first_step: str = "K") -> TwoStepFit:
     """Steps 1-4 on a complete standardised panel Z (T x N) and policy rate Y (T)."""
     if first_step not in FIRST_STEPS:
         raise ValueError(f"first_step must be one of {FIRST_STEPS}")
@@ -176,7 +182,7 @@ def favar_irf(
     impact: float = 0.25,
     n_boot: int = 500,
     seed: int = 0,
-    first_step: str = "K+M",
+    first_step: str = "K",
 ) -> FavarIRF:
     """Point estimates and bootstrap draws of policy-shock responses for `targets`.
 
