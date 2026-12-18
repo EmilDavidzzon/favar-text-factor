@@ -1,6 +1,6 @@
 # Phase 1: BBE two-step FAVAR on US FRED-MD
 
-Status: second review done (18 December 2026). Decisions are in `docs/SPEC.md`, "Decisions log". Numbers below come from `us_bbe_run_summary.md` and `results/`; figures are in `figures/`.
+Status: third review done (18 December 2026). Decisions are in `docs/SPEC.md`, "Decisions log". Numbers below come from `us_bbe_run_summary.md` and `results/`; figures are in `figures/`.
 
 The replication target is the Federal Reserve working paper version of the paper: Bernanke, Boivin and Eliasz, "Measuring the Effects of Monetary Policy: A Factor-Augmented Vector Autoregressive (FAVAR) Approach", FEDS 2004-03, revised December 2003. Every comparison with "BBE" below is against that version. The published QJE (2005) version has not been checked. Values taken from the paper are in `config/bbe_reference.yaml`.
 
@@ -14,55 +14,76 @@ All estimates use the November 2026 vintage. The main sample is 1959:03 to 2001:
 
 ## Main specification
 
-Transformations. Every FRED-MD series that matches a series in BBE's Appendix B takes BBE's transformation code; series BBE do not have keep their FRED-MD code. 92 FRED-MD series match one of BBE's (`series_map` in `config/bbe_reference.yaml`, each marked as an exact or close match), and 43 of them get a different code from FRED-MD's. The appendix is the replication target, so this choice follows the paper and does not depend on which set of results looks better. The previous main spec, a hybrid with rates and yields in levels, prices, wages and money in log first differences and everything else on FRED-MD codes, is now a robustness run.
+Transformations. Every FRED-MD series that matches a series in BBE's Appendix B takes BBE's transformation code; series BBE do not have keep their FRED-MD code. 92 FRED-MD series match one of BBE's (`series_map` in `config/bbe_reference.yaml`, each marked as an exact or close match), and 43 of them get a different code from FRED-MD's. The appendix is the replication target, so this choice follows the paper and does not depend on which set of results looks better.
 
-First step. BBE estimate the common components with the first K + M principal components (section 2 of the paper), with M = 1 for the funds rate. The main spec does the same and then reduces to K factors for the VAR:
+First step, with K = 3:
 
-1. C: the first K + M = 4 principal components of the standardised panel.
-2. F^s: the first K = 3 principal components of the slow-moving series.
-3. Regress each column of C on [1, F^s, funds rate] and subtract the funds-rate term: F~ = C - b_y Y. F~ has 4 columns.
-4. Demean F~, take its singular value decomposition and keep the first K = 3 left singular vectors, scaled so F'F/T = I. These span the 3-dimensional subspace that explains most of F~'s variance. Each is a linear combination of the purged columns, so none carries the funds rate's direct effect. In the main run the dropped direction holds 7.9% of F~'s variance.
-5. VAR in [F, funds rate].
+1. C: the first K principal components of the standardised panel.
+2. F^s: the first K principal components of the slow-moving series.
+3. Regress each column of C on [1, F^s, funds rate] and subtract the funds-rate term: F = C - b_y Y.
+4. VAR in [F, funds rate].
 
-The paper does not say how BBE reduce the K + M purged columns to K; step 4 is my choice, made before seeing the results. Plain K components and the version that keeps all K + M columns are robustness runs.
+Everything else: 13 lags, funds rate ordered last, a 25 bp shock, 500 bootstrap draws with the factors re-estimated in each draw, 90% percentile bands. Average hourly earnings is BBE's manufacturing series (LEHM, FRED-MD CES3000000008); BBE's figure label does not say whether it shows manufacturing (LEHM) or construction (LEHCC), and manufacturing covers far more workers.
 
-Everything else: K = 3, 13 lags, funds rate ordered last, a 25 bp shock, 500 bootstrap draws with the factors re-estimated in each draw, 90% percentile bands. Average hourly earnings is now BBE's manufacturing series (LEHM, FRED-MD CES3000000008). BBE's figure label does not say whether it shows manufacturing (LEHM) or construction (LEHCC); I took manufacturing because it covers far more workers.
+## Why plain K components, not K + M
+
+BBE's text says the first step uses the first K + M principal components (section 2), with M = 1 for the funds rate, but it does not say how BBE get from K + M purged columns to the K factors in their VAR. Reproducing BBE's published results was the Phase 1 target, set in the spec before any estimation.
+
+The K + M reading was tried first. At the second review it became the main spec: K + M components, purge the funds rate, then keep the K-dimensional subspace of the purged components with the most variance (the first K left singular vectors). That instruction also said not to choose the first step by fit. It was run, and it does not reproduce BBE's published results:
+
+| | K + M reduced to K | plain K | BBE |
+|---|---|---|---|
+| plotted variables with R2 within 0.1 of BBE's Table 1 (of 14 comparable) | 10 | 13 | |
+| mean absolute R2 gap to Table 1 | 0.116 | 0.033 | |
+| CPI R2 | 0.47 | 0.87 | 0.87 |
+| CPI response | rises to +0.11% by month 20, +0.08% at month 48 | +0.03% at month 5, negative from month 12 | falls after the first months |
+| IP trough, standard deviation units | -0.36 | -0.69 | about -0.5 |
+| hourly earnings at month 48 | +0.04% | -0.18% | falls |
+
+At the third review the K + M reading was rejected on that basis and plain K became the main spec. Plain K departs from the letter of BBE's text but reproduces their published results; the K + M reading follows the text but needs a reduction step the paper does not describe, and the one tried does not reproduce the results. The tie-break used is the replication target, the reading that reproduces BBE's published results. That tie-break was applied after the K + M results were in. It was not written down as a rule before the K + M run, and for this one choice it reverses the second review's instruction not to choose the first step by fit.
+
+The mechanism behind the K + M failure, which is a reason to distrust that rule independent of fit:
+
+- The variance rule is only valid if the panel has exactly K + M factors. Then, once the funds rate is purged, the K + M columns span only K dimensions and the dropped direction is noise.
+- This panel has about 9 factors (Bai-Ng IC_p2 on the main panel), so the extra component is a real factor.
+- The dropped direction correlates 0.88 with CPI inflation. Inflation loads mainly on the first two principal components (correlations 0.53 and 0.69), which are also the two most correlated with the funds rate (0.73 and 0.51). Purging the funds rate removes 43% and 25% of their variance, so the inflation direction ends up with the least variance of the four and is dropped (7.9% of the purged variance). Dropping it cuts CPI inflation's R2 from 0.88 to 0.47, and the CPI rise then peaks as high as in the plain VAR.
+
+K + M reduced to K and K + M with all four columns kept are robustness runs.
 
 ## How the specification got here
 
-1. First run: published FRED-MD codes, K = 6 (Bai-Ng), 2 lags, K principal components. The 3-month bill and the 5-year yield did not move on impact.
-2. First review: the hybrid codes, K = 3, 13 lags, K principal components, chosen to match BBE after the first run. The reason given was the policy shock share: the share of the funds rate's VAR innovation left for the policy shock after the factor innovations are projected out. It was 24% in the first run and 94% under the hybrid; holding K = 3 and 13 lags fixed, 74% against 94%.
-3. Second review: BBE's appendix codes for matched series, and K + M components in the first step.
+1. First run: published FRED-MD codes, K = 6 (Bai-Ng), 2 lags, K components. The 3-month bill and the 5-year yield did not move on impact.
+2. First review: hybrid codes (rates and yields in levels; prices, wages and money in log first differences; everything else FRED-MD), K = 3, 13 lags, K components. Switched to match BBE after the first run. The reason given was the policy shock share, the share of the funds rate's VAR innovation left for the policy shock: 24% in the first run, 94% under the hybrid.
+3. Second review: BBE's appendix codes for matched series, as the replication target, and K + M components in the first step.
+4. Third review: plain K components, for the reasons above.
 
-With the K + M first step the shock share no longer separates the transformation sets:
+Policy shock share with the main spec's first step, holding K and lags fixed:
 
-| K and lags (first step K + M) | FRED-MD codes | hybrid | BBE appendix |
+| K and lags | FRED-MD codes | hybrid | BBE appendix |
 |---|---|---|---|
-| K = 3, 13 lags | 83% | 90% | 84% |
-| K = 5, 13 lags | 80% | 70% | 70% |
-| K = 7, BIC lags | 72% | 67% | 60% |
+| K = 3, 13 lags | 74% | 94% | 80% |
+| K = 5, 13 lags | 51% | 74% | 69% |
+| K = 7, BIC lags | 24% | 66% | 61% |
 
-The FRED-MD run still fails on interest rates, for a different reason: the 3-month bill moves 0.006 pp on impact. A rate in first differences hardly loads on the level of the funds rate in the observation equation, so its response cannot track the funds rate on impact. With FRED-MD codes the factors still explain 32 to 40% of the month's change in the funds rate, against 14 to 15% under the other two sets.
+With FRED-MD codes the factors explain 32 to 42% of the month's change in the funds rate, against 14 to 16% under the other two sets, and the 3-month bill moves 0.005 pp on impact: a rate in first differences hardly loads on the level of the funds rate, so its response cannot track the funds rate on impact.
 
-## First step: the main run matches BBE worse than plain K
+## Main results
 
-The main run (K + M reduced to K) matches BBE's Figure 1 worse than the run with plain K components, on the figure and on BBE's Table 1.
+`figures/us_bbe_main.png`, in percent and percentage points:
 
-- CPI. Main: CPI rises 0.11% by month 20, the band is above zero for 13 of the first 25 months, and CPI is still +0.08% at month 48. Plain K: +0.03% at month 5, negative from month 12, significantly negative from month 29, -0.27% at month 48. BBE's CPI falls (see the side-by-side).
-- Average hourly earnings: main rises slightly (+0.05% at month 25); plain K falls (-0.18% at month 48), as in BBE.
-- Industrial production: trough -0.30% in main against -0.58% in plain K; BBE's trough is about -0.5 standard deviations, close to plain K's -0.69 in the same units.
-- Employment growth (standard deviation units): main bottoms at -0.054 at month 8, plain K at -0.088 at month 5; BBE's panel bottoms at about -0.08.
-- R2 against BBE's Table 1, over the 14 plotted variables with the same series and transformation as BBE: main is within 0.1 for 10 of them, with a mean absolute gap of 0.116; plain K is within 0.1 for 13, with a mean gap of 0.033. Plain K reproduces Table 1 closely: IP 0.71 (BBE 0.71), CPI 0.87 (0.87), M2 0.05 (0.05), yen 0.03 (0.03), 3-month bill 0.98 (0.98).
-
-Why: the direction dropped in step 4 is mostly inflation. Its correlation with CPI inflation is 0.88, and dropping it cuts CPI inflation's R2 on the factors and the funds rate from 0.88 to 0.47. Inflation loads mainly on the first two principal components (correlations 0.53 and 0.69), which are also the two most correlated with the funds rate (0.73 and 0.51; inflation and the funds rate correlate at 0.60 over the sample). Purging the funds rate removes 43% and 25% of their variance, and what is left along the inflation direction has the least variance of the four, so step 4 drops it. The variance rule in step 4 would be safe if the panel had exactly K + M factors, so that the extra column were pure funds rate. This panel has more (Bai-Ng IC_p2 gives 9), so the extra column is a real factor.
-
-The main spec is unchanged: it follows the decision, and I have not picked a first step by how well it fits. Two things are for you to weigh. The R2 match to Table 1 is evidence about what BBE implemented (it points to K components), which is a different question from which responses look more plausible. And the mechanism above is a reason, independent of fit, to doubt the variance rule when the panel has more than K + M factors.
+- The funds rate rises 0.25 pp on impact, peaks at 0.33 pp after a month, is back near zero after a year and slightly negative after that. The 3-month bill and the 5-year yield move 0.20 and 0.17 pp on impact.
+- Industrial production falls to -0.58% after 20 months and is still -0.22% at month 48; its band excludes zero at every horizon after impact. Capacity utilization falls 0.22 pp, payroll employment 0.20% and real consumption 0.11%; unemployment rises 0.07 pp after 13 months.
+- Housing starts drop 1.5% within five months; new orders for durables fall 1.2%.
+- PPI crude materials falls 1.4% by month 48; hourly earnings in manufacturing fall 0.18%.
+- The dollar appreciates against the yen (+0.28% after 11 months, band above zero for 16 months).
+- M2 dips 0.03% after 11 months; the monetary base barely moves.
+- Consumer sentiment rises after the first months, to +0.9 points at month 48.
 
 ## Check against BBE's appendix and method
 
 ### Transformations
 
-All 92 matched series now use BBE's codes. The codes that differ from FRED-MD's are: capacity utilization, the unemployment rate, mean duration, overtime hours, the four unemployed-by-duration counts, the P/E ratio, the dividend yield and all interest rates in levels; the help-wanted ratio in log levels; the help-wanted index, M1, M2, the monetary base, total and nonborrowed reserves, C&I loans, nonrevolving credit, four PPIs, ten CPIs and both of BBE's hourly earnings series in log differences. The full list is in the run summary.
+All 92 matched series use BBE's codes. The codes that differ from FRED-MD's: capacity utilization, the unemployment rate, mean duration, overtime hours, the four unemployed-by-duration counts, the P/E ratio, the dividend yield and all interest rates in levels; the help-wanted ratio in log levels; the help-wanted index, M1, M2, the monetary base, total and nonborrowed reserves, C&I loans, nonrevolving credit, four PPIs, ten CPIs and both of BBE's hourly earnings series in log differences. The full list is in the run summary.
 
 Series without a BBE counterpart keep FRED-MD codes. Among them: the commercial paper rate (first differences, the one interest rate not in levels), the oil price, the metals PPI, the four PCE price indexes, goods-producing earnings, real estate loans, two consumer loan series and bank securities holdings (all second log differences), and Michigan sentiment (first differences). Michigan sentiment is not treated as a match for BBE's Michigan expectations index, which is a component of it.
 
@@ -76,7 +97,7 @@ Series without a BBE counterpart keep FRED-MD codes. Among them: the commercial 
 | consumption, output, employment, prices, wages | slow | slow |
 | consumer expectations | fast | fast (outside the panel) |
 
-At the first review, moving orders, inventories, oil and metals prices to fast changed the responses by less than 0.00001 (measured under the hybrid codes and K components). Not changed.
+At the first review, moving orders, inventories, oil and metals prices to fast changed the responses by less than 0.00001. Not changed.
 
 ### Plotted variables
 
@@ -93,49 +114,51 @@ At the first review, moving orders, inventories, oil and metals prices to fast c
 
 ### Method
 
-1. First step: K + M components reduced to K, as above. The reduction rule is not in the paper.
+1. First step: K components; see above.
 2. Bootstrap: BBE use a procedure "based on Kilian (1998)" that accounts for factor uncertainty, without further detail. Ours resamples VAR and observation residuals, rebuilds the panel and re-estimates everything in each draw, with percentile bands and no bias correction.
 3. Units: BBE's figures are "in standard deviation units" (footnote 12). Our main figures are in percent and percentage points; the BBE-layout figures convert to standard deviation units.
 4. Data: BBE use 120 DRI/McGraw-Hill series as in Stock and Watson, 1959:01 to 2001:08, balanced. Ours are 120 FRED-MD series from the November 2026 vintage, with later revisions, the McCracken-Ng outlier rule (BBE mention none) and EM-filled gaps. Several BBE series have no FRED-MD counterpart, among them the seven NAPM indexes, the four real PCE components, mobile home shipments, M3, three S&P sub-indexes, the NYSE index, the sensitive materials price index and the Michigan expectations index.
 
 ## Side-by-side with the paper
 
-`figures/us_bbe_main_bbe_layout.png`, `figures/us_bbe_step_K_bbe_layout.png` and `figures/us_bbe_K5_bbe_layout.png` show the main, plain-K and K = 5 runs in the layout and units of BBE's Figures 1 and 3. `python -m src.models.compare_bbe_figure --pdf <paper>` puts them next to crops of the paper's figures in `reports/local/` (gitignored, since the crops are the paper's own figures). The comparison is by eye.
+`figures/us_bbe_main_bbe_layout.png`, `figures/us_bbe_step_KM_bbe_layout.png` and `figures/us_bbe_K5_bbe_layout.png` show the main run, the K + M run and the K = 5 run in the layout and units of BBE's Figures 1 and 3. `python -m src.models.compare_bbe_figure --pdf <paper>` puts them next to crops of the paper's figures in `reports/local/` (gitignored, since the crops are the paper's own figures). The comparison is by eye.
 
-Employment. In the BBE-layout figures the employment panel shows payroll growth, not the cumulated level. BBE's panel dips to about -0.08 standard deviations and returns to zero within about two years, which is the shape of a growth-rate response. The paper does not say what the panel shows, so its units are inferred. Our own main figure keeps the cumulated level.
+In standard deviation units the main run matches BBE's Figure 1 in shape and roughly in size for the funds rate, the bill and the 5-year yield, industrial production (trough -0.69 against about -0.5), CPI, capacity utilization, unemployment, consumption, hourly earnings, housing starts, the dividend yield, the monetary base, M2 and consumer expectations. Panels built from different series (commodity prices, durable and nondurable consumption, new orders) differ, as expected.
 
-CPI. In our reading of BBE's Figure 1, the point estimate rises by about 0.1 standard deviations in the first months and turns negative around month 8, and the lower band sits at or just above zero for the first two or three months. So their figure shows a small early rise, although their text says the two-step FAVAR has no price puzzle. Plain K shows the same pattern (+0.1 standard deviations at month 5, negative from month 12). The main run does not: its CPI stays above zero for four years.
+Employment. In the BBE-layout figures the employment panel shows payroll growth, not the cumulated level. BBE's panel dips to about -0.08 standard deviations and returns to zero within about two years, which is the shape of a growth-rate response; ours bottoms at -0.088 at month 5. The paper does not say what the panel shows, so its units are inferred. Our own main figure keeps the cumulated level.
 
-Apart from CPI, hourly earnings and the depth of the IP trough, both runs match BBE's Figure 1 in shape for the funds rate, the bill and the 5-year yield, capacity utilization, unemployment, consumption, housing starts, the dividend yield, the monetary base, M2 and consumer expectations. Panels built from different series (commodity prices, durable and nondurable consumption, new orders) differ, as expected.
+CPI. In our reading of BBE's Figure 1, the point estimate rises by about 0.1 standard deviations in the first months and turns negative around month 8, and the lower band sits at or just above zero for the first two or three months. So their figure shows a small early rise, although their text says the two-step FAVAR has no price puzzle. The main run shows the same pattern: +0.11 standard deviations at month 5, negative from month 12.
 
 ## R2 of the plotted variables
 
 Share of each transformed series' variance explained by the factors and the funds rate, over the months the series is observed: the measure in BBE's Table 1. Panels with R2 below 0.2 are marked in the figures.
 
-| variable | main | plain K | K = 5 | hybrid | FRED-MD | BBE Table 1 | comparable with BBE |
+| variable | main | K + M reduced to K | K = 5 | hybrid | FRED-MD | BBE Table 1 | comparable with BBE |
 |---|---|---|---|---|---|---|---|
 | Federal funds rate | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | yes |
-| Industrial production | 0.86 | 0.71 | 0.87 | 0.87 | 0.60 | 0.71 | yes |
-| CPI | 0.47 | 0.87 | 0.84 | 0.62 | 0.70 | 0.87 | yes |
-| 3-month T-bill | 0.97 | 0.97 | 0.98 | 0.97 | 0.49 | 0.98 | yes |
-| 5-year Treasury | 0.94 | 0.94 | 0.95 | 0.91 | 0.60 | 0.93 | yes |
-| Monetary base | 0.02 | 0.01 | 0.03 | 0.02 | 0.02 | 0.10 | yes |
-| M2 | 0.10 | 0.05 | 0.45 | 0.16 | 0.07 | 0.05 | yes |
-| Yen per dollar | 0.06 | 0.03 | 0.07 | 0.06 | 0.11 | 0.03 | yes |
-| PPI crude materials | 0.07 | 0.17 | 0.28 | 0.13 | 0.23 | 0.65 | no, different series |
-| Capacity utilization | 0.72 | 0.73 | 0.78 | 0.87 | 0.54 | 0.75 | yes |
-| Real consumption | 0.11 | 0.13 | 0.15 | 0.13 | 0.06 | 0.11 | yes |
-| IP durable consumer goods | 0.53 | 0.38 | 0.54 | 0.56 | 0.30 | 0.06 | no, proxy |
-| IP nondurable consumer goods | 0.21 | 0.10 | 0.22 | 0.21 | 0.10 | 0.06 | no, proxy |
-| Unemployment rate | 0.73 | 0.85 | 0.86 | 0.37 | 0.31 | 0.82 | yes |
-| Payroll employment | 0.74 | 0.75 | 0.76 | 0.71 | 0.70 | 0.71 | yes |
-| Avg hourly earnings, mfg | 0.16 | 0.20 | 0.25 | 0.18 | 0.01 | 0.07 | yes |
-| Housing starts | 0.89 | 0.48 | 0.90 | 0.88 | 0.72 | 0.39 | yes |
-| New orders, durables | 0.18 | 0.16 | 0.19 | 0.19 | 0.11 | 0.62 | no, different series |
-| S&P dividend yield | 0.40 | 0.54 | 0.76 | 0.38 | 0.14 | 0.55 | yes |
-| Consumer sentiment | 0.04 | 0.04 | 0.04 | 0.05 | 0.02 | 0.70 | no, see below |
+| Industrial production | 0.71 | 0.86 | 0.88 | 0.79 | 0.73 | 0.71 | yes |
+| CPI | 0.87 | 0.47 | 0.88 | 0.88 | 0.68 | 0.87 | yes |
+| 3-month T-bill | 0.97 | 0.97 | 0.98 | 0.97 | 0.37 | 0.98 | yes |
+| 5-year Treasury | 0.94 | 0.94 | 0.94 | 0.90 | 0.41 | 0.93 | yes |
+| Monetary base | 0.01 | 0.02 | 0.02 | 0.01 | 0.02 | 0.10 | yes |
+| M2 | 0.05 | 0.10 | 0.38 | 0.06 | 0.05 | 0.05 | yes |
+| Yen per dollar | 0.03 | 0.06 | 0.07 | 0.01 | 0.04 | 0.03 | yes |
+| PPI crude materials | 0.17 | 0.07 | 0.17 | 0.16 | 0.21 | 0.65 | no, different series |
+| Capacity utilization | 0.73 | 0.72 | 0.78 | 0.82 | 0.75 | 0.75 | yes |
+| Real consumption | 0.13 | 0.11 | 0.14 | 0.13 | 0.13 | 0.11 | yes |
+| IP durable consumer goods | 0.38 | 0.53 | 0.54 | 0.50 | 0.40 | 0.06 | no, proxy |
+| IP nondurable consumer goods | 0.10 | 0.21 | 0.23 | 0.15 | 0.14 | 0.06 | no, proxy |
+| Unemployment rate | 0.85 | 0.73 | 0.87 | 0.37 | 0.38 | 0.82 | yes |
+| Payroll employment | 0.75 | 0.74 | 0.75 | 0.74 | 0.71 | 0.71 | yes |
+| Avg hourly earnings, mfg | 0.20 | 0.16 | 0.25 | 0.28 | 0.01 | 0.07 | yes |
+| Housing starts | 0.48 | 0.89 | 0.90 | 0.55 | 0.43 | 0.39 | yes |
+| New orders, durables | 0.16 | 0.18 | 0.19 | 0.19 | 0.17 | 0.62 | no, different series |
+| S&P dividend yield | 0.54 | 0.40 | 0.70 | 0.55 | 0.28 | 0.55 | yes |
+| Consumer sentiment | 0.04 | 0.04 | 0.04 | 0.04 | 0.02 | 0.70 | no, see below |
 
-M2, the monetary base and the yen have very little fit in every run (BBE's Table 1 has the same), so their responses are the small, imprecise part of each series that happens to load on the factors. BBE make the same point about money. With K = 5, M2's R2 rises to 0.45 and M2 falls, which is BBE's Figure 3 pattern. Consumer sentiment has an R2 of 0.04; BBE's 0.70 is for a different series in levels.
+In the main run, 13 of the 14 comparable variables are within 0.1 of BBE's Table 1; the exception is hourly earnings (0.20 against 0.07). The monetary base is within 0.1 in absolute terms but much lower relative to its size (0.01 against 0.10).
+
+M2, the monetary base and the yen have very little fit, as in BBE's Table 1, so their responses are the small, imprecise part of each series that happens to load on the factors. BBE make the same point about money. With K = 5, M2's R2 rises to 0.38 and M2 falls (-0.07% after 9 months, band below zero for 10 months), which is BBE's Figure 3 pattern. Consumer sentiment has an R2 of 0.04; BBE's 0.70 is for a different series in levels.
 
 ## Consumer sentiment: why it has a response
 
@@ -146,30 +169,32 @@ UMCSENTx is out of the factor panel because 44% of the window is missing (it is 
 | run | peak CPI rise, months 0-24 | months with band above zero (0-24) | CPI at 48 months |
 |---|---|---|---|
 | plain VAR: IP growth, inflation, funds rate; 13 lags | +0.10% at 23 | 22 | +0.07% |
-| main: appendix codes, K + M reduced to K, K = 3, 13 lags | +0.11% at 20 | 13 | +0.08% |
-| plain K components | +0.03% at 5 | 7 | -0.27% |
-| K + M components, all kept | +0.04% at 6 | 7 | -0.19% |
-| K = 5 | +0.06% at 6 | 10 | -0.07% |
-| BIC lags (3) | +0.20% at 18 | 25 | +0.16% |
-| hybrid codes | +0.10% at 6 | 11 | -0.02% |
-| FRED-MD codes | +0.10% at 24 | 3 | +0.10% |
-| first run: FRED-MD codes, K = 6, 2 lags, K components | +0.07% at 12 | 7 | -0.23% |
-| pre-ZLB extension (to 2007:12), main spec | +0.07% at 5 | 11 | -0.02% |
+| main: appendix codes, K components, K = 3, 13 lags | +0.03% at 5 | 7 | -0.27% |
+| K + M reduced to K | +0.11% at 20 | 14 | +0.08% |
+| K + M, all kept | +0.04% at 6 | 7 | -0.19% |
+| K = 5 | +0.05% at 6 | 9 | -0.17% |
+| BIC lags (2) | +0.24% at 24 | 25 | +0.31% |
+| hybrid codes | +0.03% at 5 | 7 | -0.25% |
+| FRED-MD codes | +0.17% at 24 | 4 | +0.39% |
+| first run: FRED-MD codes, K = 6, 2 lags | +0.07% at 12 | 7 | -0.23% |
+| pre-ZLB extension (to 2007:12), main spec | +0.05% at 8 | 11 | -0.16% |
 
-The main run's CPI rise peaks about as high as the plain VAR's, though its band is above zero for fewer months (13 against 22), for the reason given in the first-step section. Lag length still matters: with the main spec's first step and appendix codes, the largest CPI rise in the first two years falls as lags go from BIC to 6 to 13, from 0.20 to 0.17 to 0.11% at K = 3, from 0.15 to 0.13 to 0.06% at K = 5, and from 0.22 to 0.13 to 0.07% at K = 7 (`results/us_bbe_grid.csv`). BBE report that 7 lags gave results similar to 13.
+The main run has a small, short-lived price puzzle: CPI is 0.03% higher at month 5 and the band is above zero for months 0 to 6. CPI turns negative after 12 months and is significantly negative from month 33. In our reading, BBE's Figure 1 has a similar early rise.
+
+Lag length drives the size of the puzzle. With the main spec's first step and appendix codes, the largest CPI rise in the first two years falls as lags go from BIC's 2 to 6 to 13: from 0.24 to 0.08 to 0.03% at K = 3, from 0.18 to 0.07 to 0.05% at K = 5, and from 0.16 to 0.08 to 0.05% at K = 7 (`results/us_bbe_grid.csv`). With 2 lags CPI keeps rising for four years. BBE report that 7 lags gave results similar to 13.
 
 ## Robustness
 
 `figures/us_bbe_robustness_first_step.png` compares the three first steps; `figures/us_bbe_robustness.png` changes K, lags or transformation codes one at a time.
 
-- Plain K components: described in the first-step section.
-- K + M components, all kept: between the two. CPI +0.04% at month 6, -0.19% at month 48; IP trough -0.33%.
-- K = 5: IP trough -0.30%; M2 falls (-0.08% at month 6, band below zero for 12 months); CPI +0.06% at month 6, -0.07% at month 48.
-- BIC lags: BIC picks 3. The funds rate and yields are more persistent; CPI rises to +0.16% at month 48.
-- Hybrid codes: close to the main run on activity; CPI +0.10% at month 6, back to about zero by month 48.
-- FRED-MD codes: the bill and the 5-year yield do not move on impact; M2 drifts up (+0.56%) and the base down (-1.0%) over four years, with very wide bands from the second differences.
+- K + M reduced to K: see "Why plain K components".
+- K + M, all kept: between the two. CPI +0.04% at month 6, -0.19% at month 48; IP trough -0.33%.
+- K = 5: IP trough -0.34%; M2 falls; the dollar appreciates more (+0.48%); CPI +0.05% at month 6, -0.17% at month 48.
+- BIC lags: BIC picks 2. The funds rate is still 0.21 pp up after a year; CPI rises to +0.31% at month 48.
+- Hybrid codes: very close to the main run (CPI +0.03% at month 5, -0.25% at month 48).
+- FRED-MD codes: the bill and the 5-year yield do not move on impact; CPI and M2 drift up over four years (+0.39% and +1.2%), with very wide bands from the second differences.
 - First run (`figures/us_bbe_fred_md_first.png`), kept for the record.
-- Pre-ZLB extension to 2007:12 (`figures/us_bbe_pre_zlb.png`): close to the main run. IP trough -0.37% after 15 months; CPI +0.07% at month 5, about zero at month 48.
+- Pre-ZLB extension to 2007:12 (`figures/us_bbe_pre_zlb.png`): close to the main run. IP trough -0.66% after 20 months; CPI +0.05% at month 8, -0.16% at month 48.
 
 ## Bai-Ng (reported, not used to choose K)
 
@@ -180,14 +205,13 @@ The main run's CPI rise peaks about as high as the plain VAR's, though its band 
 | BBE sample, FRED-MD codes | 6 | 6 | 12 |
 | pre-ZLB sample, appendix codes | 10 | 10 | 12 |
 
-12 is the search cap. The criteria assume stationary data, and several series are now in levels. BBE note that Bai-Ng does not say how many factors belong in the VAR, and use 3 and 5.
+12 is the search cap. The criteria assume stationary data, and several series are in levels. BBE note that Bai-Ng does not say how many factors belong in the VAR, and use 3 and 5.
 
 ## Open items
 
-1. The first step: the main spec (K + M reduced to K by variance) against plain K components; see the first-step section.
-2. The commercial paper rate is the one interest rate left in first differences, because BBE do not have it.
-3. Remaining differences listed above: the slow/fast split for orders and inventories, the proxies and the consumer sentiment series.
-4. No runs after 2007. The funds rate sat at the lower bound in 2009-2015 and 2020-2022, so a later sample needs a different policy indicator.
+1. The commercial paper rate is the one interest rate left in first differences, because BBE do not have it.
+2. Remaining differences listed above: the slow/fast split for orders and inventories, the proxies and the consumer sentiment series.
+3. No runs after 2007. The funds rate sat at the lower bound in 2009-2015 and 2020-2022, so a later sample needs a different policy indicator.
 
 ## Not done in Phase 1
 
