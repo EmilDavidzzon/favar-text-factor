@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:16:23Z
+heartbeat: 2026-12-18T23:18:29Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -51,3 +51,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T23:13:00Z run-20261218T2103Z: backlog: Swedish sub-sample stability
 - 2026-12-18T23:14:51Z run-20261218T2103Z: backlog: US extension with the 1-year yield and the Wu-Xia shadow rate
 - 2026-12-18T23:16:23Z run-20261218T2103Z: backlog: more tests; decisions for backlog runs
+- 2026-12-18T23:18:29Z run-20261218T2103Z: Gibbs sampler for the backlog; US forecasts split into two shards

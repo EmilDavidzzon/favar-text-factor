@@ -242,7 +242,7 @@ def forecasts(d: dict, target: str, h: int, hp: dict, models: list[str], rolling
 
 
 # ----------------------------------------------------------------------------------------- loop
-def run(country: str, dev: bool, max_origins: int | None) -> None:
+def run(country: str, dev: bool, max_origins: int | None, shard: tuple[int, int] = (0, 1)) -> None:
     prereg = yaml.safe_load(PREREG.read_text())
     D = SwedenData(prereg) if country == "sweden" else UsData(prereg)
     horizons = prereg["horizons"]
@@ -262,7 +262,8 @@ def run(country: str, dev: bool, max_origins: int | None) -> None:
     for i, o in enumerate(origins):
         key = o.strftime("%Y-%m") if isinstance(o, pd.Timestamp) else o
         path = out / f"{key}.csv"
-        if path.exists():
+        # shards take whole 12-origin hyperparameter cycles, so results do not depend on sharding
+        if path.exists() or (i // 12) % shard[1] != shard[0]:
             continue
         d = D.at(o)
         if roll_len is None:
@@ -311,8 +312,10 @@ def main(argv=None) -> None:
     ap.add_argument("--country", required=True, choices=["sweden", "us"])
     ap.add_argument("--dev", action="store_true")
     ap.add_argument("--max-origins", type=int)
+    ap.add_argument("--shard", default="0/1", help="k/n: run only hyperparameter cycles c with c %% n == k")
     a = ap.parse_args(argv)
-    run(a.country, a.dev, a.max_origins)
+    k, n = (int(x) for x in a.shard.split("/"))
+    run(a.country, a.dev, a.max_origins, (k, n))
 
 
 if __name__ == "__main__":

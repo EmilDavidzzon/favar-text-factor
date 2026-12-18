@@ -57,3 +57,18 @@ def test_open_favar_pipeline_small():
     assert abs(out.state_point[0, out.info["shock_index"]] - 0.25) < 1e-12
     st = build_states(Zd, slow, np.column_stack([R, R * 0.5 + rng.standard_normal(T)]), Zf, Rf, 3, 2, policy_pos=0)
     assert st.shock == 2 + 1 + 3
+
+
+def test_gibbs_favar_runs_on_simulated_data():
+    from src.models.gibbs_favar import gibbs_favar
+    rng = np.random.default_rng(3)
+    T, N, K = 150, 25, 2
+    F = np.zeros((T, K)); y = np.zeros(T)
+    for t in range(1, T):
+        F[t] = 0.7 * F[t - 1] + rng.standard_normal(K)
+        y[t] = 0.8 * y[t - 1] + 0.3 * rng.standard_normal()
+    Z = F @ rng.standard_normal((K, N)) + 0.5 * rng.standard_normal((T, N))
+    Z = (Z - Z.mean(0)) / Z.std(0)
+    res = gibbs_favar(Z, np.ones(N, bool), y, Z[:, :2], K=K, p=2, n_iter=60, burn=20, thin=2, horizon=6)
+    assert res.n_draws == 20 and res.irf_draws.shape == (20, 7, 2)
+    assert np.allclose(res.policy_draws[:, 0], 0.25)
