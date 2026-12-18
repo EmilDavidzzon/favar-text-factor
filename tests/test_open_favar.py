@@ -1,0 +1,59 @@
+import numpy as np
+import pandas as pd
+
+from src.models.open_favar import build_states, fit_block_var, open_favar_irf, select_lag_block
+from src.models.var import simulate_var, VarResult
+
+
+def _sim_block(T=600, seed=0):
+    rng = np.random.default_rng(seed)
+    nf, nd = 2, 2
+    n = nf + nd
+    A = np.zeros((1, n, n))
+    A[0, :nf, :nf] = [[0.5, 0.1], [0.0, 0.4]]
+    A[0, nf:, :] = [[0.3, 0.0, 0.5, 0.1], [0.0, 0.2, 0.1, 0.6]]
+    res = VarResult(p=1, const=np.zeros(n), A=A, resid=np.zeros((1, n)), sigma=np.eye(n))
+    S = simulate_var(res, np.zeros((1, n)), rng.standard_normal((T - 1, n)))
+    return S, A
+
+
+def test_block_var_restriction_and_estimates():
+    S, A = _sim_block()
+    res = fit_block_var(S, 1, 2)
+    assert np.all(res.A[:, :2, 2:] == 0)
+    assert np.abs(res.A[0] - A[0]).max() < 0.15
+
+
+def test_domestic_shock_does_not_move_foreign_block():
+    S, _ = _sim_block()
+    res = fit_block_var(S, 2, 2)
+    irf = res.cholesky_irf(24, shock=-1, impact=0.25)
+    assert np.abs(irf[:, :2]).max() == 0.0
+    assert abs(irf[0, -1] - 0.25) < 1e-12
+
+
+def test_lag_selection_runs():
+    S, _ = _sim_block()
+    p, vals = select_lag_block(S, 4, 2)
+    assert p == 1 and np.isfinite(vals).all()
+
+
+def test_open_favar_pipeline_small():
+    rng = np.random.default_rng(1)
+    T, Nd, Nf = 200, 30, 20
+    f = rng.standard_normal((T, 3)).cumsum(0) * 0.1
+    ff = rng.standard_normal((T, 2))
+    Zd = f @ rng.standard_normal((3, Nd)) + ff @ rng.standard_normal((2, Nd)) + rng.standard_normal((T, Nd))
+    Zf = ff @ rng.standard_normal((2, Nf)) + rng.standard_normal((T, Nf))
+    Zd = (Zd - Zd.mean(0)) / Zd.std(0)
+    Zf = (Zf - Zf.mean(0)) / Zf.std(0)
+    R = f[:, 0] + 0.1 * rng.standard_normal(T)
+    Rf = ff[:, 0] + 0.1 * rng.standard_normal(T)
+    slow = np.arange(Nd) < 20
+    tg = pd.DataFrame(Zd[:, :3], columns=["a", "b", "c"])
+    out = open_favar_irf(Zd, slow, R, Zf, Rf, tg, K=3, Kf=2, p=2, horizon=12, n_boot=5)
+    assert out.point.shape == (13, 3) and out.draws.shape == (5, 13, 3)
+    assert out.info["foreign_response_max_abs"] == 0.0
+    assert abs(out.state_point[0, out.info["shock_index"]] - 0.25) < 1e-12
+    st = build_states(Zd, slow, np.column_stack([R, R * 0.5 + rng.standard_normal(T)]), Zf, Rf, 3, 2, policy_pos=0)
+    assert st.shock == 2 + 1 + 3

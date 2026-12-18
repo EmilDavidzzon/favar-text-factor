@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T21:21:44Z
+heartbeat: 2026-12-18T21:29:30Z
 run_id: run-20261218T2103Z
-next_step: T2: build report/references.bib from docs/LITERATURE.md with every entry verified (record in report/citation_audit.md), then the LaTeX skeleton and the sections that do not depend on results.
+next_step: T3: write src/models/run_sweden_favar.py (foreign indicator test, main run K=3 p=6 500 draws, robustness runs), then the WP 445 comparison; T2 literature text waits for the claim check.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -14,7 +14,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T0 secure the state | done | branch pushed; merging PR #1 into main was refused by the session's permission check, so main is unchanged |
 | T1 close Phase 2 | done | panel frozen: 99 series, 308 months, indicator GVB_2Y |
 | T2 references and report skeleton | doing | 67 of 68 references verified (Araci 2019 not: DataCite host blocked); skeleton in report/ |
-| T3 Sweden FAVAR with the foreign block | todo | |
+| T3 Sweden FAVAR with the foreign block | doing | euro area panel fetched (31 series); open FAVAR code and tests written |
 | T4 text factor and validation | todo | |
 | T5 FAVAR plus text, US and Sweden | todo | |
 | T6 preregistration and forecast evaluation | todo | |

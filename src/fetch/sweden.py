@@ -20,7 +20,7 @@ import pandas as pd
 import requests
 import yaml
 
-from src.fetch import eurostat, fred_api, riksbank, scb
+from src.fetch import ecb, eurostat, fred_api, riksbank, scb
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "config" / "series_sweden.yaml"
@@ -101,18 +101,19 @@ def fetch_all(cfg: dict, today: dt.date | None = None) -> tuple[pd.DataFrame, di
     eu_needs: dict[str, dict[str, set]] = defaultdict(lambda: defaultdict(set))
     for s in series:
         if s["source"] == "eurostat":
-            for k, v in s["select"].items():
+            for k, v in {"geo": s.get("geo", cfg.get("geo", "SE")), **s["select"]}.items():
                 eu_needs[s["dataset"]][k].add(str(v))
     for ds, sel in eu_needs.items():
-        params = {"geo": "SE", **{k: sorted(v) for k, v in sel.items()}}
+        params = {k: sorted(v) for k, v in sel.items()}
+        params.setdefault("geo", [cfg.get("geo", "SE")])
         eu_frames[ds] = eurostat.fetch_dataset(ds, params, today=today)
         info.setdefault("eurostat_datasets", []).append(ds)
 
     for s in series:
         sid = s["id"]
         if s["source"] == "eurostat":
-            levels[sid] = extract(eu_frames[s["dataset"]], {"geo": "SE", **s["select"]}, time_col="time",
-                                  to_index=eurostat.monthly_index).dropna()
+            levels[sid] = extract(eu_frames[s["dataset"]], {"geo": s.get("geo", cfg.get("geo", "SE")), **s["select"]},
+                                  time_col="time", to_index=eurostat.monthly_index).dropna()
         elif s["source"] == "scb":
             levels[sid] = raw[sid]
         elif s["source"] == "splice":
@@ -126,6 +127,9 @@ def fetch_all(cfg: dict, today: dt.date | None = None) -> tuple[pd.DataFrame, di
             _, monthly = riksbank.fetch_series(s["series"], start="1990-01-01", today=today, session=session)
             levels[sid] = monthly
             info["riksbank_files"][sid] = s["series"]
+        elif s["source"] == "ecb":
+            levels[sid] = ecb.fetch_series(s["series"], today=today).dropna()
+            info.setdefault("ecb_series", {})[sid] = s["series"]
         elif s["source"] == "fred":
             x = fred_api.fetch_series(s["series"], today=today).dropna()
             x.index = x.index.to_period("M").to_timestamp()
