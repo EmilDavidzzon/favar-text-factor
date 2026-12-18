@@ -2,7 +2,7 @@
 
 Factor-augmented VARs (Bernanke, Boivin and Eliasz 2005) for the US and Sweden, extended with a monthly factor built from central bank speeches. The full build plan is in [docs/SPEC.md](docs/SPEC.md).
 
-Status: Phase 1 done (US replication of the BBE two-step FAVAR on FRED-MD), waiting for the checkpoint. Results and open decisions: [reports/us_bbe_phase1.md](reports/us_bbe_phase1.md).
+Status: Phase 1 rerun after the checkpoint (US replication of the BBE two-step FAVAR on FRED-MD). The check against the BBE data appendix is still open. Results and open decisions: [reports/us_bbe_phase1.md](reports/us_bbe_phase1.md).
 
 ## Setup
 
