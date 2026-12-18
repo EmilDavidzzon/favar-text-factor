@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:45:28Z
+heartbeat: 2026-12-18T23:46:19Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -17,7 +17,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T3 Sweden FAVAR with the foreign block | done | main and 8 robustness runs; main VAR root 1.016 reported; WP 445 check written |
 | T4 text factor and validation | doing | BIS corpus: 5970 speeches (ECB 2861, Fed 2606, Riksbank 503); dictionary and scoring code written |
 | T5 FAVAR plus text, US and Sweden | done | Sweden and US, both orderings; shock correlation with no-text model 0.95 (SE) and 0.99 (US) |
-| T6 preregistration and forecast evaluation | doing | evaluation running; resumable: one file per origin in reports/results/forecasts/<country>/ |
+| T6 preregistration and forecast evaluation | done | Sweden 165 and US 323 origins; evaluated once after one logged rerun of the evaluation script |
 | T7 finish the report | doing | replication, data, design, limitations, results and appendix sections written; generator in src/report/generate.py |
 | T8 automation | todo | |
 | T9 dashboard | doing | site/index.html and site_data.py; leaderboard waits for the evaluation |
@@ -57,3 +57,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T23:32:32Z run-20261218T2103Z: worker restarted; jobs resumed (US 263 of 323, FinBERT through 2013)
 - 2026-12-18T23:42:28Z run-20261218T2103Z: US data fix for the missing October 2025 month; affected origin rerun
 - 2026-12-18T23:45:28Z run-20261218T2103Z: US forecasts complete (323 origins)
+- 2026-12-18T23:46:19Z run-20261218T2103Z: T6 done: preregistered evaluation results

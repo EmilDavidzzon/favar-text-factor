@@ -66,7 +66,9 @@ def monthly(scores: pd.DataFrame, end: str | None = None) -> pd.DataFrame:
     """Mean scores per institution and month of the speech; empty months carry the last value forward."""
     s = scores[scores.english & (scores.n_tokens >= MIN_TOKENS)].copy()
     s["month"] = s.speech_date.dt.to_period("M").dt.to_timestamp()
-    end = pd.Timestamp(end) if end else s.month.max()
+    # months after the last speech up to the last complete month also carry the last value forward
+    last_complete = (pd.Timestamp.today().to_period("M") - 1).to_timestamp()
+    end = pd.Timestamp(end) if end else max(s.month.max(), last_complete)
     out = []
     for inst, g in s.groupby("institution"):
         m = g.groupby("month").agg(hawk=("hawk", "mean"), tone=("tone", "mean"), uncert=("uncert", "mean"),

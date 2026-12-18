@@ -57,11 +57,11 @@ def rmse(e) -> float:
     return float(np.sqrt(np.mean(np.square(e))))
 
 
-def evaluate_country(d: pd.DataFrame, country: str) -> dict:
+def evaluate_country(d: pd.DataFrame, country: str, windows=("expanding",)) -> dict:
     out = {"rmse": [], "tests": [], "mcs": [], "rolling": [], "pair": []}
     for tg in ("ip", "inflation", "unemployment"):
         for h in sorted(d.h.unique()):
-            w = wide(d, "expanding", tg, int(h))
+            w = wide(d, list(windows), tg, int(h))
             models = [c for c in w.columns if c != "truth"]
             if "AR" not in models or w.empty:
                 continue
@@ -113,7 +113,7 @@ def main() -> None:
             # the 1997-window pair starts in 2005: evaluate it, and the MCS over all models, on the common sample
             r_all = evaluate_country(d, country)
             d05 = d[d.origin >= "2005-01"]
-            r05 = evaluate_country(d05, country)
+            r05 = evaluate_country(d05, country, windows=("expanding", "expanding_from_1997"))
             r = {**r_all, "mcs": r05["mcs"], "pair": r05["pair"]}
         else:
             r = evaluate_country(d, country)
