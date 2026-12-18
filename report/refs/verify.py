@@ -241,6 +241,14 @@ def main() -> None:
                     m, where = crossref_lookup(e)
                     if m is None:
                         rows.append((key, "not verified", where, "")); continue
+                    if e.get("authors_from_doi") and not m.get("author"):
+                        # The published record lists no authors: take them from a record of the same paper
+                        # (working-paper version) whose title matches.
+                        r2 = get(f"{CROSSREF}/{e['authors_from_doi']}")
+                        m2 = r2.json()["message"] if r2.status_code == 200 else {}
+                        if m2.get("author") and sim((m2.get("title") or [""])[0], (m.get("title") or [""])[0]) >= 0.95:
+                            m = {**m, "author": m2["author"]}
+                            where += f"; authors from doi:{e['authors_from_doi']} (same title)"
                     probs = check_match(e, m)
                     if probs:
                         rows.append((key, "not verified", where, "; ".join(probs))); continue

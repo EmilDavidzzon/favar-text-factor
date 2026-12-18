@@ -1,0 +1,109 @@
+# Word lists for the speech scores (Phase 4). All lists here are ours.
+#
+# Hawkishness follows the approach of Apel and Blix Grimaldi (2014), who turn the qualitative content
+# of Riksbank minutes into a quantitative measure by counting combinations of an economic concept
+# with a word for its direction. Their exact term list was not available to the build (the paper and
+# the Riksbank working paper version could not be retrieved), so every term below is our own choice
+# and is documented here. Uncertainty was meant to use the Loughran-McDonald uncertainty list; it is
+# only distributed through Google Drive, which the build environment cannot reach, so a short list of
+# our own is used instead (RUNBOOK section 5 fallback).
+#
+# Hawkish count H = (up modifier near a "more is hawkish" concept) + (down modifier near a
+#                   "more is dovish" concept) + hawkish policy phrases
+# Dovish count   D = (down modifier near a "more is hawkish" concept) + (up modifier near a
+#                   "more is dovish" concept) + dovish policy phrases
+# "Near" means within `window` tokens in the same sentence. Score = (H - D) / (H + D), in [-1, 1];
+# a speech with H + D = 0 gets 0 and the flag no_signal.
+
+window: 4
+
+concepts_hawkish:     # more of these is hawkish
+  - inflation
+  - inflationary
+  - inflation expectations
+  - price pressures
+  - price pressure
+  - prices
+  - wages
+  - wage growth
+  - wage increases
+  - labour costs
+  - labor costs
+  - growth
+  - economic activity
+  - activity
+  - demand
+  - consumption
+  - investment
+  - resource utilisation
+  - resource utilization
+  - capacity utilisation
+  - capacity utilization
+  - employment
+  - house prices
+  - credit growth
+  - lending
+
+concepts_dovish:      # more of these is dovish
+  - unemployment
+  - slack
+  - spare capacity
+  - downside risks
+
+up:
+  [increase, increases, increased, increasing, rise, rises, rising, rose, risen, higher, high, strong, stronger,
+   strengthening, strengthened, accelerate, accelerates, accelerated, accelerating, elevated, robust, buoyant,
+   tight, tighter, tightening, upward, upturn, pick-up, picking, surge, surged, surging, rapid, solid]
+
+down:
+  [decrease, decreases, decreased, decreasing, fall, falls, falling, fell, fallen, lower, low, weak, weaker,
+   weakening, weakened, slow, slower, slowing, slowed, slowdown, decelerate, decelerated, decelerating, subdued,
+   moderate, moderating, moderated, decline, declines, declined, declining, downward, downturn, soft, softer,
+   softening, sluggish, muted, contraction, contracting]
+
+policy_hawkish:       # phrases, matched as written (lower case)
+  - raise the policy rate
+  - raise the repo rate
+  - raise interest rates
+  - raising interest rates
+  - raising the policy rate
+  - rate increase
+  - rate increases
+  - rate hike
+  - rate hikes
+  - tighten monetary policy
+  - tightening of monetary policy
+  - monetary policy tightening
+  - less expansionary
+  - reduce the balance sheet
+  - withdraw stimulus
+
+policy_dovish:
+  - cut the policy rate
+  - cut the repo rate
+  - lower the policy rate
+  - lower the repo rate
+  - cut interest rates
+  - cutting interest rates
+  - rate cut
+  - rate cuts
+  - ease monetary policy
+  - easing of monetary policy
+  - monetary policy easing
+  - more expansionary
+  - expansionary monetary policy
+  - accommodative
+  - stimulus
+  - asset purchases
+  - quantitative easing
+
+uncertainty:          # share of tokens in this list, scaled to [0, 1] by the corpus 99th percentile
+  [uncertain, uncertainty, uncertainties, unclear, unpredictable, unpredictability, volatile, volatility,
+   risk, risks, risky, doubt, doubts, unknown, unknowns, ambiguity, ambiguous, fragile, fragility,
+   instability, unstable, turbulence, turmoil, may, might, possibly, perhaps, depend, depends, depending,
+   unexpected, unexpectedly, surprise, surprises, vague, tentative, speculative, fluctuate, fluctuations]
+
+finbert:
+  model: yiyanghkust/finbert-tone   # FinBERT of Huang, Wang and Yang (2023), fine-tuned on analyst-report tone
+  max_sentences: 32                 # per speech: the first 32 sentences that mention a hawkish or dovish concept
+  max_tokens: 96

@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T21:34:15Z
+heartbeat: 2026-12-18T21:47:18Z
 run_id: run-20261218T2103Z
-next_step: T2 remainder: literature, background and model sections (claim check from the background agent), then T4 text factor.
+next_step: T4: validation sample and labels, dictionary scores, FinBERT tone (chunked by year), monthly factors.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -15,7 +15,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T1 close Phase 2 | done | panel frozen: 99 series, 308 months, indicator GVB_2Y |
 | T2 references and report skeleton | doing | 67 of 68 references verified (Araci 2019 not: DataCite host blocked); skeleton in report/ |
 | T3 Sweden FAVAR with the foreign block | done | main and 8 robustness runs; main VAR root 1.016 reported; WP 445 check written |
-| T4 text factor and validation | todo | |
+| T4 text factor and validation | doing | BIS corpus: 5970 speeches (ECB 2861, Fed 2606, Riksbank 503); dictionary and scoring code written |
 | T5 FAVAR plus text, US and Sweden | todo | |
 | T6 preregistration and forecast evaluation | todo | |
 | T7 finish the report | todo | |
@@ -40,3 +40,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T21:07:23Z run-20261218T2103Z: T1 done: CPIF-CT and OECD share prices added, policy indicator GVB_2Y by the runbook test, panel frozen.
 - 2026-12-18T21:21:44Z run-20261218T2103Z: T2: references.bib and citation_audit.md generated; LaTeX skeleton added; TeX Live installed with apt.
 - 2026-12-18T21:34:15Z run-20261218T2103Z: T3 done: foreign indicator 12-month Euribor by the runbook test; results in reports/results/sweden_favar_*.
+- 2026-12-18T21:47:18Z run-20261218T2103Z: T2 done. T4 started: BIS yearly zips downloaded, corpus built.

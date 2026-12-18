@@ -93,7 +93,7 @@
 - {key: diebold1995comparing, check: crossref, first: Diebold, year: 1995, title: "Comparing Predictive Accuracy"}
 - {key: harvey1997testing, check: crossref, first: Harvey, year: 1997, title: "Testing the equality of prediction mean squared errors"}
 - {key: giacomini2006tests, check: crossref, first: Giacomini, year: 2006, title: "Tests of Conditional Predictive Ability"}
-- {key: hansen2011model, check: crossref, first: Hansen, year: 2011, title: "The Model Confidence Set"}
+- {key: hansen2011model, check: crossref, doi: 10.3982/ECTA5771, authors_from_doi: 10.2139/ssrn.522382, first: Hansen, year: 2011, title: "The Model Confidence Set"}
 - {key: clark2001tests, check: crossref, first: Clark, year: 2001, title: "Tests of equal forecast accuracy and encompassing for nested models"}
 - {key: clark2007approximately, check: crossref, first: Clark, year: 2007, title: "Approximately normal tests for equal predictive accuracy in nested models"}
 - {key: gouletcoulombe2022how, check: crossref, doi: 10.1002/jae.2910, first: Goulet Coulombe, year: 2022, title: "How is machine learning useful for macroeconomic forecasting?"}

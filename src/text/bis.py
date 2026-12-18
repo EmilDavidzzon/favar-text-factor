@@ -1,0 +1,132 @@
+"""BIS central bankers' speeches: bulk download, parsing and institution tagging.
+
+Source: https://www.bis.org/cbspeeches/download.htm, one zip per year with a CSV
+(url, title, description, date, text, author). Use is allowed for non-commercial purposes.
+The zips are cached under data/raw/bis/<date>/ (gitignored). The speech text is never committed;
+only metadata, URLs and scores are.
+
+Speech date: the CSV's `date` field has errors (for example a January speech dated December of
+the same year). The URL carries the BIS publication date (rYYMMDDx). A speech is dated by the
+`date` field if it falls within 120 days before the publication date; otherwise by the
+publication date, which is never earlier than the speech, so no speech is counted before it
+was given.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import io
+import re
+import time
+import zipfile
+from pathlib import Path
+
+import pandas as pd
+import requests
+
+from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+
+BASE = "https://www.bis.org/pages/download-central-bankers-speeches/"
+SOURCE = "bis"
+FIRST_YEAR = 1996
+
+INSTITUTIONS = {
+    "riksbank": [r"sveriges riksbank", r"\briksbank\b"],
+    "ecb": [r"european central bank", r"\becb\b"],
+    "fed": [r"federal reserve"],
+}
+
+
+def year_file(year: int, today: dt.date | None = None, raw_root: Path = RAW_ROOT, refresh: bool = False) -> Path:
+    """Path of the year's zip, downloading it if today's copy is not cached.
+
+    Past years are reused from any earlier download unless refresh is set; the current and the
+    previous year are downloaded again once per day, since the BIS keeps adding speeches.
+    """
+    today = today or dt.date.today()
+    fname = f"speeches-{year}.zip"
+    hit = cached_today(SOURCE, fname, today, raw_root=raw_root)
+    if hit is not None:
+        return hit
+    if not refresh and year < today.year - 1:
+        old = sorted((raw_root / SOURCE).glob(f"*/{fname}"))
+        if old:
+            return old[-1]
+    time.sleep(1.0)
+    r = requests.get(BASE + fname, timeout=300)
+    if r.status_code != 200:
+        raise RuntimeError(f"BIS {fname}: HTTP {r.status_code}")
+    return save_raw(SOURCE, fname, r.content, BASE + fname, "speeches", today, raw_root=raw_root)
+
+
+def read_year(path: Path) -> pd.DataFrame:
+    with zipfile.ZipFile(path) as z:
+        name = [n for n in z.namelist() if n.endswith(".csv")][0]
+        df = pd.read_csv(io.BytesIO(z.read(name)), dtype=str, keep_default_na=False)
+    return df
+
+
+def publication_date(url: str) -> pd.Timestamp | None:
+    m = re.search(r"/r(\d{2})(\d{2})(\d{2})[a-z]*\.(?:htm|pdf)", url)
+    if not m:
+        return None
+    yy, mm, dd = (int(x) for x in m.groups())
+    year = 1900 + yy if yy >= 90 else 2000 + yy
+    try:
+        return pd.Timestamp(year=year, month=mm, day=dd)
+    except ValueError:
+        return None
+
+
+def speech_date(row) -> tuple[pd.Timestamp | None, str]:
+    pub = publication_date(row["url"])
+    try:
+        d = pd.Timestamp(row["date"][:10])
+    except (ValueError, TypeError):
+        d = None
+    if d is not None and pub is not None and pub - pd.Timedelta(days=120) <= d <= pub:
+        return d, "date field"
+    if pub is not None:
+        return pub, "publication date (date field inconsistent)"
+    return d, "date field (no publication date)"
+
+
+def institution(description: str, title: str = "") -> str | None:
+    s = f"{description} {title}".lower()
+    hits = [k for k, pats in INSTITUTIONS.items() if any(re.search(p, s) for p in pats)]
+    if len(hits) == 1:
+        return hits[0]
+    if len(hits) > 1:
+        # The speaker's own institution is named in the description as "... of <institution>".
+        first = min(hits, key=lambda k: min(m.start() for p in INSTITUTIONS[k] for m in re.finditer(p, s)))
+        return first
+    return None
+
+
+EN_WORDS = set("the of and to in that is for on with as this are be by it at from have has not".split())
+
+
+def is_english(text: str) -> bool:
+    w = re.findall(r"[a-z]+", text[:5000].lower())
+    return len(w) > 50 and sum(x in EN_WORDS for x in w) / len(w) > 0.15
+
+
+def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb", "fed")) -> pd.DataFrame:
+    """All speeches by the kept institutions, with dates, institution, language flag and text."""
+    today = today or dt.date.today()
+    years = years or range(FIRST_YEAR, today.year + 1)
+    out = []
+    for y in years:
+        df = read_year(year_file(y, today))
+        df["institution"] = [institution(d, t) for d, t in zip(df["description"], df["title"])]
+        df = df[df["institution"].isin(keep)].copy()
+        dd = [speech_date(r) for _, r in df.iterrows()]
+        df["speech_date"] = [d for d, _ in dd]
+        df["date_source"] = [s for _, s in dd]
+        df["english"] = [is_english(t) for t in df["text"]]
+        df["file_year"] = y
+        out.append(df)
+    c = pd.concat(out, ignore_index=True)
+    c = c.drop_duplicates("url")
+    c["speech_id"] = c["url"].str.extract(r"/(r\d{6}[a-z]*)\.(?:htm|pdf)", expand=False)
+    return c.sort_values("speech_date").reset_index(drop=True)
