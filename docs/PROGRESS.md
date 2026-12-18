@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T21:03:45Z
+heartbeat: 2026-12-18T21:07:23Z
 run_id: run-20261218T2103Z
-next_step: T1, close Phase 2: apply RUNBOOK section 5 to the Swedish panel (KPIF-KS, OECD share prices from FRED, policy indicator test), resolve the panel report table, freeze the panel, rerun tests.
+next_step: T2: build report/references.bib from docs/LITERATURE.md with every entry verified (record in report/citation_audit.md), then the LaTeX skeleton and the sections that do not depend on results.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -12,8 +12,8 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | task | state | note |
 |---|---|---|
 | T0 secure the state | done | branch pushed; merging PR #1 into main was refused by the session's permission check, so main is unchanged |
-| T1 close Phase 2 | doing |  |
-| T2 references and report skeleton | todo | |
+| T1 close Phase 2 | done | panel frozen: 99 series, 308 months, indicator GVB_2Y |
+| T2 references and report skeleton | doing |  |
 | T3 Sweden FAVAR with the foreign block | todo | |
 | T4 text factor and validation | todo | |
 | T5 FAVAR plus text, US and Sweden | todo | |
@@ -37,3 +37,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 
 - 2026-12-18T21:03:11Z run-20261218T2103Z: started. Created claude/overnight-build from the local branch claude/phase2-sweden-panel, which was never pushed.
 - 2026-12-18T21:03:45Z run-20261218T2103Z: T0 done. PR #1 merge refused by the permission check; continuing as the runbook says.
+- 2026-12-18T21:07:23Z run-20261218T2103Z: T1 done: CPIF-CT and OECD share prices added, policy indicator GVB_2Y by the runbook test, panel frozen.

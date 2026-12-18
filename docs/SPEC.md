@@ -139,3 +139,16 @@ All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rul
 2. The retry at 19:28 UTC worked, and ten EC business and consumer survey series for Sweden were added (group 9).
 3. The Phase 2 branch is rebased onto `main` before anything is pushed.
 4. The panel, the policy indicator and the other proposals in `reports/panel_report.md` wait for the Phase 2 checkpoint.
+
+### 2026-12-18: Phase 2 closed by the unattended run
+
+Made under `docs/RUNBOOK.md` without Emil's sign-off. "Rule" is the runbook's decision protocol (section 4).
+
+1. Policy indicator: the 2-year government bond yield (Riksbank SEGVB2YC), kept out of the factor panel. Rule 1, the runbook's test: the first candidate with at least 95% coverage of 2001-02 to 2026-09 and non-zero monthly changes in at least 80% of the months from 2015-02 to 2022-04. The 12-month T-bill ends in 2010-10 (coverage 0.36) and fails; the 2-year yield has coverage 1.00 and moves in all 87 months. Alternatives run as robustness: the policy rate as indicator, and the 12-month T-bill on 2001-02 to 2010-09. Frozen before any Swedish impulse response.
+2. Sample: 2001-02 to 2026-09 is the main sample; 2005-01 to 2026-09 is a robustness panel (105 series, 261 months). Rule 1.
+3. CPIF at constant taxes (SCB KPIFKS2020) is added to the panel; the forecast target stays CPIF. Rule 1.
+4. Agency seasonal adjustment is kept where it exists, and EC survey balances are not adjusted again, although consumer unemployment expectations fail the residual-seasonality test. The F-test rule for STL stays for the rest. Rule 1.
+5. Stock market: the OECD monthly share price index for Sweden from FRED (SPASTT01SEM661N, 1950-01 to 2026-11) is added as a fast series with tcode 5. Rule 1, coverage 100%.
+6. The ten EC survey series stay in the panel; no alternative survey source was fetched. Rule 5 (the more conservative option, and the surveys are already in the panel).
+7. Slow/fast classification as proposed in `reports/panel_report.md`, following BBE's appendix by analogy. Rule 2.
+8. The frozen panel has 99 series (62 slow, 37 fast) over 308 months; hashes of the config and the processed files are in `reports/results/sweden_panel_freeze.json`.
