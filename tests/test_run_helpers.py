@@ -40,3 +40,30 @@ def test_classify_speed_with_override():
     groups = pd.Series({"INDPRO": 1, "HOUST": 3, "UMCSENTx": 4, "CPIAUCSL": 7})
     speed = classify_speed(list(groups.index), groups, [1, 2, 4, 7], {"UMCSENTx": "fast"})
     assert speed.to_dict() == {"INDPRO": True, "HOUST": False, "UMCSENTx": False, "CPIAUCSL": True}
+
+
+def test_apply_transform_variant_series_list_and_credit_untouched():
+    tcodes = pd.Series({"M2SL": 6, "BUSLOANS": 6, "CES0600000008": 6, "CPIAUCSL": 6})
+    appendix = pd.DataFrame({"group": {"M2SL": 5, "BUSLOANS": 5, "CES0600000008": 2, "CPIAUCSL": 7}})
+    rules = [
+        {"group": 7, "from_tcode": 6, "to_tcode": 5},
+        {"series": ["CES0600000008"], "from_tcode": 6, "to_tcode": 5},
+        {"series": ["M2SL"], "from_tcode": 6, "to_tcode": 5},
+    ]
+    new, changed = apply_transform_variant(tcodes, appendix, rules)
+    assert new.to_dict() == {"M2SL": 5, "BUSLOANS": 6, "CES0600000008": 5, "CPIAUCSL": 5}
+    assert "BUSLOANS" not in changed
+
+
+def test_config_bbe_style_keeps_credit_on_fred_md_tcodes():
+    import yaml
+
+    from src.models.run_us_bbe import CONFIG
+
+    cfg = yaml.safe_load(CONFIG.read_text())
+    credit = ["BUSLOANS", "REALLN", "NONREVSL", "DTCOLNVHFNM", "DTCTHFNM", "INVEST"]
+    tcodes = pd.Series({c: 6 for c in credit} | {"TB3MS": 2, "S&P div yield": 2})
+    appendix = pd.DataFrame({"group": {c: 5 for c in credit} | {"TB3MS": 6, "S&P div yield": 8}})
+    new, changed = apply_transform_variant(tcodes, appendix, cfg["transforms"]["bbe_style"])
+    assert set(changed) == {"TB3MS"}
+    assert new["S&P div yield"] == 2

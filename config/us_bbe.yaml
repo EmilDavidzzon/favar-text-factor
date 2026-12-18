@@ -16,15 +16,40 @@ samples:
     start: "1959-03"
     end: "2007-12"
 
-# Transformation sets. "fred_md" uses the published FRED-MD tcodes (the instructed default).
-# "bbe_style" is an alternative for comparison with the paper; not yet approved for use.
+# Transformation sets (checkpoint decision 1, 2026-12-18). The main spec uses "bbe_style":
+# interest rates and bond yields in levels; prices, wages and money in log first differences;
+# everything else on the published FRED-MD tcodes. "fred_md" is kept as a robustness check.
 transforms:
   fred_md: []
   bbe_style:
     - {group: 6, from_tcode: 2, to_tcode: 1,
-       reason: "interest rates in levels; in differences one factor tracks the funds-rate change and absorbs part of the policy shock"}
-    - {from_tcode: 6, to_tcode: 5,
-       reason: "prices, money, credit and wages in log first differences instead of second differences"}
+       reason: "interest rates and bond yields in levels, as in BBE"}
+    - {group: 7, from_tcode: 6, to_tcode: 5,
+       reason: "prices in log first differences"}
+    - {series: [CES0600000008, CES2000000008, CES3000000008], from_tcode: 6, to_tcode: 5,
+       reason: "wages in log first differences"}
+    - {series: [M1SL, M2SL, BOGMBASE, TOTRESNS], from_tcode: 6, to_tcode: 5,
+       reason: "money and reserves in log first differences (TOTRESNS counted as money: judgment call)"}
+    # Not changed: credit (BUSLOANS, REALLN, NONREVSL, DTCOLNVHFNM, DTCTHFNM, INVEST) stays at tcode 6,
+    # NONBORRES at tcode 7, and the S&P dividend yield at tcode 2 (read as a stock market ratio,
+    # not a bond yield: judgment call).
+
+# Estimation runs (checkpoint decisions 2-4). K and lags are fixed for the replication;
+# Bai-Ng is computed and reported but not used to choose K.
+runs:
+  main:            {transforms: bbe_style, sample: bbe,     K: 3,      lags: 13,  role: main}
+  K5:              {transforms: bbe_style, sample: bbe,     K: 5,      lags: 13,  role: robustness}
+  bic_lags:        {transforms: bbe_style, sample: bbe,     K: 3,      lags: bic, role: robustness}
+  fred_md:         {transforms: fred_md,   sample: bbe,     K: 3,      lags: 13,  role: robustness}
+  fred_md_first:   {transforms: fred_md,   sample: bbe,     K: bai_ng, lags: bic, role: robustness,
+                    note: "first Phase 1 run, before the checkpoint"}
+  pre_zlb:         {transforms: bbe_style, sample: pre_zlb, K: 3,      lags: 13,  role: extension}
+
+# Point estimates only (no bootstrap): how the CPI response and the identification diagnostics
+# move with K and lag length under both transformation sets. K = 3, 5, 7 is the spec's sensitivity set.
+diagnostic_grid:
+  K: [3, 5, 7]
+  lags: [bic, 6, 13]
 
 panel:
   max_missing_share: 0.05     # keep a series if at most 5% of the window is missing, EM-fill the rest
@@ -33,12 +58,11 @@ panel:
 
 factors:
   bai_ng_kmax: 12
-  criterion: IC_p2            # McCracken and Ng's choice for FRED-MD
-  sensitivity: [3, 5, 7]
+  criterion: IC_p2            # McCracken and Ng's choice for FRED-MD; reported, used only by fred_md_first
 
 var:
   max_lags: 13                # BIC search cap from the spec
-  paper_lags: 13              # BBE use 13 lags; run as a separate "paper setup"
+  var3_lags: 13               # lags in the three-variable VAR benchmark
 
 irf:
   horizon: 48
@@ -57,7 +81,7 @@ irf:
 #   6 Interest and exchange rates  fast   asset prices
 #   7 Prices                       slow   sticky within the month
 #   8 Stock market                 fast   asset prices
-# Housing and orders are the debatable groups; BBE's exact split for them is not checked here.
+# Housing and orders are the debatable groups; not yet checked against BBE's data appendix.
 speed:
   slow_groups: [1, 2, 4, 7]
   fast_groups: [3, 5, 6, 8]

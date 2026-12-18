@@ -110,15 +110,22 @@ def grid_figure(irfs, variables, band_run, lines, title, subtitle, note, path, l
 
 def price_puzzle_figure(irfs, meta, path):
     r = meta["runs"]
+
+    def desc(run):
+        m = r[run]
+        tf = "BBE-style transformations" if m["transforms"] == "bbe_style" else "FRED-MD transformations"
+        return f"K = {m['K']}, {_lags(m['p'])}{' (BIC)' if m['p_rule'] != 'fixed' else ''}; {tf}"
+
     runs = [
         ("var3", "Plain VAR", "IP growth, CPI inflation, funds rate; 13 lags"),
-        ("paper", "FAVAR, BBE setup", "K = 3, 13 lags; FRED-MD transformations"),
-        ("main", "FAVAR, main", f"K = {r['main']['K']} (Bai-Ng), {_lags(r['main']['p'])} (BIC); FRED-MD transformations"),
-        ("bbe_tc_paper", "FAVAR, BBE setup", "K = 3, 13 lags; BBE-style transformations"),
-        ("bbe_tc", "FAVAR, main K", f"K = {r['bbe_tc']['K']}, {_lags(r['bbe_tc']['p'])} (BIC); BBE-style transformations"),
+        ("main", "FAVAR, main", desc("main")),
+        ("K5", "FAVAR, K = 5", desc("K5")),
+        ("bic_lags", "FAVAR, BIC lags", desc("bic_lags")),
+        ("fred_md", "FAVAR, FRED-MD", desc("fred_md")),
+        ("fred_md_first", "FAVAR, first run", desc("fred_md_first")),
     ]
     cols = ["FEDFUNDS", "INDPRO", "CPIAUCSL"]
-    height = 2.05 * len(runs) + 1.2
+    height = 2.0 * len(runs) + 1.2
     fig, axes = plt.subplots(len(runs), 3, figsize=(12, height), sharex=True)
     for j, s in enumerate(cols):
         for i, (run, _, _) in enumerate(runs):
@@ -136,7 +143,7 @@ def price_puzzle_figure(irfs, meta, path):
     for j in range(3):
         axes[-1, j].set_xlabel("months after shock")
     top = _header(fig, height, "Price puzzle check: CPI after a 25 bp funds rate shock",
-                  "BBE sample 1959:03-2001:08. Rows differ in model and transformations (right margin). "
+                  "BBE sample 1959:03-2001:08. Rows differ in model, lags and transformations (right margin). "
                   "Funds rate and IP columns share a y-scale; each CPI panel has its own.")
     fig.text(0.01, 0.005, "Line: point estimate. Shaded: 90% bootstrap band, 500 draws. CPI and IP in percent "
              "(log level), funds rate in percentage points.", ha="left", va="bottom", fontsize=7.5, color=INK2)
@@ -152,51 +159,41 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, outdir: Path) -> None:
     vintage = meta["data"]["file"].split("/")[-1]
     common = ("Line: point estimate. Shaded: 90% bootstrap band ({n} draws, factors re-estimated in each draw). "
               "Responses to a 25 bp funds rate shock, cumulated to levels: % for log series, pp for rates.")
-    m, t, tp, z = r["main"], r["bbe_tc"], r["bbe_tc_paper"], r["pre_zlb"]
+    m, z, f1 = r["main"], r["pre_zlb"], r["fred_md_first"]
     grid_figure(
         irfs, variables, "main", [("main", BLUE, "-")],
         "US FAVAR, BBE two-step: responses to a monetary policy shock",
-        f"FRED-MD {vintage} with its published transformations, sample {m['sample'][0][:7]} to "
-        f"{m['sample'][1][:7]}, K = {m['K']} factors (Bai-Ng IC_p2) plus the funds rate, {_lags(m['p'])} (BIC)",
+        f"FRED-MD {vintage}, sample {m['sample'][0][:7]} to {m['sample'][1][:7]}, K = {m['K']} factors plus the "
+        f"funds rate, {_lags(m['p'])}. Rates in levels; prices, wages and money in log first differences.",
         common.format(n=m["n_boot"]),
         outdir / "us_bbe_main.png",
     )
+    key = ["FEDFUNDS", "INDPRO", "CPIAUCSL", "TB3MS", "GS5", "UNRATE", "M2SL", "EXJPUSx", "WPSID62"]
     grid_figure(
-        irfs, variables, "bbe_tc", [("bbe_tc", BLUE, "-"), ("main", ORANGE, "--")],
-        "Same model, BBE-style transformations",
-        f"Interest rates in levels; prices, money, credit and wages in log first differences. "
-        f"K = {t['K']} as in the main run, {_lags(t['p'])} (BIC), sample {t['sample'][0][:7]} to {t['sample'][1][:7]}",
-        common.format(n=t["n_boot"]),
-        outdir / "us_bbe_transform_comparison.png",
-        legend=[f"BBE-style transformations (K = {t['K']})", f"FRED-MD transformations, main run (K = {m['K']})",
-                "90% band, BBE-style"],
-    )
-    grid_figure(
-        irfs, variables, "bbe_tc_paper", [("bbe_tc_paper", BLUE, "-")],
-        "Closest to the paper: K = 3 factors, 13 lags, BBE-style transformations",
-        f"FRED-MD {vintage}, sample {tp['sample'][0][:7]} to {tp['sample'][1][:7]}",
-        common.format(n=tp["n_boot"]),
-        outdir / "us_bbe_paper_setup.png",
+        irfs, key, "main",
+        [("main", BLUE, "-"), ("K5", ORANGE, "--"), ("bic_lags", AQUA, "-."), ("fred_md", YELLOW, ":")],
+        "Robustness of the main specification",
+        f"Each line changes one thing from the main run (K = {m['K']}, {_lags(m['p'])}, BBE-style transformations). "
+        f"BIC picks {_lags(r['bic_lags']['p'])}.",
+        f"Shaded: 90% bootstrap band of the main run only. Bands for every run are in reports/results/us_bbe_irfs.csv.",
+        outdir / "us_bbe_robustness.png",
+        legend=["main", "K = 5", f"BIC lags ({r['bic_lags']['p']})", "FRED-MD transformations", "90% band, main"],
+        ncols=3,
     )
     grid_figure(
         irfs, variables, "pre_zlb", [("pre_zlb", BLUE, "-"), ("main", ORANGE, "--")],
-        "Longer sample, stopping before the zero lower bound",
-        f"FRED-MD transformations, sample {z['sample'][0][:7]} to {z['sample'][1][:7]}, "
-        f"K = {z['K']} (Bai-Ng IC_p2), {_lags(z['p'])} (BIC)",
+        "Main specification on a longer sample, stopping before the zero lower bound",
+        f"Sample {z['sample'][0][:7]} to {z['sample'][1][:7]}, K = {z['K']}, {_lags(z['p'])}, BBE-style transformations",
         common.format(n=z["n_boot"]),
         outdir / "us_bbe_pre_zlb.png",
-        legend=[f"to 2007:12 (K = {z['K']})", f"to 2001:08, main run (K = {m['K']})", "90% band, to 2007:12"],
+        legend=["to 2007:12", "to 2001:08 (main)", "90% band, to 2007:12"],
     )
-    key = ["FEDFUNDS", "INDPRO", "CPIAUCSL", "UNRATE", "M2SL", "GS5"]
     grid_figure(
-        irfs, key, "main",
-        [("main", BLUE, "-"), ("K3", ORANGE, "--"), ("K5", AQUA, "-."), ("K7", YELLOW, ":")],
-        "Sensitivity to the number of factors",
-        f"FRED-MD transformations, BBE sample, lags by BIC in each run (K=3: {r['K3']['p']}, "
-        f"K=5: {r['K5']['p']}, K={m['K']}: {m['p']}, K=7: {r['K7']['p']})",
-        "Shaded: 90% bootstrap band of the main run only.",
-        outdir / "us_bbe_factor_sensitivity.png",
-        legend=[f"K = {m['K']} (main)", "K = 3", "K = 5", "K = 7", f"90% band, K = {m['K']}"],
-        ncols=3,
+        irfs, variables, "fred_md_first", [("fred_md_first", BLUE, "-")],
+        "Robustness: the first Phase 1 run, with FRED-MD transformations",
+        f"Published FRED-MD tcodes, K = {f1['K']} (Bai-Ng IC_p2), {_lags(f1['p'])} (BIC), "
+        f"sample {f1['sample'][0][:7]} to {f1['sample'][1][:7]}. Superseded at the Phase 1 checkpoint.",
+        common.format(n=f1["n_boot"]),
+        outdir / "us_bbe_fred_md_first.png",
     )
     price_puzzle_figure(irfs, meta, outdir / "us_price_puzzle.png")
