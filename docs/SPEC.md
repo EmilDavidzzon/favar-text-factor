@@ -1,0 +1,92 @@
+# Project 3: FAVAR with a central bank text factor (build spec)
+
+Status: planned, Dec 2026. Repo: EmilDavidzzon/favar-text-factor (confirm the name Emil actually used). The FRED API key is stored as the GitHub Actions secret `FRED_API_KEY` and locally in a gitignored `.env` file. Never print it, log it, commit it or ask for it in chat. Read it from the environment variable `FRED_API_KEY`.
+
+## Goal and research questions
+A factor-augmented VAR for the US and Sweden, extended with a monthly factor built from central bank speeches.
+
+1. Replication: do Bernanke, Boivin & Eliasz (2005, QJE) style impulse responses to a US policy shock come out as expected on current FRED-MD data?
+2. Sweden: what does a Riksbank policy shock do to around 80 Swedish macro series, in an open-economy FAVAR with a foreign (euro area) block?
+3. Text: does a hawkishness/uncertainty factor from speeches (a) improve forecasts and (b) change the identified policy shocks compared with the rate-only FAVAR?
+
+A null result on question 3 is fine and gets reported honestly.
+
+## Data (all via code, no manual downloads)
+Verify each endpoint before relying on it. If a source does not work as described here, stop and report instead of guessing.
+
+- **US panel:** FRED-MD monthly CSV (McCracken & Ng), current file plus historical monthly vintages, from the St. Louis Fed research site. It includes transformation codes (tcode). Use the vintages for real-time evaluation.
+- **US extras:** FRED API (`FRED_API_KEY`) for series missing from FRED-MD, e.g. the Wu-Xia shadow rate if available, otherwise a 1-year Treasury yield.
+- **Sweden:** SCB PxWeb API (api.scb.se): industrial production, CPI/CPIF, unemployment (LFS), employment, retail trade, housing, trade, money. Riksbank API (api.riksbank.se): policy rate, government bond yields, SEK exchange rates. Eurostat API: harmonised Swedish series where SCB is awkward. Respect each API's rate limits.
+- **Foreign block:** ECB Data Portal API (data-api.ecb.europa.eu): ECB policy rate, euro area HICP, euro area industrial production, EUR/SEK.
+- **Speeches:** BIS central bank speeches (www.bis.org/cbspeeches). First check whether BIS offers a bulk download. If not, scrape politely (1 request/second, cache everything, clear user agent). Keep Riksbank, ECB and Fed speakers. Store text and metadata (date, institution, speaker, title, URL).
+
+Cache raw downloads in `data/raw/` with download date, and never overwrite older vintages.
+
+## Panel construction
+- Sweden sample: monthly, start around 2000 (check coverage; inflation targeting began in 1993, but many series start later). Target a balanced panel of 60 to 100 series after transformations.
+- Transform each series to stationarity using FRED-MD tcode logic (levels, logs, differences, log differences). Store the chosen code in `config/series_sweden.yaml`, with a one-line reason per series.
+- Seasonal adjustment: prefer series that are already adjusted. Otherwise use X-13 or STL and flag it.
+- Classify each series as slow-moving or fast-moving (BBE identification).
+- Produce `reports/panel_report.md` listing gaps, breaks, short series and every judgment call. **Checkpoint: Emil approves this list before any modelling on Sweden.**
+- Known problem to flag, not solve silently: Riksbank rates were negative from 2015 to 2019, and asset purchases took place. Propose a policy indicator (policy rate, 1 to 2 year yield, or a shadow rate) and let Emil choose.
+
+## Models
+- **Factors:** PCA on the standardized panel. Choose the number of factors with the Bai-Ng information criteria, and report sensitivity for 3, 5 and 7 factors.
+- **FAVAR (BBE two-step):** remove the policy rate's direct effect from the slow-moving factors, then run a VAR in [factors, policy indicator]. Recursive identification with the policy indicator ordered last. Lag length by BIC, capped at 13. Bootstrap confidence bands with at least 500 draws. Plot impulse responses for a chosen set of around 20 variables through the factor loadings.
+- **Sweden open-economy:** add a foreign block (euro area factors plus the ECB rate) with block exogeneity, so Swedish variables do not affect the foreign block.
+- **Optional, later:** Bayesian FAVAR via Gibbs sampling, only if the two-step version works.
+
+## Text factor
+- Unit: one speech. Scores: hawkishness (−1 to 1) and uncertainty (0 to 1).
+- **Version 1 (free):** run FinBERT locally for sentiment plus a hawk/dove word list. Document the dictionary source.
+- **Version 2 (paid, only if Emil says so):** LLM scoring through the Claude Batch API with a fixed prompt, a fixed model version, a hard budget cap set by Emil, and scores cached so nothing is paid for twice. Validate on about 100 speeches Emil labels himself, or at least check agreement between version 1 and version 2.
+- Aggregate to monthly per institution (mean, plus speech count). Months without speeches are carried forward and flagged.
+- Avoid look-ahead: a speech counts only in the month it was given.
+
+## Forecast evaluation
+- Targets: US industrial production, CPI inflation and unemployment; Sweden industrial production, CPIF inflation and unemployment. Horizons 1, 3, 6 and 12 months.
+- Pseudo out-of-sample with an expanding window. For the US, real-time evaluation using FRED-MD vintages.
+- Competitors: AR (benchmark), diffusion index (Stock-Watson), FAVAR, FAVAR + text, BVAR with a Minnesota prior, LASSO/elastic net, random forest, LightGBM. Choose ML hyperparameters by time-series cross-validation inside each training window only.
+- Metrics: RMSE relative to AR, Diebold-Mariano tests, model confidence set (Hansen-Lunde-Nason).
+- Freeze model specs before running the final evaluation, and write them to `config/preregistration.yaml` with a commit hash. No re-tuning after the results are in.
+
+## Repo layout
+```
+config/        series lists, tcodes, model specs, preregistration
+data/raw/      cached downloads (gitignored if too large; keep a manifest)
+data/processed/
+src/fetch/     one module per source
+src/panel/     transforms, seasonal adjustment, balancing
+src/models/    factors, favar, bvar, ml
+src/text/      scraping, scoring, aggregation
+src/eval/      forecasting loop, DM, MCS
+reports/       panel report, results write-up
+site/          dashboard (GitHub Pages)
+tests/
+```
+Python 3.12 with pandas, numpy, statsmodels, scikit-learn and lightgbm, plus transformers for FinBERT. Pin versions.
+
+## Automation and update cadence
+The dashboard lives on GitHub Pages (repo must be public on a free GitHub plan) and is linked from the portfolio site. It should visibly update often, but each part only updates as often as its data does:
+- **Weekly (e.g. Monday morning):** fetch new BIS speeches, score them with version 1 (FinBERT + word list), update the text factor chart and a "latest speeches" list showing date, institution, speaker and score. Cache the FinBERT model between runs.
+- **Weekly:** refresh fast series (Riksbank policy rate, Swedish and US yields, EUR/SEK) for a "current conditions" panel.
+- **Monthly (after the new FRED-MD vintage is out):** full refresh of the US and Sweden panels, re-estimate factors and FAVARs, update the IRFs and append new out-of-sample forecasts to the leaderboard. Preregistered model specs are not changed by these runs.
+- Every page section shows a "last updated" date, and each Actions run writes a short line to `reports/run_log.md`.
+- Secrets: only `FRED_API_KEY`. An Anthropic API key is needed only if Emil switches on version 2 scoring, in which case it goes in as the secret `ANTHROPIC_API_KEY` with a monthly spending cap set in the Claude Console. Building the dashboard itself must never require any secret.
+- If a run fails, the site keeps the last good data and shows the failure date rather than breaking.
+
+## Dashboard and portfolio
+- GitHub Pages dashboard: impulse response explorer (pick a variable, see US and Sweden responses with bands), text factor time series with major events annotated, and a forecast leaderboard with DM/MCS results.
+- Same visual identity as the portfolio (paper #f2f4f1, ink #18202b, Schibsted Grotesk + Newsreader).
+- Add a project card to EmilDavidzzon.github.io when results exist.
+
+## Phases and checkpoints
+1. Scaffold the repo and the FRED-MD fetch; replicate BBE on the US. Checkpoint: the impulse responses look like the paper's (price puzzle noted if present).
+2. Build the Sweden panel. Checkpoint: Emil signs off on the panel report and the choice of policy indicator.
+3. Sweden FAVAR with the foreign block.
+4. Text factor version 1. Checkpoint: Emil decides whether to pay for version 2.
+5. Forecast evaluation (preregistered).
+6. Dashboard, write-up and portfolio card.
+
+## Writing
+All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rules: no hype, no stock AI phrasing, no em dashes.
