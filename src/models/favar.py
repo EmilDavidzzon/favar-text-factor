@@ -3,13 +3,27 @@
 Model: X_t = Lambda^f F_t + Lambda^y Y_t + e_t, and [F_t, Y_t] follows a VAR.
 Y_t is the policy rate, observed and ordered last.
 
-Two-step estimation as implemented here:
+Two-step estimation as implemented here (M = number of observed factors in
+Y_t, 1 here):
 
-1. C_t: first K principal components of the full standardised panel X_t.
+1. C_t: principal components of the full standardised panel X_t. How many
+   depends on `first_step`:
+     "K+M"       K + M components, as BBE describe it (section 2 of the FEDS
+                 2004-03 working paper), reduced to K after step 3.
+     "K"         K components.
+     "K+M_full"  K + M components, all kept in the VAR.
 2. F^s_t: first K principal components of the slow-moving variables only
    (those assumed not to respond to the policy shock within the month).
-3. Regress C_t = b_s F^s_t + b_y Y_t + v_t and set F_t = C_t - b_y Y_t. This
-   strips the direct effect of the policy rate out of the factors.
+3. Regress each column of C_t on [1, F^s_t, Y_t] and set
+   F~_t = C_t - b_y Y_t. This strips the direct effect of the policy rate out
+   of the components.
+3b. Only for "K+M": F~_t has K + M columns but, once Y_t is removed, should
+   span about K dimensions. Demean F~_t, take its singular value
+   decomposition and keep the first K left singular vectors (scaled so
+   F'F/T = I): the K-dimensional subspace that explains most of the variance
+   of F~_t. The share of variance dropped is reported. Every kept column is a
+   linear combination of the purged columns, so it is still free of the
+   direct effect of Y_t.
 4. VAR in S_t = [F_t, Y_t], lag length by BIC (capped) unless fixed.
    The policy shock is the last Cholesky shock, scaled to move Y_t by a given
    amount on impact.
@@ -83,30 +97,52 @@ def loading_r2(obs: np.ndarray, resid: np.ndarray) -> tuple[np.ndarray, np.ndarr
     return r2, avail.sum(axis=0)
 
 
+FIRST_STEPS = ("K+M", "K", "K+M_full")
+
+
 @dataclass
 class TwoStepFit:
-    factors: np.ndarray  # T x K, rotated F_t
-    S: np.ndarray  # T x (K + 1), [F_t, Y_t]
+    factors: np.ndarray  # T x K (or K + M for "K+M_full"), purged F_t
+    S: np.ndarray  # T x (columns of F + 1), [F_t, Y_t]
     var: VarResult
     p: int
     bic: np.ndarray | None
+    dropped_share: float = 0.0  # "K+M" only: share of the purged components' variance not kept
 
 
-def two_step(Z: np.ndarray, slow: np.ndarray, Y: np.ndarray, K: int, p: int | None, max_lags: int = 13) -> TwoStepFit:
+def reduce_to_k(F_tilde: np.ndarray, K: int) -> tuple[np.ndarray, float]:
+    """First K principal components of the purged components (step 3b).
+
+    Uses the covariance of F~ (not its correlation), so the kept subspace is the one
+    that explains most of F~'s variance. Returns (F, share of variance dropped).
+    """
+    Fc = F_tilde - F_tilde.mean(0)
+    U, s, _ = np.linalg.svd(Fc, full_matrices=False)
+    return np.sqrt(len(Fc)) * U[:, :K], float((s[K:] ** 2).sum() / (s**2).sum())
+
+
+def two_step(Z: np.ndarray, slow: np.ndarray, Y: np.ndarray, K: int, p: int | None, max_lags: int = 13,
+             first_step: str = "K+M") -> TwoStepFit:
     """Steps 1-4 on a complete standardised panel Z (T x N) and policy rate Y (T)."""
+    if first_step not in FIRST_STEPS:
+        raise ValueError(f"first_step must be one of {FIRST_STEPS}")
     slow = np.asarray(slow, dtype=bool)
     if slow.sum() < K:
         raise ValueError(f"Only {slow.sum()} slow-moving series for K={K} factors")
-    C = pca(Z, K).factors
+    M = np.asarray(Y, dtype=float).reshape(len(Z), -1).shape[1]
+    C = pca(Z, K if first_step == "K" else K + M).factors
     Zs = Z[:, slow]
     Zs = (Zs - Zs.mean(0)) / Zs.std(0)
     F_slow = pca(Zs, K).factors
     F = rotate_factors(C, F_slow, Y)
+    dropped = 0.0
+    if first_step == "K+M":
+        F, dropped = reduce_to_k(F, K)
     S = np.column_stack([F, Y])
     bic = None
     if p is None:
         p, bic = select_lag_bic(S, max_lags)
-    return TwoStepFit(factors=F, S=S, var=fit_var(S, p), p=p, bic=bic)
+    return TwoStepFit(factors=F, S=S, var=fit_var(S, p), p=p, bic=bic, dropped_share=dropped)
 
 
 @dataclass
@@ -140,6 +176,7 @@ def favar_irf(
     impact: float = 0.25,
     n_boot: int = 500,
     seed: int = 0,
+    first_step: str = "K+M",
 ) -> FavarIRF:
     """Point estimates and bootstrap draws of policy-shock responses for `targets`.
 
@@ -152,7 +189,7 @@ def favar_irf(
     tgt = targets.to_numpy(dtype=float)
     T, N = Z.shape
 
-    fit = two_step(Z, slow, Y, K, p, max_lags)
+    fit = two_step(Z, slow, Y, K, p, max_lags, first_step)
     p = fit.p
     irf_S = fit.var.cholesky_irf(horizon, shock=-1, impact=impact)  # (H+1) x (K+1)
     _, Lt, e_t = observation_loadings(tgt, fit.S)
@@ -175,7 +212,7 @@ def favar_irf(
         Z_star = obs_star[:, :N]
         Z_star = (Z_star - Z_star.mean(0)) / Z_star.std(0)
         Y_star = S_star[:, -1]
-        fit_b = two_step(Z_star, slow, Y_star, K, p, max_lags)
+        fit_b = two_step(Z_star, slow, Y_star, K, p, max_lags, first_step)
         irf_b = fit_b.var.cholesky_irf(horizon, shock=-1, impact=impact)
         _, Lt_b, _ = observation_loadings(obs_star[:, N:], fit_b.S)
         draws[b] = irf_b @ Lt_b.T
@@ -195,7 +232,8 @@ def favar_irf(
         point_max_root=fit.var.companion_max_root(),
         target_r2=r2,
         target_nobs=nobs,
-        info={"T": T, "N": N, "n_slow": int(np.sum(slow)), **identification_diagnostics(fit, Y)},
+        info={"T": T, "N": N, "n_slow": int(np.sum(slow)), "first_step": first_step,
+              "dropped_share": fit.dropped_share, **identification_diagnostics(fit, Y)},
     )
 
 

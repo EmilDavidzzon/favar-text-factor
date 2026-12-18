@@ -146,3 +146,35 @@ def test_loading_r2_matches_ols_r2_and_uses_available_rows():
     assert r2[0] == pytest.approx(expected)
     assert list(nobs) == [200, 150]
     assert 0 < r2[1] < 1
+
+
+def test_reduce_to_k_keeps_the_dominant_subspace():
+    rng = np.random.default_rng(3)
+    F = rng.standard_normal((400, 2))
+    F_tilde = np.column_stack([F, F @ np.array([0.5, -0.3]) + 0.01 * rng.standard_normal(400)])
+    Fk, dropped = fv.reduce_to_k(F_tilde, 2)
+    np.testing.assert_allclose(Fk.T @ Fk / 400, np.eye(2), atol=1e-10)
+    assert dropped < 1e-3
+    beta, *_ = np.linalg.lstsq(np.column_stack([np.ones(400), Fk]), F, rcond=None)
+    resid = F - np.column_stack([np.ones(400), Fk]) @ beta
+    assert (1 - resid.var(0) / F.var(0)).min() > 0.999
+
+
+@pytest.mark.parametrize("first_step", ["K+M", "K", "K+M_full"])
+def test_first_step_variants_recover_observable_responses(first_step):
+    X, S, L, A, B, slow = simulate_favar()
+    Z = (X - X.mean(0)) / X.std(0)
+    cols = [0, 5, 70, 100]
+    res = fv.favar_irf(Z, slow, S[:, -1], pd.DataFrame(X[:, cols]), K=2, p=1, horizon=12,
+                       n_boot=0, first_step=first_step)
+    truth = true_irf(L[cols], A, B, 12, 0.25)
+    assert np.abs(res.point - truth).max() < 0.15 * np.abs(truth).max()
+    if first_step == "K+M":
+        # X spans exactly K + M dimensions here, so once Y is purged almost nothing is dropped.
+        assert res.info["dropped_share"] < 0.02
+
+
+def test_first_step_rejects_unknown_option():
+    X, S, L, A, B, slow = simulate_favar(T=100, N=20)
+    with pytest.raises(ValueError):
+        fv.two_step((X - X.mean(0)) / X.std(0), slow, S[:, -1], 2, 1, first_step="K+2")
