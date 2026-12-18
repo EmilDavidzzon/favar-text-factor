@@ -175,8 +175,28 @@ def favar_irf(
         bic=fit.bic,
         max_roots=roots,
         point_max_root=fit.var.companion_max_root(),
-        info={"T": T, "N": N, "n_slow": int(np.sum(slow))},
+        info={"T": T, "N": N, "n_slow": int(np.sum(slow)), **identification_diagnostics(fit, Y)},
     )
+
+
+def identification_diagnostics(fit: TwoStepFit, Y: np.ndarray) -> dict:
+    """Two checks on whether the factors absorb the policy rate's own movement.
+
+    policy_shock_share: share of the policy rate's VAR innovation variance left
+        for the policy shock after the factor innovations (ordered first) are
+        projected out. Low values mean the factors take most of it.
+    r2_dY_on_factors: R^2 of the month's change in the policy rate on the
+        rotated factors of the same month. High values mean a factor tracks
+        the policy rate's change, which the recursive ordering then treats as
+        a non-policy innovation.
+    """
+    sigma = fit.var.sigma
+    P = np.linalg.cholesky(sigma)
+    dY = np.diff(np.asarray(Y, dtype=float))
+    R = np.column_stack([np.ones(len(dY)), fit.factors[1:]])
+    b, *_ = np.linalg.lstsq(R, dY, rcond=None)
+    r2 = 1 - ((dY - R @ b) ** 2).sum() / ((dY - dY.mean()) ** 2).sum()
+    return {"policy_shock_share": float(P[-1, -1] ** 2 / sigma[-1, -1]), "r2_dY_on_factors": float(r2)}
 
 
 def var_irf(
