@@ -36,7 +36,7 @@ tests/
 
 ```bash
 .venv/bin/python -m src.fetch.fred_md          # download current FRED-MD and all vintages
-.venv/bin/python -m src.models.run_us_bbe      # estimate the US FAVARs (about 2 minutes), write figures and CSVs to reports/
+.venv/bin/python -m src.models.run_us_bbe      # estimate the US FAVARs (about 3 minutes), write figures and CSVs to reports/
 .venv/bin/python -m pytest
 ```
 
