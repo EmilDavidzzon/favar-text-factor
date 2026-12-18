@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:14:51Z
+heartbeat: 2026-12-18T23:16:23Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -31,7 +31,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | US full-sample extension with the 1-year yield | done: GS1 1959:03 to 2026:09 (root 0.983) and Wu-Xia shadow rate 1960:01 to 2022:02 (root 0.977) |
 | Sub-sample stability of the Swedish responses | done (run while the forecasts ran): pre-2015 root 0.969, post-2015 root 1.181 |
 | Second pass on the report | todo |
-| More tests for fetchers and ledger | todo |
+| More tests for fetchers and ledger | done: tests/test_text_and_fetch.py (BIS dates and tagging, dictionary, ECB monthly means, Wu-Xia parsing, ledger hashes) |
 
 ## Log
 
@@ -50,3 +50,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T23:12:33Z run-20261218T2103Z: Swedish forecasts complete (165 origins)
 - 2026-12-18T23:13:00Z run-20261218T2103Z: backlog: Swedish sub-sample stability
 - 2026-12-18T23:14:51Z run-20261218T2103Z: backlog: US extension with the 1-year yield and the Wu-Xia shadow rate
+- 2026-12-18T23:16:23Z run-20261218T2103Z: backlog: more tests; decisions for backlog runs
