@@ -1,2 +1,33 @@
 \section{Results}\label{sec:results}
-% Only \input of files in generated/. Filled in T7.
+
+This section contains only tables and figures generated from the result files (\texttt{src/report/generate.py}); numbers were last generated on \generatedOn. The interpretation is left to the placeholders.
+
+\subsection{Sweden: policy shocks}
+\input{generated/tab_se_specs}
+\input{generated/fig_semain}
+\input{generated/fig_serob1}
+\input{generated/fig_serob2}
+\input{generated/fig_serob3}
+\input{generated/tab_se_wp445}
+\placeholder{Reading of the Swedish responses and their robustness.}
+
+\subsection{Speech factors}
+\input{generated/tab_text_validation}
+\IfFileExists{generated/tab_text_specs.tex}{\input{generated/tab_text_specs}}{}
+\IfFileExists{generated/tab_text_shock.tex}{\input{generated/tab_text_shock}}{}
+\IfFileExists{generated/fig_textse.tex}{\input{generated/fig_textse}}{}
+\IfFileExists{generated/fig_textus.tex}{\input{generated/fig_textus}}{}
+\placeholder{What the speech factors change.}
+
+\subsection{Forecasts}
+\IfFileExists{generated/tab_fc_rmse_sweden.tex}{\input{generated/tab_fc_rmse_sweden}}{}
+\IfFileExists{generated/tab_fc_rmse_us.tex}{\input{generated/tab_fc_rmse_us}}{}
+\IfFileExists{generated/tab_fc_text_pair.tex}{\input{generated/tab_fc_text_pair}}{}
+\IfFileExists{generated/tab_fc_tests_sweden.tex}{\input{generated/tab_fc_tests_sweden}}{}
+\IfFileExists{generated/tab_fc_tests_us.tex}{\input{generated/tab_fc_tests_us}}{}
+\IfFileExists{generated/tab_fc_mcs.tex}{\input{generated/tab_fc_mcs}}{}
+\IfFileExists{generated/tab_fc_rolling.tex}{\input{generated/tab_fc_rolling}}{}
+\placeholder{Reading of the forecast comparison.}
+
+\subsection{Results log}
+\input{generated/results_log}

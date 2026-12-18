@@ -1,2 +1,23 @@
 \section{Replication check}\label{sec:replication}
-% Filled in T7.
+
+The first phase asked whether the two-step FAVAR, estimated on today's data, reproduces the published US results. The target is the Federal Reserve working paper version of the paper, FEDS 2004-03 revised December 2003 \citep{bernanke2004feds}; the published version \citep{bernanke2005measuring} was not checked against our results, and every comparison below is with the working paper.
+
+\subsection{Set-up}
+
+The panel is the November 2026 vintage of FRED-MD \citep{mccracken2016fredmd} over 1959:03 to 2001:08, BBE's window less the two months lost to second differences. It has \usN{} series, \usNslow{} of them slow-moving, against BBE's 120 series from the DRI/McGraw-Hill database. Every FRED-MD series that matches one of BBE's takes the transformation code of their data appendix; the rest keep the FRED-MD code. The model has $K=3$ factors, 13 lags, the federal funds rate ordered last and a 25 basis point shock, with 500 bootstrap draws in which the factors are re-estimated. The policy shock takes \usShockShare{} of the funds rate's VAR innovation variance, and the largest root of the point estimate is \usMaxRoot.
+
+\subsection{What matches}
+
+Table~\ref{tab:usr2} compares the share of each plotted series' variance explained by the factors and the funds rate with Table 1 of the working paper. For \usMainWithin{} of the \usMainComparable{} series that use the same series and transformation as BBE, the two numbers are within 0.1 of each other, and the mean absolute gap is \usMainGap. In shape the responses match BBE's Figure 1: industrial production falls to a trough of \usIpTrough{} per cent after \usIpTroughH{} months and is still \usIpEnd{} per cent below baseline after four years; capacity utilisation, employment and consumption fall; unemployment rises; housing starts drop within months (Figure~\ref{fig:usmain}).
+
+\subsection{What does not match, and why}
+
+The working paper says the first step uses the first $K+M$ principal components, here four, but not how these are reduced to the $K=3$ factors that enter the VAR. Read literally, with the reduction that keeps the three-dimensional subspace of the purged components with the most variance, the model reproduces the published results worse: \usKMWithin{} of \usKMComparable{} series within 0.1 of Table 1, a mean gap of \usKMGap, and a CPI share of \usKMCpiR{} against \usMainCpiR{} with $K$ components. The reason is mechanical. The reduction is only valid if the panel has exactly $K+M$ factors; this panel has \usBaiNg{} by the Bai-Ng IC$_{p2}$ criterion, and the direction that is dropped is mostly inflation, so CPI's response loses its anchor and rises for four years. The main specification therefore takes the first $K$ components. This choice was made after the $K+M$ run, using the published results as the tie-break; it was not written down as a rule before that run. Both readings are kept, the $K+M$ one as a robustness run.
+
+CPI rises slightly at first, by \usCpiMax{} per cent at month \usCpiMaxH, and is negative from month \usCpiNegFrom. Our reading of BBE's Figure 1 is that their point estimate shows a similar small early rise, although their text says the two-step FAVAR has no price puzzle.
+
+Several BBE series have no FRED-MD counterpart, among them the NAPM indexes, the real consumption components and the Michigan expectations index; their panels are proxied or left out, and the slow/fast split differs for orders and inventories (fast in BBE, slow here; moving them changes the responses by less than $10^{-5}$). Responses are reported in percent; Figure~\ref{fig:uslayout} converts the main run to BBE's standard deviation units and layout for a visual comparison with their Figure 1. The paper's own figure is not reproduced in this report.
+
+\input{generated/tab_us_r2}
+\input{generated/fig_usmain}
+\input{generated/fig_uslayout}

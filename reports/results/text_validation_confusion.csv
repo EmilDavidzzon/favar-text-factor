@@ -1,0 +1,7 @@
+label,dovish,hawkish,neutral,score
+dovish,16,5,7,hawk
+hawkish,4,13,2,hawk
+neutral,28,36,39,hawk
+dovish,1,1,1,tone
+hawkish,1,0,2,tone
+neutral,4,6,6,tone

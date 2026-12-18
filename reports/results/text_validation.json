@@ -1,0 +1,50 @@
+{
+  "hawk": {
+    "n": 150,
+    "spearman": 0.323,
+    "spearman_p": 0.0001,
+    "mean_by_label": {
+      "dovish": -0.271,
+      "hawkish": 0.258,
+      "neutral": 0.088
+    },
+    "auc_hawkish_vs_dovish": 0.812,
+    "exact_agreement_terciles": 0.453,
+    "tercile_cut_points": [
+      -0.0769,
+      0.1429
+    ],
+    "by_institution_spearman": {
+      "ecb": 0.426,
+      "fed": 0.267,
+      "riksbank": 0.226
+    }
+  },
+  "tone": {
+    "n": 22,
+    "spearman": -0.11,
+    "spearman_p": 0.6268,
+    "mean_by_label": {
+      "dovish": -0.125,
+      "hawkish": -0.062,
+      "neutral": 0.004
+    },
+    "auc_hawkish_vs_dovish": 0.333,
+    "exact_agreement_terciles": 0.318,
+    "tercile_cut_points": [
+      -0.1007,
+      0.0768
+    ],
+    "by_institution_spearman": {
+      "ecb": -0.393,
+      "fed": -0.204,
+      "riksbank": -0.065
+    }
+  },
+  "labels": {
+    "neutral": 103,
+    "dovish": 28,
+    "hawkish": 19
+  },
+  "labeller": "Claude in the build session, from text excerpts; not human labels"
+}

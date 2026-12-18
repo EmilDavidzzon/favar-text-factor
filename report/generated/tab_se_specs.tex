@@ -1,0 +1,21 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{tabular}{lllllrrrrrr}
+\toprule
+run & indicator & foreign indicator & sample & T & N (SE+EA) & K & lags & shock share & max root & draws root>=1 \\
+\midrule
+main & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.70 & 1.016 & 0.97 \\
+K5 & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 5 & 6 & 0.58 & 1.008 & 0.70 \\
+p4 & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 4 & 0.70 & 1.006 & 0.54 \\
+pAIC & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 2 & 0.70 & 0.994 & 0.16 \\
+policy\_rate & POLICY\_RATE & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.88 & 0.981 & 0.11 \\
+tb12m & TB\_12M & EURIBOR\_12M & 2001-02 to 2009-06 & 101 & 101+29 & 3 & 6 & 0.65 & 1.001 & 0.60 \\
+start2005 & GVB\_2Y & EURIBOR\_12M & 2005-01 to 2026-09 & 261 & 105+30 & 3 & 6 & 0.63 & 1.016 & 1.00 \\
+foreign\_alt & GVB\_2Y & EURIBOR\_3M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.87 & 1.012 & 0.96 \\
+closed & GVB\_2Y & none & 2001-02 to 2026-09 & 308 & 99+0 & 3 & 6 & 0.98 & 0.976 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Swedish FAVAR runs. Shock share: share of the indicator's VAR innovation variance that is its own Cholesky shock. Max root: largest companion root of the point estimate; last column: share of bootstrap draws with a root of at least 1.}
+\label{tab:sespecs}
+\end{table}

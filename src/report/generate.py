@@ -1,0 +1,303 @@
+"""Write report/generated/: number macros, tables, figure copies and the results log.
+
+    python -m src.report.generate
+
+Everything in report/generated/ comes from files in reports/results/, data/scores/ and
+reports/figures/; nothing is typed by hand. The results log gets one dated line per changed input,
+from fixed templates.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from src.models.plots_us_bbe import AQUA, BLUE, INK, INK2, ORANGE  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+RES = REPO / "reports" / "results"
+FIG = REPO / "reports" / "figures"
+GEN = REPO / "report" / "generated"
+SCORES = REPO / "data" / "scores"
+
+macros: dict[str, str] = {}
+
+
+def mac(name: str, value, fmt: str = "{}") -> None:
+    if not name.isalpha():
+        raise ValueError(name)
+    macros[name] = fmt.format(value) if not isinstance(value, str) else value
+
+
+def tex_escape(s) -> str:
+    s = str(s)
+    for a, b in (("\\", r"\textbackslash{}"), ("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"), ("$", r"\$")):
+        s = s.replace(a, b)
+    return s
+
+
+def table(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str | None = None, fontsize: str = r"\small") -> None:
+    cols = list(df.columns)
+    colspec = colspec or ("l" * len(cols))
+    lines = [r"\begin{table}[H]", r"\centering", fontsize, rf"\begin{{tabular}}{{{colspec}}}", r"\toprule",
+             " & ".join(tex_escape(c) for c in cols) + r" \\", r"\midrule"]
+    for _, r in df.iterrows():
+        lines.append(" & ".join(tex_escape(v) for v in r.to_list()) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", rf"\caption{{{caption}}}", rf"\label{{{label}}}", r"\end{table}"]
+    path.write_text("\n".join(lines) + "\n")
+
+
+def figure_file(src: Path, name: str, caption: str, label: str, width: str = r"\linewidth") -> None:
+    if not src.exists():
+        return
+    shutil.copy(src, GEN / name)
+    (GEN / f"fig_{label}.tex").write_text(
+        "\n".join([r"\begin{figure}[H]", r"\centering", rf"\includegraphics[width={width}]{{{name}}}",
+                   rf"\caption{{{caption}}}", rf"\label{{fig:{label}}}", r"\end{figure}"]) + "\n")
+
+
+# ------------------------------------------------------------------------------------ Phase 1
+def us_replication() -> None:
+    meta = json.loads((RES / "us_bbe_meta.json").read_text())
+    r2 = pd.read_csv(RES / "us_bbe_r2.csv")
+    irf = pd.read_csv(RES / "us_bbe_irfs.csv")
+    m = meta["runs"]["main"]
+    mac("usT", m["T"]); mac("usN", m["N"]); mac("usNslow", m["n_slow"])
+    mac("usShockShare", round(100 * m["policy_shock_share"]), "{}\\%")
+    mac("usBaiNg", meta["panels"]["bbe/bbe_appendix"]["bai_ng"]["IC_p2"])
+    mac("usMaxRoot", m["point_max_root"])
+    for run, pre in (("main", "usMain"), ("step_KM", "usKM")):
+        g = r2[(r2.run == run) & r2.same_transformation_as_bbe & r2.bbe_r2.notna() & (r2.series != "FEDFUNDS")]
+        gap = (g.r2 - g.bbe_r2).abs()
+        mac(pre + "Comparable", len(g)); mac(pre + "Within", int((gap <= 0.1).sum())); mac(pre + "Gap", round(gap.mean(), 3))
+        cpi = r2[(r2.run == run) & (r2.series == "CPIAUCSL")]
+        mac(pre + "CpiR", round(float(cpi.r2.iloc[0]), 2))
+    ip = irf[(irf.run == "main") & (irf.series == "INDPRO")].set_index("horizon")
+    mac("usIpTrough", round(ip.point.min(), 2)); mac("usIpTroughH", int(ip.point.idxmin())); mac("usIpEnd", round(ip.point.iloc[-1], 2))
+    cpi = irf[(irf.run == "main") & (irf.series == "CPIAUCSL")].set_index("horizon")
+    mac("usCpiMax", round(cpi.point.max(), 2)); mac("usCpiMaxH", int(cpi.point.idxmax()))
+    neg = cpi.point[cpi.point < 0]
+    mac("usCpiNegFrom", int(neg.index.min()) if len(neg) else "never")
+    g = r2[(r2.run == "main") & r2.bbe_r2.notna()][["label", "r2", "bbe_r2", "same_transformation_as_bbe"]].copy()
+    g["r2"] = g.r2.round(2); g["bbe_r2"] = g.bbe_r2.round(2)
+    g["same_transformation_as_bbe"] = g.same_transformation_as_bbe.map({True: "yes", False: "no"})
+    g.columns = ["Series", "R2, ours", "R2, BBE Table 1", "same series and code"]
+    table(g, GEN / "tab_us_r2.tex", "Share of each plotted series' variance explained by the factors and the funds rate: main run against Table 1 of the FEDS 2004-03 working paper.", "tab:usr2", "lrrl")
+    figure_file(FIG / "us_bbe_main.png", "us_bbe_main.png", "US, 1959:03 to 2001:08: responses to a 25 bp funds rate shock, main specification (K = 3, 13 lags, 90\\% bands, 500 draws).", "usmain")
+    figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure 1 of the FEDS 2004-03 working paper (the paper's figure itself is not reproduced here).", "uslayout")
+    figure_file(FIG / "us_price_puzzle.png", "us_price_puzzle.png", "US: CPI response across specifications.", "uspp")
+
+
+# ------------------------------------------------------------------------------------ Sweden panel and FAVAR
+def sweden() -> None:
+    fz = json.loads((RES / "sweden_panel_freeze.json").read_text())
+    mac("seT", fz["panel_shape"][0]); mac("seN", fz["panel_shape"][1])
+    mac("seTrob", fz["panel_2005_shape"][0]); mac("seNrob", fz["panel_2005_shape"][1])
+    meta = json.loads((RES / "sweden_favar_meta.json").read_text())
+    rows = []
+    for k, v in meta.items():
+        rows.append({"run": k, "indicator": v["indicator"], "foreign indicator": v["foreign_indicator"] or "none",
+                     "sample": f"{v['sample'][0]} to {v['sample'][1]}", "T": v["T"], "N (SE+EA)": f"{v['N_domestic']}+{v['N_foreign']}",
+                     "K": v["K"], "lags": v["p"], "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}",
+                     "draws root$\\geq$1": f"{v['draws_max_root_above_1']:.2f}"})
+    df = pd.DataFrame(rows)
+    df.columns = [c.replace("$\\geq$", ">=") for c in df.columns]
+    table(df, GEN / "tab_se_specs.tex", "Swedish FAVAR runs. Shock share: share of the indicator's VAR innovation variance that is its own Cholesky shock. Max root: largest companion root of the point estimate; last column: share of bootstrap draws with a root of at least 1.", "tab:sespecs", "lllllrrrrrr", r"\scriptsize")
+    m = meta["main"]
+    mac("seMaxRoot", m["point_max_root"]); mac("seShockShare", m["policy_shock_share"]); mac("seLags", m["p"])
+    mac("seBaiNg", m["bai_ng_domestic"].get("IC_p2")); mac("seBaiNgF", m["bai_ng_foreign"].get("IC_p2"))
+    ext = pd.read_csv(RES / "sweden_favar_wp445_check.csv")
+    ext["agrees"] = ext.agrees.map({True: "yes", False: "no"}); ext["band_excludes_zero"] = ext.band_excludes_zero.map({True: "yes", False: "no"})
+    ext.columns = ["Item", "Riksbank WP 445", "This report (main run)", "Same sign/timing", "90% band excludes 0"]
+    table(ext, GEN / "tab_se_wp445.tex", "Main Swedish run against the description of a target-rate shock in Riksbank Working Paper 445 (signs and timing only; the shocks differ in size and identification).", "tab:wp445", "p{3.2cm}p{3.4cm}p{4.6cm}ll", r"\scriptsize")
+    fr = pd.read_csv(RES / "sweden_foreign_rule.csv")
+    pr = pd.read_csv(RES / "sweden_policy_rule.csv")
+    pol = pd.concat([pr.assign(block="Sweden"), fr.assign(block="euro area")], ignore_index=True)
+    keep = [c for c in pol.columns if c in ("block", "candidate", "first_obs", "last_obs", "coverage") or c.startswith("moving") or c == "passes"]
+    pol = pol[keep]
+    pol["passes"] = pol.passes.map({True: "yes", False: "no"})
+    table(pol, GEN / "tab_policy_rule.tex", "Policy indicator test (RUNBOOK section 5): coverage of 2001-02 to 2026-09 and share of months with a non-zero change in 2015-02 to 2022-04. The first candidate that passes is the indicator.", "tab:polrule", "lllllll", r"\scriptsize")
+    figure_file(FIG / "sweden_favar_main.png", "sweden_favar_main.png", "Sweden: responses to a 25 bp shock to the 2-year government bond yield, main run.", "semain")
+    for i, t in ((1, "factors and lags"), (2, "policy indicator and sample"), (3, "foreign block")):
+        figure_file(FIG / f"sweden_favar_robustness{i}.png", f"sweden_favar_robustness{i}.png", f"Sweden, robustness: {t}.", f"serob{i}")
+    figure_file(FIG / "sweden_policy_indicators.png", "sweden_policy_indicators.png", "Policy indicator candidates.", "sepol")
+
+
+# ------------------------------------------------------------------------------------ text
+def text() -> None:
+    s = pd.read_csv(SCORES / "speech_scores.csv", parse_dates=["speech_date"])
+    mac("nSpeeches", len(s))
+    for inst in ("riksbank", "ecb", "fed"):
+        mac("nSp" + inst.capitalize(), int((s.institution == inst).sum()))
+    mac("toneCoverage", round(100 * s.loc[s.english, "tone"].notna().mean(), 1), "{}\\%")
+    v = json.loads((RES / "text_validation.json").read_text())
+    rows = []
+    for score, lab in (("hawk", "dictionary hawkishness"), ("tone", "FinBERT tone")):
+        if score in v:
+            r = v[score]
+            rows.append({"score": lab, "n": r["n"], "Spearman": r["spearman"], "p": r["spearman_p"],
+                         "mean, dovish": r["mean_by_label"].get("dovish"), "mean, neutral": r["mean_by_label"].get("neutral"),
+                         "mean, hawkish": r["mean_by_label"].get("hawkish"), "AUC hawk vs dove": r["auc_hawkish_vs_dovish"],
+                         "tercile agreement": r["exact_agreement_terciles"]})
+    table(pd.DataFrame(rows), GEN / "tab_text_validation.tex",
+          "Agreement of the speech scores with 150 labels made by Claude in the build session from text excerpts (not human labels). "
+          f"Labels: {v['labels'].get('hawkish', 0)} hawkish, {v['labels'].get('neutral', 0)} neutral, {v['labels'].get('dovish', 0)} dovish. "
+          "Tercile agreement uses the corpus terciles of each score; no threshold was tuned on the labels.", "tab:textval", "lrrrrrrrr", r"\scriptsize")
+    mac("hawkSpearman", v["hawk"]["spearman"]); mac("hawkAuc", v["hawk"]["auc_hawkish_vs_dovish"])
+    if "tone" in v:
+        mac("toneSpearman", v["tone"]["spearman"]); mac("toneAuc", v["tone"]["auc_hawkish_vs_dovish"])
+    m = pd.read_csv(SCORES / "monthly_factors.csv", parse_dates=["month"])
+    fig, axes = plt.subplots(3, 1, figsize=(11, 7.5), sharex=True)
+    for ax, (inst, col) in zip(axes, (("riksbank", BLUE), ("ecb", ORANGE), ("fed", AQUA))):
+        g = m[(m.institution == inst) & (m.month >= "1999-01")].set_index("month")
+        ax.plot(g.index, g.hawk.rolling(6, min_periods=1).mean(), color=col, lw=1.5, label="6-month mean")
+        ax.scatter(g.index[~g.carried_forward], g.hawk[~g.carried_forward], s=4, color=INK2, alpha=0.5, label="months with speeches")
+        ax.axhline(0, color=INK2, lw=0.6)
+        ax.set_title({"riksbank": "Riksbank", "ecb": "ECB", "fed": "Federal Reserve"}[inst] + f": speech hawkishness ({int(g.n_speeches.sum())} speeches)", loc="left")
+    axes[0].legend(fontsize=7, loc="upper left")
+    fig.text(0.01, 0.005, "Monthly mean of the dictionary score in [-1, 1]; months without speeches carry the last value forward. Source: BIS central bankers' speeches.", fontsize=7.5, color=INK2)
+    fig.tight_layout(rect=(0, 0.02, 1, 1))
+    fig.savefig(FIG / "text_factors.png", dpi=150)
+    plt.close(fig)
+    figure_file(FIG / "text_factors.png", "text_factors.png", "Monthly speech hawkishness factors.", "textfactors")
+    comp = RES / "text_favar_shock_comparison.csv"
+    if comp.exists():
+        c = pd.read_csv(comp)
+        c.columns = ["country", "model", "corr. with no-text shock", "months"]
+        table(c, GEN / "tab_text_shock.tex", "Correlation of the identified policy shock with and without the speech factors (same sample, same specification otherwise).", "tab:textshock", "llrr")
+        tm = json.loads((RES / "text_favar_meta.json").read_text())
+        rows = [{"model": k, "sample": f"{v['sample'][0][:7]} to {v['sample'][1][:7]}", "T": v["T"], "lags": v["p"],
+                 "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}"} for k, v in tm.items()]
+        table(pd.DataFrame(rows), GEN / "tab_text_specs.tex", "FAVAR with and without speech factors: runs and diagnostics.", "tab:textspecs", "llrrrr")
+        figure_file(FIG / "text_favar_sweden.png", "text_favar_sweden.png", "Sweden: responses with and without speech factors (main ordering: speech factor before the indicator).", "textse")
+        figure_file(FIG / "text_favar_us.png", "text_favar_us.png", "US, 1997 to 2026, 1-year Treasury yield as indicator: responses with and without the Fed speech factor.", "textus")
+
+
+# ------------------------------------------------------------------------------------ forecasts
+def forecasts() -> None:
+    f = RES / "forecast_summary.json"
+    if not f.exists():
+        return
+    summ = json.loads(f.read_text())
+    for name in ("tab_fc_rmse_sweden", "tab_fc_rmse_us", "tab_fc_tests_sweden", "tab_fc_tests_us", "tab_fc_mcs", "tab_fc_text_pair", "tab_fc_rolling"):
+        src = RES / f"{name}.csv"
+        if src.exists():
+            df = pd.read_csv(src)
+            table(df, GEN / f"{name}.tex", summ["captions"][name], "tab:" + name.replace("_", ""), None, r"\scriptsize")
+    for k, v in summ.get("macros", {}).items():
+        mac(k, v)
+
+
+def longtable(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str) -> None:
+    head = " & ".join(tex_escape(c) for c in df.columns) + r" \\"
+    lines = [r"{\scriptsize", rf"\begin{{longtable}}{{{colspec}}}", rf"\caption{{{caption}}}\label{{{label}}}\\", r"\toprule", head,
+             r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
+    for _, r in df.iterrows():
+        lines.append(" & ".join(tex_escape(v) for v in r.to_list()) + r" \\")
+    lines += [r"\bottomrule", r"\end{longtable}", "}"]
+    path.write_text("\n".join(lines) + "\n")
+
+
+def appendix() -> None:
+    import re
+    import yaml
+    m = pd.read_csv(RES / "sweden_panel_series.csv")
+    def sa(r):
+        if r.sa == "source":
+            return "EC" if r.source == "eurostat" else "SCB"
+        if r.sa == "none":
+            return "none"
+        return "STL" if r.stl_applied is True or r.stl_applied == "True" else "tested, none"
+    m["SA"] = [sa(r) for r in m.itertuples()]
+    m["in panel"] = np.where(m.in_panel, "yes", np.where(m.id == "GVB_2Y", "indicator", "no"))
+    t = m[["id", "label", "group", "source", "tcode", "SA", "speed", "first_obs", "in panel"]]
+    t.columns = ["id", "series", "group", "source", "tcode", "SA", "speed", "first", "in panel"]
+    longtable(t, GEN / "app_series_sweden.tex", "Swedish series. Groups: 1 output, 2 labour, 3 housing, 4 consumption, orders and trade, 5 money and credit, 6 rates and exchange rates, 7 prices, 8 stock market, 9 surveys.", "tab:seseries", "llrlrllll")
+    e = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())["series"]
+    et = pd.DataFrame([{"id": x["id"], "series": x["label"], "source": x["source"], "tcode": x["tcode"], "speed": x["speed"]} for x in e])
+    longtable(et, GEN / "app_series_ea.tex", "Euro area series for the foreign block.", "tab:easeries", "lllrl")
+    # decisions log from docs/SPEC.md
+    spec = (REPO / "docs" / "SPEC.md").read_text()
+    log = spec.split("## Decisions log", 1)[1]
+    out, in_list, in_sub = [], False, False
+    def inline(x):
+        x = tex_escape(x)
+        x = re.sub(r"`([^`]*)`", r"\\texttt{\1}", x)
+        x = re.sub(r"\*\*([^*]*)\*\*", r"\\textbf{\1}", x)
+        return x.replace("≥", r"$\\geq$").replace("−", "-").replace("≤", r"$\\leq$")
+    for line in log.splitlines():
+        if line.startswith("### "):
+            if in_sub: out.append(r"\end{itemize}"); in_sub = False
+            if in_list: out.append(r"\end{enumerate}"); in_list = False
+            out.append(r"\subsection*{" + inline(line[4:]) + "}")
+        elif re.match(r"^\d+\. ", line):
+            if in_sub: out.append(r"\end{itemize}"); in_sub = False
+            if not in_list: out.append(r"\begin{enumerate}"); in_list = True
+            out.append(r"\item " + inline(re.sub(r"^\d+\. ", "", line)))
+        elif re.match(r"^\s+- ", line):
+            if not in_sub: out.append(r"\begin{itemize}"); in_sub = True
+            out.append(r"\item " + inline(line.strip()[2:]))
+        elif line.strip():
+            if in_sub: out.append(r"\end{itemize}"); in_sub = False
+            if in_list: out.append(r"\end{enumerate}"); in_list = False
+            out.append(inline(line.strip()) + "\n")
+    if in_sub: out.append(r"\end{itemize}")
+    if in_list: out.append(r"\end{enumerate}")
+    (GEN / "app_decisions.tex").write_text("\n".join(out) + "\n")
+
+
+def results_log() -> None:
+    log = GEN / "results_log.tex"
+    state_file = GEN / ".inputs.json"
+    inputs = sorted([p for p in RES.glob("*") if p.is_file()] + [SCORES / "monthly_factors.csv", SCORES / "speech_scores.csv"])
+    new = {p.relative_to(REPO).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in inputs if p.exists()}
+    old = json.loads(state_file.read_text()) if state_file.exists() else {}
+    today = dt.date.today().isoformat()
+    lines = log.read_text().splitlines() if log.exists() else [r"\begin{itemize}"]
+    if lines and lines[-1] == r"\end{itemize}":
+        lines = lines[:-1]
+    changed = [k for k in new if old.get(k) != new[k]]
+    if changed:
+        lines.append(rf"\item {today}: {len(changed)} result files updated (" + tex_escape(", ".join(Path(c).name for c in changed[:6])) + (", ..." if len(changed) > 6 else "") + ").")
+    if len(lines) == 1:
+        lines.append(rf"\item {today}: no result files changed.")
+    lines.append(r"\end{itemize}")
+    log.write_text("\n".join(lines) + "\n")
+    state_file.write_text(json.dumps(new, indent=1))
+
+
+def main() -> None:
+    GEN.mkdir(parents=True, exist_ok=True)
+    us_replication()
+    sweden()
+    text()
+    forecasts()
+    appendix()
+    mac("generatedOn", dt.date.today().isoformat())
+    hf = RES / "forecast_preregistration_hash.txt"
+    if hf.exists():
+        mac("preregHash", hf.read_text().split("preregistration commit: ")[1].split()[0][:12])
+    ea = json.loads((REPO / "data" / "processed" / "euro_area_fetch_info.json").read_text()) if (REPO / "data" / "processed" / "euro_area_fetch_info.json").exists() else {}
+    import yaml
+    ecfg = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())
+    mac("eaNseries", len(ecfg["series"]))
+    scfg = yaml.safe_load((REPO / "config" / "series_sweden.yaml").read_text())
+    mac("seNconsidered", len(scfg["series"]))
+    (GEN / "numbers.tex").write_text("% Generated by src/report/generate.py. Do not edit.\n" +
+                                     "".join(rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in sorted(macros.items())))
+    results_log()
+    print(f"{len(macros)} macros, files: {sorted(p.name for p in GEN.iterdir())}")
+
+
+if __name__ == "__main__":
+    main()

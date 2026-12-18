@@ -1,0 +1,19 @@
+{
+ "data/scores/monthly_factors.csv": "812242538c9247be12b129b680fca187ee660356af7f7aeda40f025d2728fffe",
+ "data/scores/speech_scores.csv": "d851a0ff54cb03223fc60ae41f3bb35063a1cc56ae0a0afd62c8bbea461459a2",
+ "reports/results/forecast_preregistration_hash.txt": "94571d8523c86e0c426c87650ca3ad34043ab61869891cb1f0cfeb92777cc02d",
+ "reports/results/sweden_favar_irf.csv": "6272495fd2a60be299c7e84f82ece5e29150f5de9590c7f9b3c502d0688f7ddb",
+ "reports/results/sweden_favar_meta.json": "2104c9d954e100b4e4abb233c8dfe85af1000e4250c18a8e2e4a87479bbcdd53",
+ "reports/results/sweden_favar_wp445_check.csv": "85504b86c72d492d56b8ec17c9b1215c744dee6abad1cb8ca818cdcbaaafd163",
+ "reports/results/sweden_foreign_rule.csv": "a0808cbd8fdce2beb614ff670dcc23e17cd1c4102f7e337a3eac57c71fca7cb4",
+ "reports/results/sweden_panel_freeze.json": "fd5ce31ad715844fad0878a99275c282de1edc40dc824d2ba83decf1a26e0f48",
+ "reports/results/sweden_panel_series.csv": "33d0060dedde1bc25f1811626c32494ab197666a4df516784e338a593a6c6cce",
+ "reports/results/sweden_policy_indicators.csv": "2bb0fb77c7ed1c67f74ed70c588594530b23c6c9aa9cecaa627861e1c0da68d7",
+ "reports/results/sweden_policy_rule.csv": "78d3a198e94e004ab1460aaee4594f9e53e6656a3f384f7f23011f255245c418",
+ "reports/results/text_validation.json": "cbd4a8027d51a232bf0231295a56ce142488b94d04f92c387a226de879891748",
+ "reports/results/text_validation_confusion.csv": "e13605679dd149dfc1f800740a3461051ea416cb2f002680daaba46d714c951e",
+ "reports/results/us_bbe_grid.csv": "4d3c532dd95951c4b999aee90564143d70d7b4376bb815bd2961a7f8a43c3aad",
+ "reports/results/us_bbe_irfs.csv": "ff1bb9aad12a03c61a4584211fda372ce095d492fc1a696f66d8e9094338d6a9",
+ "reports/results/us_bbe_meta.json": "c2caf623791d12ff83bd95e0a6fdb8889f7d0e06fa03cbec573ef1a7da468960",
+ "reports/results/us_bbe_r2.csv": "571436d99f4255aa5d4d4126c71744a062fab33c902afad4732d5290f5a55d88"
+}
