@@ -105,13 +105,17 @@ def finbert_sentences(text: str, k: int) -> list[str]:
 class FinBert:
     def __init__(self):
         import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        from transformers import BertForSequenceClassification, BertTokenizer
         cfg = dictionary()["finbert"]
         self.torch = torch
         torch.set_num_threads(4)
-        self.tok = AutoTokenizer.from_pretrained(cfg["model"])
-        self.model = AutoModelForSequenceClassification.from_pretrained(cfg["model"]).eval()
-        self.labels = {i: l.lower() for i, l in self.model.config.id2label.items()}
+        self.tok = BertTokenizer.from_pretrained(cfg["model"], revision=cfg.get("revision"))
+        self.model = BertForSequenceClassification.from_pretrained(cfg["model"], num_labels=3, revision=cfg.get("revision")).eval()
+        labels = {i: l.lower() for i, l in self.model.config.id2label.items()}
+        if not any(l.startswith("pos") for l in labels.values()):
+            # Label order given on the model card: LABEL_0 neutral, LABEL_1 positive, LABEL_2 negative.
+            labels = {0: "neutral", 1: "positive", 2: "negative"}
+        self.labels = labels
         self.max_tokens = cfg["max_tokens"]
 
     def tone(self, sents: list[str], batch: int = 32) -> tuple[float, int]:

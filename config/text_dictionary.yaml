@@ -105,5 +105,6 @@ uncertainty:          # share of tokens in this list, scaled to [0, 1] by the co
 
 finbert:
   model: yiyanghkust/finbert-tone   # FinBERT of Huang, Wang and Yang (2023), fine-tuned on analyst-report tone
+  revision: 4921590d3c0c3832c0efea24c8381ce0bda7844b   # Hugging Face commit used for the scores
   max_sentences: 32                 # per speech: the first 32 sentences that mention a hawkish or dovish concept
   max_tokens: 96
