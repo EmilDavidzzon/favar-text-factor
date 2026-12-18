@@ -111,8 +111,16 @@ def to_levels(arr: np.ndarray, codes: list[int]) -> np.ndarray:
     """Cumulate log-difference responses (tcode 5) into percent level responses; leave tcode 1."""
     out = np.array(arr, dtype=float, copy=True)
     for j, c in enumerate(codes):
-        if c == 5:
+        if c == 5:      # log difference -> percent level
             out[..., j] = 100 * np.cumsum(out[..., j], axis=-1)
+        elif c == 4:    # log level -> percent
+            out[..., j] = 100 * out[..., j]
+        elif c == 2:    # difference -> level
+            out[..., j] = np.cumsum(out[..., j], axis=-1)
+        elif c == 6:    # second log difference -> percent level
+            out[..., j] = 100 * np.cumsum(np.cumsum(out[..., j], axis=-1), axis=-1)
+        elif c == 3:
+            out[..., j] = np.cumsum(np.cumsum(out[..., j], axis=-1), axis=-1)
         elif c != 1:
             raise ValueError(f"tcode {c} not handled")
     return out

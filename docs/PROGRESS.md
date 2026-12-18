@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T22:29:23Z
+heartbeat: 2026-12-18T22:35:20Z
 run_id: run-20261218T2103Z
 next_step: Wait for FinBERT and forecasts; then run src.models.run_text_favar, src.text.validate, src.eval.evaluate, src.report.generate, compile; meanwhile T8 automation and T9 dashboard.
 
@@ -16,7 +16,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T2 references and report skeleton | doing | 67 of 68 references verified (Araci 2019 not: DataCite host blocked); skeleton in report/ |
 | T3 Sweden FAVAR with the foreign block | done | main and 8 robustness runs; main VAR root 1.016 reported; WP 445 check written |
 | T4 text factor and validation | doing | BIS corpus: 5970 speeches (ECB 2861, Fed 2606, Riksbank 503); dictionary and scoring code written |
-| T5 FAVAR plus text, US and Sweden | doing | runner written (src/models/run_text_favar.py), waits for final text factors |
+| T5 FAVAR plus text, US and Sweden | done | Sweden and US, both orderings; shock correlation with no-text model 0.95 (SE) and 0.99 (US) |
 | T6 preregistration and forecast evaluation | doing | preregistration frozen at e7ffea9; evaluation running (Sweden and US, one file per origin) |
 | T7 finish the report | doing | replication, data, design, limitations, results and appendix sections written; generator in src/report/generate.py |
 | T8 automation | todo | |
