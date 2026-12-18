@@ -67,6 +67,12 @@ def read_year(path: Path) -> pd.DataFrame:
 
 
 def publication_date(url: str) -> pd.Timestamp | None:
+    m2 = re.search(r"/speeches/(\d{4})(\d{2})(\d{2})-", url)   # URL format used from 2026
+    if m2:
+        try:
+            return pd.Timestamp(year=int(m2.group(1)), month=int(m2.group(2)), day=int(m2.group(3)))
+        except ValueError:
+            return None
     m = re.search(r"/r(\d{2})(\d{2})(\d{2})[a-z]*\.(?:htm|pdf)", url)
     if not m:
         return None
@@ -128,5 +134,7 @@ def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb
         out.append(df)
     c = pd.concat(out, ignore_index=True)
     c = c.drop_duplicates("url")
-    c["speech_id"] = c["url"].str.extract(r"/(r\d{6}[a-z]*)\.(?:htm|pdf)", expand=False)
+    c["speech_id"] = c["url"].str.rstrip("/").str.rsplit("/", n=1).str[-1].str.replace(r"\.(htm|pdf)$", "", regex=True)
+    if c["speech_id"].duplicated().any():
+        raise ValueError("speech ids are not unique")
     return c.sort_values("speech_date").reset_index(drop=True)

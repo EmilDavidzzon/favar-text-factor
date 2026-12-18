@@ -131,6 +131,7 @@ class OpenIRF:
     max_roots: np.ndarray
     point_max_root: float
     info: dict = field(default_factory=dict)
+    shock_series: np.ndarray | None = None   # point-estimate structural policy shocks, T - p
 
 
 def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndarray | None, Yf: np.ndarray | None,
@@ -183,12 +184,14 @@ def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndar
         roots[b] = var_b.companion_max_root()
 
     shock_share = policy_shock_share(var, st.shock)
+    eps = np.linalg.solve(np.linalg.cholesky(var.sigma), var.resid.T).T[:, st.shock]
     return OpenIRF(names=list(targets.columns), point=point, draws=draws, state_point=irf_S, state_draws=sdraws,
                    state_names=st.names, p=p, lag_crit=crit, target_r2=r2, max_roots=roots,
                    point_max_root=var.companion_max_root(),
                    info={"T": T, "N_domestic": Nd, "N_foreign": Nf, "n_slow": int(np.sum(slow)), "K": K, "Kf": Kf,
                          "n_foreign_states": st.n_foreign, "shock_index": st.shock, "policy_shock_share": shock_share,
-                         "foreign_response_max_abs": float(np.abs(irf_S[:, :st.n_foreign]).max()) if st.n_foreign else 0.0})
+                         "foreign_response_max_abs": float(np.abs(irf_S[:, :st.n_foreign]).max()) if st.n_foreign else 0.0},
+                   shock_series=eps)
 
 
 def policy_shock_share(var: VarResult, shock: int) -> float:

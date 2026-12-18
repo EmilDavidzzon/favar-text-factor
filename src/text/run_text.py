@@ -28,7 +28,6 @@ META_COLS = ["speech_id", "url", "institution", "speech_date", "date_source", "t
 
 def corpus() -> pd.DataFrame:
     c = bis.load_corpus()
-    c["speech_id"] = c["speech_id"].fillna(c["url"].str.extract(r"/([^/]+)\.(?:htm|pdf)$", expand=False))
     c["speech_date"] = pd.to_datetime(c["speech_date"])
     return c
 

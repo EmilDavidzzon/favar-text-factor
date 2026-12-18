@@ -26,3 +26,6 @@ data/processed/**
 # Local-only outputs (e.g. crops of copyrighted figures); never committed.
 reports/local/
 *.pdf
+
+# development runs of the forecast evaluation (inside the first training window only)
+reports/results/forecasts/*_dev/
