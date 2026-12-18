@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T22:49:39Z
+heartbeat: 2026-12-18T23:01:55Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -46,3 +46,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T22:29:23Z run-20261218T2103Z: T8/T9 drafted; speech deduplication fix logged; evaluation restarted.
 - 2026-12-18T22:40:37Z run-20261218T2103Z: worker restarted; long jobs restarted with capped threads
 - 2026-12-18T22:49:39Z run-20261218T2103Z: Sweden forecasts 52 origins; FinBERT through 2004
+- 2026-12-18T23:01:55Z run-20261218T2103Z: Sweden 120 origins, US 48, FinBERT through 2007
