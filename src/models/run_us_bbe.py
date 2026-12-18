@@ -64,15 +64,26 @@ def summarise(run: str, names, labels, units, point, draws, band) -> pd.DataFram
     return pd.concat(frames, ignore_index=True)
 
 
-def apply_transform_variant(tcodes: pd.Series, appendix: pd.DataFrame, rules: list[dict]) -> tuple[pd.Series, dict]:
+def apply_transform_variant(tcodes: pd.Series, appendix: pd.DataFrame, rules: list[dict],
+                            series_map: dict | None = None) -> tuple[pd.Series, dict]:
     """Change tcodes according to config rules. Returns (new tcodes, {series: (old, new)}).
 
-    A rule applies to series whose current tcode is `from_tcode` and, if given,
-    whose FRED-MD group is `group` and whose name is in `series`.
+    A rule with `codes_from: series_map` sets every series in `series_map` (FRED-MD
+    name -> {"tcode": BBE code, ...}) to that code. Any other rule applies to series
+    whose current tcode is `from_tcode` and, if given, whose FRED-MD group is `group`
+    and whose name is in `series`.
     """
     out = tcodes.copy()
     changed = {}
     for rule in rules or []:
+        if rule.get("codes_from") == "series_map":
+            if series_map is None:
+                raise ValueError("Rule needs the BBE series map")
+            for c, entry in series_map.items():
+                if c in out.index and int(out[c]) != int(entry["tcode"]):
+                    changed[c] = (int(tcodes[c]), int(entry["tcode"]))
+                    out[c] = int(entry["tcode"])
+            continue
         names = set(rule.get("series", []))
         for c in out.index:
             if int(tcodes[c]) != rule["from_tcode"]:
@@ -90,7 +101,9 @@ def _seed(cfg: dict, name: str) -> int:
     return cfg["irf"]["seed"] + int(hashlib.sha256(name.encode()).hexdigest()[:6], 16)
 
 
-def run_favar(name: str, panel, cfg: dict, K: int, p: int | None, transforms: str, n_boot: int | None = None):
+def run_favar(name: str, panel, cfg: dict, K: int, p: int | None, transforms: str, n_boot: int | None = None,
+              first_step: str = "K+M", growth: tuple = ()):
+    """One FAVAR run. `growth`: series whose uncumulated response is also stored, as '<series>:growth'."""
     icfg, vcfg = cfg["irf"], cfg["var"]
     targets_cfg = cfg["irf_variables"]
     policy = cfg["policy"]["series"]
@@ -101,7 +114,7 @@ def run_favar(name: str, panel, cfg: dict, K: int, p: int | None, transforms: st
     res = favar_irf(
         Z, panel.slow.to_numpy(), panel.policy.to_numpy(), panel.transformed[names],
         K=K, p=p, max_lags=vcfg["max_lags"], horizon=icfg["horizon"], impact=icfg["impact"],
-        n_boot=icfg["n_boot"] if n_boot is None else n_boot, seed=seed,
+        n_boot=icfg["n_boot"] if n_boot is None else n_boot, seed=seed, first_step=first_step,
     )
     tcodes = [int(panel.tcodes[n]) for n in names]
     point = np.column_stack([res.policy_point, level_responses(res.point, tcodes)])
@@ -109,8 +122,19 @@ def run_favar(name: str, panel, cfg: dict, K: int, p: int | None, transforms: st
     all_vars = [next(v for v in targets_cfg if v["series"] == policy)] + tvars
     units = [v.get("units", "%" if (v["series"] != policy and int(panel.tcodes[v["series"]]) in LOG_TCODES) else "pp")
              for v in all_vars]
+    # Uncumulated responses (percent per month for log series) for the BBE-layout comparison.
+    g_idx = [names.index(g) for g in growth if g in names]
+    if g_idx:
+        g_codes = [4 if int(panel.tcodes[names[i]]) in LOG_TCODES else 1 for i in g_idx]
+        point = np.column_stack([point, level_responses(res.point[:, g_idx], g_codes)])
+        draws = np.concatenate([draws, level_responses(res.draws[..., g_idx], g_codes)], axis=-1)
+        lab = {v["series"]: v["label"] for v in targets_cfg}
+        all_vars = all_vars + [{"series": f"{names[i]}:growth", "label": f"{lab[names[i]]}, monthly growth"} for i in g_idx]
+        units = units + ["% per month" if c == 4 else "pp per month" for c in g_codes]
     meta = {
         "K": K,
+        "first_step": first_step,
+        "dropped_share": round(res.info["dropped_share"], 4),
         "p": res.p,
         "p_rule": "fixed" if p is not None else f"BIC, cap {vcfg['max_lags']}",
         "bic": None if res.bic is None else [round(float(b), 4) for b in res.bic],
@@ -162,7 +186,8 @@ def diagnostic_grid(panels: dict, cfg: dict) -> pd.DataFrame:
         for K in cfg["diagnostic_grid"]["K"]:
             for lag in cfg["diagnostic_grid"]["lags"]:
                 p = None if lag == "bic" else int(lag)
-                point, m = run_favar(f"grid-{transforms}-{K}-{lag}", panel, cfg, K, p, transforms, n_boot=0)
+                point, m = run_favar(f"grid-{transforms}-{K}-{lag}", panel, cfg, K, p, transforms, n_boot=0,
+                                     first_step="K+M")
                 cpi, ip = point[:, i_cpi], point[:, i_ip]
                 rows.append({
                     "transforms": transforms, "K": K, "lag_rule": lag, "p": m["p"],
@@ -233,7 +258,7 @@ def sd_unit_factors(data: pd.DataFrame, cfg: dict, ref: dict, window: str) -> di
 def r2_table(meta: dict, cfg: dict, ref: dict) -> pd.DataFrame:
     rows = []
     labels = {v["series"]: v["label"] for v in cfg["irf_variables"]}
-    for run in ("main", "K5", "fred_md"):
+    for run in ("main", "step_K", "K5", "hybrid", "fred_md"):
         m = meta["runs"][run]
         for name in labels:
             rv = ref["variables"][name]
@@ -242,7 +267,7 @@ def r2_table(meta: dict, cfg: dict, ref: dict) -> pd.DataFrame:
                 "r2": m["r2"][name], "months": m["nobs"][name],
                 "in_factor_panel": name not in meta["out_of_panel"],
                 "bbe_label": rv["bbe_label"], "bbe_r2": rv["bbe_r2"],
-                "same_transformation_as_bbe": rv["same_transformation"] if run != "fred_md" else None,
+                "same_transformation_as_bbe": rv["same_transformation"] if m["transforms"] == "bbe_appendix" else None,
                 "low_r2": m["r2"][name] < cfg["irf"]["low_r2"],
             })
     return pd.DataFrame(rows)
@@ -274,6 +299,10 @@ def write_summary(meta: dict, irfs: pd.DataFrame, grid: pd.DataFrame, r2: pd.Dat
             L.append(f"- `{variant}`: published FRED-MD tcodes")
             continue
         L.append(f"- `{variant}`:")
+        if any(r.get("codes_from") for r in t["rules"]):
+            L.append("  - BBE's Appendix B codes (config/bbe_reference.yaml, series_map); changed from FRED-MD: "
+                     + ", ".join(f"{k} ({a} to {b})" for k, (a, b) in t["changed"].items()))
+            continue
         for r in t["rules"]:
             hit = [k for k, (a, b) in t["changed"].items() if a == r["from_tcode"] and b == r["to_tcode"]
                    and (not r.get("series") or k in r["series"])
@@ -291,12 +320,13 @@ def write_summary(meta: dict, irfs: pd.DataFrame, grid: pd.DataFrame, r2: pd.Dat
     L += ["## Runs", "",
           "policy shock share: share of the funds rate's VAR innovation variance left for the policy shock. "
           "R2(dFFR given F): how much of the month's funds-rate change the rotated factors explain.", "",
-          "| run | role | transforms | sample | K | lags | policy shock share | R2(dFFR given F) | max root | draws with root >= 1 |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| run | role | transforms | first step | sample | K | lags | variance dropped in step 3b | policy shock share | R2(dFFR given F) | max root | draws with root >= 1 |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r, m in meta["runs"].items():
         lags = f"{m['p']} ({m.get('p_rule', 'fixed')})"
-        L.append(f"| {r} | {m.get('role', '-')} | {m.get('transforms', '-')} | {m['sample'][0][:7]} to {m['sample'][1][:7]} | "
-                 f"{m.get('K', '-')} | {lags} | {m.get('policy_shock_share', '-')} | {m.get('r2_dY_on_factors', '-')} | "
+        L.append(f"| {r} | {m.get('role', '-')} | {m.get('transforms', '-')} | {m.get('first_step', '-')} | "
+                 f"{m['sample'][0][:7]} to {m['sample'][1][:7]} | {m.get('K', '-')} | {lags} | {m.get('dropped_share', '-')} | "
+                 f"{m.get('policy_shock_share', '-')} | {m.get('r2_dY_on_factors', '-')} | "
                  f"{m.get('point_max_root', '-')} | {m.get('share_draws_root_ge_1', '-')} |")
     L += ["", "## CPI response (price puzzle check)", "",
           "Percent, cumulated to the log level. 'band above zero' counts months in 0-24 where the 90% band is entirely positive.", "",
@@ -306,7 +336,7 @@ def write_summary(meta: dict, irfs: pd.DataFrame, grid: pd.DataFrame, r2: pd.Dat
           f"observed. Marked low below {meta['low_r2']}. BBE's value is Table 1 of the working paper (two-step, K = 3).", "",
           markdown_table(r2[r2.run == "main"].drop(columns=["run"]).round(3)), "",
           "## Diagnostic grid (point estimates, BBE sample)", "",
-          "CPI and IP in percent. Same panels as the runs above; only K, lags and transformations change.", "",
+          "CPI and IP in percent. First step K+M. Same panels as the runs above; only K, lags and transformations change.", "",
           markdown_table(grid), ""]
     path.write_text("\n".join(L) + "\n")
 
@@ -329,7 +359,7 @@ def main() -> None:
     }
     tcode_sets = {}
     for variant, rules in cfg["transforms"].items():
-        tc, changed = apply_transform_variant(tcodes, appendix, rules)
+        tc, changed = apply_transform_variant(tcodes, appendix, rules, ref["series_map"])
         tcode_sets[variant] = tc
         by_group = {}
         for k in changed:
@@ -338,7 +368,7 @@ def main() -> None:
                                        "by_group": by_group}
 
     needed = {(r["sample"], r["transforms"]) for r in cfg["runs"].values()}
-    needed |= {("bbe", t) for t in cfg["transforms"]}  # the grid uses both sets on the BBE sample
+    needed |= {("bbe", t) for t in cfg["transforms"]}  # the grid uses every set on the BBE sample
     panels, kbn = {}, {}
     for window, variant in sorted(needed):
         P = build_us_panel(data, tcode_sets[variant], appendix, cfg, window)
@@ -348,7 +378,8 @@ def main() -> None:
         kbn[(window, variant)] = bn.selected[cfg["factors"]["criterion"]]
         meta["panels"][f"{window}/{variant}"] = _panel_meta(P, Z, bn, cfg)
 
-    meta["out_of_panel"] = check_plotted_in_panel(panels[("bbe", "bbe_style")], cfg)
+    meta["out_of_panel"] = check_plotted_in_panel(panels[("bbe", "bbe_appendix")], cfg)
+    growth = tuple(k for k, v in ref["variables"].items() if v.get("bbe_layout") == "growth")
     meta["sd_units"] = sd_unit_factors(data, cfg, ref, "bbe")
     meta["low_r2"] = cfg["irf"]["low_r2"]
 
@@ -357,11 +388,13 @@ def main() -> None:
         key = (spec["sample"], spec["transforms"])
         K = kbn[key] if spec["K"] == "bai_ng" else int(spec["K"])
         p = None if spec["lags"] == "bic" else int(spec["lags"])
-        df, m = run_favar(name, panels[key], cfg, K, p, spec["transforms"])
+        df, m = run_favar(name, panels[key], cfg, K, p, spec["transforms"], first_step=spec["first_step"],
+                          growth=growth)
         m["role"] = spec["role"]
         if "note" in spec:
             m["note"] = spec["note"]
-        print(f"{name:14s} {spec['transforms']:9s} K={K} p={m['p']} shock share={m['policy_shock_share']} "
+        print(f"{name:14s} {spec['transforms']:12s} {spec['first_step']:8s} K={K} p={m['p']} "
+              f"dropped={m['dropped_share']} shock share={m['policy_shock_share']} "
               f"R2(dFFR|F)={m['r2_dY_on_factors']} explosive draws={m['share_draws_root_ge_1']}")
         frames.append(df)
         meta["runs"][name] = m

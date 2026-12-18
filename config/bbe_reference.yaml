@@ -15,12 +15,15 @@
 #   sd_tcode    code used to express our response in BBE's standard deviation units: the
 #               code BBE use for the closest series in their panel
 #   bbe_r2      Table 1, R2 of the common component
-#   same_transformation   whether our main-spec transformation equals BBE's, so the R2 is comparable
+#   same_transformation   whether our main-spec series and transformation equal BBE's plotted
+#               series, so the R2 is comparable
+#   bbe_layout  "growth": plot the uncumulated response in the BBE-layout figure
 
 source: "BBE, FEDS working paper 2004-03, Appendix B, Figures 1 and 3, Table 1"
 figures:
-  main: {page: 39, label: "Figure 1: two-step, K = 3"}
-  K5: {page: 41, label: "Figure 3: two-step, K = 5"}
+  main: {page: 39, label: "Figure 1: two-step, K = 3", ours: us_bbe_main_bbe_layout.png}
+  step_K: {page: 39, label: "Figure 1: two-step, K = 3", ours: us_bbe_step_K_bbe_layout.png}
+  K5: {page: 41, label: "Figure 3: two-step, K = 5", ours: us_bbe_K5_bbe_layout.png}
 
 variables:
   FEDFUNDS:        {bbe_label: "FFR", bbe_series: [FYFF], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 1.0, same_transformation: true}
@@ -33,20 +36,135 @@ variables:
   EXJPUSx:         {bbe_label: "EXCHANGE RATE YEN", bbe_series: [EXRJAN], bbe_tcode: 5, sd_tcode: 5, bbe_r2: 0.0252, same_transformation: true}
   WPSID62:         {bbe_label: "COMMODITY PRICE INDEX", bbe_series: [PMCP], bbe_tcode: 1, sd_tcode: 5, bbe_r2: 0.6518, same_transformation: false,
                     note: "PMCP (NAPM commodity prices index) is the only appendix series of that name; not in FRED-MD. Our PPI crude materials matches BBE's PWCMSA (tcode 5)."}
-  CUMFNS:          {bbe_label: "CAPACITY UTIL RATE", bbe_series: [IPXMCA], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 0.7533, same_transformation: false}
+  CUMFNS:          {bbe_label: "CAPACITY UTIL RATE", bbe_series: [IPXMCA], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 0.7533, same_transformation: true}
   DPCERA3M086SBEA: {bbe_label: "PERSONAL CONSUMPTION", bbe_series: [GMCQ], bbe_tcode: 5, sd_tcode: 5, bbe_r2: 0.1076, same_transformation: true}
   IPDCONGD:        {bbe_label: "DURABLE CONS", bbe_series: [GMCDQ], bbe_tcode: 5, sd_tcode: 5, bbe_r2: 0.0616, same_transformation: false,
                     note: "real PCE on durables is not in FRED-MD; IP durable consumer goods is BBE's IPCD"}
   IPNCONGD:        {bbe_label: "NONDURABLE CONS", bbe_series: [GMCNQ], bbe_tcode: 5, sd_tcode: 5, bbe_r2: 0.0621, same_transformation: false,
                     note: "real PCE on nondurables is not in FRED-MD; IP nondurable consumer goods is BBE's IPCN"}
-  UNRATE:          {bbe_label: "UNEMPLOYMENT", bbe_series: [LHUR], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 0.8168, same_transformation: false}
+  UNRATE:          {bbe_label: "UNEMPLOYMENT", bbe_series: [LHUR], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 0.8168, same_transformation: true}
   PAYEMS:          {bbe_label: "EMPLOYMENT", bbe_series: [LHEM, LPNAG], bbe_tcode: 5, sd_tcode: 5, bbe_r2: 0.7073, same_transformation: true,
-                    note: "label does not say household (LHEM) or payroll (LPNAG) employment"}
-  CES0600000008:   {bbe_label: "AVG HOURLY EARNINGS", bbe_series: [LEHCC, LEHM], bbe_tcode: 5, sd_tcode: 5, bbe_r2: 0.0721, same_transformation: false,
-                    note: "BBE's panel has construction (LEHCC) and manufacturing (LEHM) earnings; ours is goods-producing, which is in neither. FRED-MD has both of BBE's series (CES2000000008, CES3000000008)."}
+                    bbe_layout: growth,
+                    note: "label does not say household (LHEM) or payroll (LPNAG) employment. The panel's shape matches an uncumulated growth response, so the BBE-layout figure plots payroll growth; BBE's units for this panel are inferred, not stated."}
+  CES3000000008:   {bbe_label: "AVG HOURLY EARNINGS", bbe_series: [LEHM, LEHCC], bbe_tcode: 5, sd_tcode: 5, bbe_r2: 0.0721, same_transformation: true,
+                    note: "manufacturing (LEHM) used; the label does not say whether BBE plot LEHM or construction (LEHCC)"}
   HOUST:           {bbe_label: "HOUSING STARTS", bbe_series: [HSFR], bbe_tcode: 4, sd_tcode: 4, bbe_r2: 0.3872, same_transformation: true}
   AMDMNOx:         {bbe_label: "NEW ORDERS", bbe_series: [PMNO, MOCMQ, MSONDQ], bbe_tcode: null, sd_tcode: 5, bbe_r2: 0.6236, same_transformation: false,
                     note: "label does not say which of NAPM new orders (level), consumer goods orders or capital goods orders (both log differences); durable goods orders are not in BBE's panel"}
   "S&P div yield": {bbe_label: "DIVIDENDS", bbe_series: [FSDXP], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 0.5486, same_transformation: true}
   UMCSENTx:        {bbe_label: "CONSUMER EXPECTATIONS", bbe_series: [HHSNTN], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 0.7005, same_transformation: false,
                     note: "BBE use the Michigan expectations index in levels, inside the panel; ours is Michigan sentiment in first differences, outside the factor panel"}
+
+# FRED-MD series that match a series in BBE's Appendix B, with BBE's mnemonic and transformation
+# code. The main spec ("bbe_appendix" in config/us_bbe.yaml) uses these codes; series not listed
+# here have no BBE counterpart and keep their FRED-MD code.
+#   match: exact  same concept and definition (data source and vintage still differ)
+#          close  same concept, different definition; noted
+# Not matched on purpose: UMCSENTx (Michigan sentiment) vs HHSNTN (Michigan expectations, a
+# component of sentiment); AMDMNOx (durable goods orders), which BBE do not have; IPFUELS;
+# CES0600000007 and CES0600000008 (goods-producing hours and earnings); USWTRADE and USTRADE (BBE
+# have wholesale and retail combined); CP3Mx and COMPAPFFx (BBE have no commercial paper rate).
+series_map:
+  # Real output and income
+  RPI:             {bbe: GMPYQ,  tcode: 5, match: exact}
+  W875RX1:         {bbe: GMYXPQ, tcode: 5, match: exact}
+  INDPRO:          {bbe: IP,     tcode: 5, match: exact}
+  IPFPNSS:         {bbe: IPP,    tcode: 5, match: exact}
+  IPFINAL:         {bbe: IPF,    tcode: 5, match: exact}
+  IPCONGD:         {bbe: IPC,    tcode: 5, match: exact}
+  IPDCONGD:        {bbe: IPCD,   tcode: 5, match: exact}
+  IPNCONGD:        {bbe: IPCN,   tcode: 5, match: exact}
+  IPBUSEQ:         {bbe: IPE,    tcode: 5, match: exact}
+  IPMAT:           {bbe: IPM,    tcode: 5, match: exact}
+  IPDMAT:          {bbe: IPMD,   tcode: 5, match: exact}
+  IPNMAT:          {bbe: IPMND,  tcode: 5, match: exact}
+  IPMANSICS:       {bbe: IPMFG,  tcode: 5, match: exact}
+  IPB51222S:       {bbe: IPUT,   tcode: 5, match: close, note: "residential utilities vs total utilities"}
+  CUMFNS:          {bbe: IPXMCA, tcode: 1, match: exact}
+  # Employment and hours
+  HWI:             {bbe: LHEL,   tcode: 5, match: close, note: "FRED-MD splices newspaper and online help-wanted"}
+  HWIURATIO:       {bbe: LHELX,  tcode: 4, match: close, note: "built on the spliced help-wanted index"}
+  CE16OV:          {bbe: LHEM,   tcode: 5, match: exact}
+  UNRATE:          {bbe: LHUR,   tcode: 1, match: exact}
+  UEMPMEAN:        {bbe: LHU680, tcode: 1, match: exact}
+  UEMPLT5:         {bbe: LHU5,   tcode: 1, match: exact}
+  UEMP5TO14:       {bbe: LHU14,  tcode: 1, match: exact}
+  UEMP15OV:        {bbe: LHU15,  tcode: 1, match: exact}
+  UEMP15T26:       {bbe: LHU26,  tcode: 1, match: exact}
+  PAYEMS:          {bbe: LPNAG,  tcode: 5, match: exact}
+  USGOOD:          {bbe: LPGD,   tcode: 5, match: exact}
+  CES1021000001:   {bbe: LPMI,   tcode: 5, match: exact}
+  USCONS:          {bbe: LPCC,   tcode: 5, match: exact}
+  MANEMP:          {bbe: LPEM,   tcode: 5, match: exact}
+  DMANEMP:         {bbe: LPED,   tcode: 5, match: exact}
+  NDMANEMP:        {bbe: LPEN,   tcode: 5, match: exact}
+  SRVPRD:          {bbe: LPSP,   tcode: 5, match: exact}
+  USTPU:           {bbe: LPTU,   tcode: 5, match: close, note: "NAICS trade, transportation and utilities vs SIC transportation and public utilities"}
+  USFIRE:          {bbe: LPFR,   tcode: 5, match: exact}
+  USGOVT:          {bbe: LPGOV,  tcode: 5, match: exact}
+  AWHMAN:          {bbe: LPHRM,  tcode: 1, match: exact}
+  AWOTMAN:         {bbe: LPMOSA, tcode: 1, match: exact}
+  # Consumption
+  DPCERA3M086SBEA: {bbe: GMCQ,   tcode: 5, match: exact}
+  # Housing
+  HOUST:           {bbe: HSFR,   tcode: 4, match: exact}
+  HOUSTNE:         {bbe: HSNE,   tcode: 4, match: exact}
+  HOUSTMW:         {bbe: HSMW,   tcode: 4, match: exact}
+  HOUSTS:          {bbe: HSSOU,  tcode: 4, match: exact}
+  HOUSTW:          {bbe: HSWST,  tcode: 4, match: exact}
+  PERMIT:          {bbe: HSBR,   tcode: 4, match: exact}
+  # Orders
+  ACOGNO:          {bbe: MOCMQ,  tcode: 5, match: close, note: "nominal consumer goods orders vs real consumer goods and materials; dropped from the panel anyway"}
+  ANDENOx:         {bbe: MSONDQ, tcode: 5, match: exact, note: "dropped from the panel (starts 1968)"}
+  # Stock prices
+  "S&P 500":       {bbe: FSPCOM, tcode: 5, match: exact}
+  "S&P div yield": {bbe: FSDXP,  tcode: 1, match: exact}
+  "S&P PE ratio":  {bbe: FSPXE,  tcode: 1, match: exact}
+  # Exchange rates
+  EXSZUSx:         {bbe: EXRSW,  tcode: 5, match: exact}
+  EXJPUSx:         {bbe: EXRJAN, tcode: 5, match: exact}
+  EXUSUKx:         {bbe: EXRUK,  tcode: 5, match: exact}
+  EXCAUSx:         {bbe: EXRCAN, tcode: 5, match: exact}
+  # Interest rates and spreads
+  FEDFUNDS:        {bbe: FYFF,    tcode: 1, match: exact}
+  TB3MS:           {bbe: FYGM3,   tcode: 1, match: exact}
+  TB6MS:           {bbe: FYGM6,   tcode: 1, match: exact}
+  GS1:             {bbe: FYGT1,   tcode: 1, match: exact}
+  GS5:             {bbe: FYGT5,   tcode: 1, match: exact}
+  GS10:            {bbe: FYGT10,  tcode: 1, match: exact}
+  AAA:             {bbe: FYAAAC,  tcode: 1, match: exact}
+  BAA:             {bbe: FYBAAC,  tcode: 1, match: exact}
+  TB3SMFFM:        {bbe: SFYGM3,  tcode: 1, match: exact}
+  TB6SMFFM:        {bbe: SFYGM6,  tcode: 1, match: exact}
+  T1YFFM:          {bbe: SFYGT1,  tcode: 1, match: exact}
+  T5YFFM:          {bbe: SFYGT5,  tcode: 1, match: exact}
+  T10YFFM:         {bbe: SFYGT10, tcode: 1, match: exact}
+  AAAFFM:          {bbe: SFYAAAC, tcode: 1, match: exact}
+  BAAFFM:          {bbe: SFYBAAC, tcode: 1, match: exact}
+  # Money and credit
+  M1SL:            {bbe: FM1,    tcode: 5, match: exact}
+  M2SL:            {bbe: FM2,    tcode: 5, match: exact}
+  M2REAL:          {bbe: FM2DQ,  tcode: 5, match: exact}
+  BOGMBASE:        {bbe: FMFBA,  tcode: 5, match: close, note: "BBE's base is adjusted for reserve requirement changes"}
+  TOTRESNS:        {bbe: FMRRA,  tcode: 5, match: close, note: "BBE's reserves are adjusted for reserve requirement changes"}
+  NONBORRES:       {bbe: FMRNBA, tcode: 5, match: close, note: "adjusted in BBE; negative in 2008, outside both samples"}
+  BUSLOANS:        {bbe: FCLNQ,  tcode: 5, match: close, note: "BBE's C&I loans are in 1992 dollars"}
+  NONREVSL:        {bbe: CCINRV, tcode: 5, match: exact}
+  # Prices
+  WPSFD49207:      {bbe: PWFSA,  tcode: 5, match: exact}
+  WPSFD49502:      {bbe: PWFCSA, tcode: 5, match: exact}
+  WPSID61:         {bbe: PWIMSA, tcode: 5, match: exact}
+  WPSID62:         {bbe: PWCMSA, tcode: 5, match: exact}
+  CPIAUCSL:        {bbe: PUNEW,  tcode: 5, match: exact}
+  CPIAPPSL:        {bbe: PU83,   tcode: 5, match: exact}
+  CPITRNSL:        {bbe: PU84,   tcode: 5, match: exact}
+  CPIMEDSL:        {bbe: PU85,   tcode: 5, match: exact}
+  CUSR0000SAC:     {bbe: PUC,    tcode: 5, match: exact}
+  CUSR0000SAD:     {bbe: PUCD,   tcode: 5, match: exact}
+  CUSR0000SAS:     {bbe: PUS,    tcode: 5, match: exact}
+  CPIULFSL:        {bbe: PUXF,   tcode: 5, match: exact}
+  CUSR0000SA0L2:   {bbe: PUXHS,  tcode: 5, match: exact}
+  CUSR0000SA0L5:   {bbe: PUXM,   tcode: 5, match: exact}
+  # Average hourly earnings
+  CES2000000008:   {bbe: LEHCC,  tcode: 5, match: exact}
+  CES3000000008:   {bbe: LEHM,   tcode: 5, match: exact}

@@ -55,7 +55,7 @@ def test_apply_transform_variant_series_list_and_credit_untouched():
     assert "BUSLOANS" not in changed
 
 
-def test_config_bbe_style_credit_stays_dividend_yield_to_levels():
+def test_config_hybrid_keeps_credit_and_moves_dividend_yield_to_levels():
     import yaml
 
     from src.models.run_us_bbe import CONFIG
@@ -64,10 +64,35 @@ def test_config_bbe_style_credit_stays_dividend_yield_to_levels():
     credit = ["BUSLOANS", "REALLN", "NONREVSL", "DTCOLNVHFNM", "DTCTHFNM", "INVEST"]
     tcodes = pd.Series({c: 6 for c in credit} | {"TB3MS": 2, "S&P div yield": 2})
     appendix = pd.DataFrame({"group": {c: 5 for c in credit} | {"TB3MS": 6, "S&P div yield": 8}})
-    new, changed = apply_transform_variant(tcodes, appendix, cfg["transforms"]["bbe_style"])
-    # Credit stays on FRED-MD tcodes; the dividend yield goes to levels as in BBE's appendix.
+    new, changed = apply_transform_variant(tcodes, appendix, cfg["transforms"]["hybrid"])
     assert set(changed) == {"TB3MS", "S&P div yield"}
     assert new["S&P div yield"] == 1
+
+
+def test_config_bbe_appendix_uses_series_map_only():
+    import yaml
+
+    from src.models.run_us_bbe import BBE_REFERENCE, CONFIG
+
+    cfg = yaml.safe_load(CONFIG.read_text())
+    ref = yaml.safe_load(BBE_REFERENCE.read_text())
+    tcodes = pd.Series({"UNRATE": 2, "BUSLOANS": 6, "REALLN": 6, "OILPRICEx": 6, "CP3Mx": 2,
+                        "UMCSENTx": 2, "CPIAUCSL": 6, "CES3000000008": 6, "CES0600000008": 6})
+    appendix = pd.DataFrame({"group": {k: 0 for k in tcodes.index}})
+    new, changed = apply_transform_variant(tcodes, appendix, cfg["transforms"]["bbe_appendix"], ref["series_map"])
+    # Matched series take BBE's code ...
+    assert new[["UNRATE", "BUSLOANS", "CPIAUCSL", "CES3000000008"]].tolist() == [1, 5, 5, 5]
+    # ... series BBE do not have keep their FRED-MD code.
+    assert new[["REALLN", "OILPRICEx", "CP3Mx", "UMCSENTx", "CES0600000008"]].tolist() == [6, 6, 2, 2, 6]
+    assert set(changed) == {"UNRATE", "BUSLOANS", "CPIAUCSL", "CES3000000008"}
+
+
+def test_series_map_rule_requires_the_map():
+    import pytest
+
+    with pytest.raises(ValueError):
+        apply_transform_variant(pd.Series({"UNRATE": 2}), pd.DataFrame({"group": {"UNRATE": 2}}),
+                                [{"codes_from": "series_map"}])
 
 
 def test_check_plotted_in_panel_requires_a_reason():

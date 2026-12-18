@@ -29,7 +29,6 @@ REPO = Path(__file__).resolve().parents[2]
 REFERENCE = REPO / "config" / "bbe_reference.yaml"
 FIGURES = REPO / "reports" / "figures"
 OUT = REPO / "reports" / "local"
-OURS = {"main": "us_bbe_main_bbe_layout.png", "K5": "us_bbe_K5_bbe_layout.png"}
 
 
 def render_page(pdf: Path, page: int, dpi: int = 220) -> Image.Image:
@@ -78,9 +77,9 @@ def main(argv: list[str] | None = None) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for run, fig in ref["figures"].items():
         paper = crop_figure(render_page(args.pdf, fig["page"]))
-        ours = Image.open(FIGURES / OURS[run]).convert("RGB")
+        ours = Image.open(FIGURES / fig["ours"]).convert("RGB")
         path = OUT / f"side_by_side_{run}.png"
-        side_by_side(paper, ours, f"BBE (FEDS 2004-03), {fig['label']}", "This repo, same layout and units", path)
+        side_by_side(paper, ours, f"BBE (FEDS 2004-03), {fig['label']}", f"This repo, run '{run}', same layout and units", path)
         print(path.relative_to(REPO))
 
 

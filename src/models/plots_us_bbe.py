@@ -2,8 +2,8 @@
 
 Colours follow the portfolio identity (paper #f2f4f1, ink #18202b). Series
 colours are the first slots of the validated default categorical order (blue,
-orange, aqua, yellow), checked for colour-vision separation on the paper
-surface. Orange, aqua and yellow are below 3:1 contrast on that surface, so
+orange, aqua, yellow, magenta), checked for colour-vision separation on the paper
+surface. All but blue are below 3:1 contrast on that surface, so
 comparison lines also differ by dash pattern and carry a legend, and every
 number is in reports/results/us_bbe_irfs.csv.
 
@@ -28,7 +28,10 @@ INK = "#18202b"
 INK2 = "#59616b"
 GRID = "#dde1dc"
 BASELINE = "#a9b0a8"
-BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA = "#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"
+DASH_DOT_DOT = (0, (6, 1.5, 1.5, 1.5, 1.5, 1.5))
+TRANSFORM_NAMES = {"bbe_appendix": "BBE appendix codes", "hybrid": "hybrid codes", "fred_md": "FRED-MD codes"}
+STEP_NAMES = {"K+M": "K+M PCs reduced to K", "K": "K PCs", "K+M_full": "K+M PCs, all kept"}
 BAND = "#b6d5f8"
 LOW_BG = "#e3e6e1"
 
@@ -137,16 +140,16 @@ def price_puzzle_figure(irfs, meta, path):
 
     def desc(run):
         m = r[run]
-        tf = "BBE-style transformations" if m["transforms"] == "bbe_style" else "FRED-MD transformations"
-        return f"K = {m['K']}, {_lags(m['p'])}{' (BIC)' if m['p_rule'] != 'fixed' else ''}; {tf}"
+        lags = f"{_lags(m['p'])}{' (BIC)' if m['p_rule'] != 'fixed' else ''}"
+        return f"K = {m['K']}, {lags}, {STEP_NAMES[m['first_step']]}; {TRANSFORM_NAMES[m['transforms']]}"
 
     runs = [
         ("var3", "Plain VAR", "IP growth, CPI inflation, funds rate; 13 lags"),
         ("main", "FAVAR, main", desc("main")),
-        ("K5", "FAVAR, K = 5", desc("K5")),
+        ("step_K", "FAVAR, K PCs", desc("step_K")),
         ("bic_lags", "FAVAR, BIC lags", desc("bic_lags")),
+        ("hybrid", "FAVAR, hybrid", desc("hybrid")),
         ("fred_md", "FAVAR, FRED-MD", desc("fred_md")),
-        ("fred_md_first", "FAVAR, first run", desc("fred_md_first")),
     ]
     cols = ["FEDFUNDS", "INDPRO", "CPIAUCSL"]
     height = 2.0 * len(runs) + 1.2
@@ -161,7 +164,7 @@ def price_puzzle_figure(irfs, meta, path):
         for i in range(len(runs)):
             axes[i, j].set_ylim(lo, hi)
     for i, (_, name, detail) in enumerate(runs):
-        axes[i, 0].set_ylabel(f"{name}\n{detail.split(';')[0]}", color=INK, fontsize=8.5)
+        axes[i, 0].set_ylabel(f"{name}\n{detail.split(';')[0].split(', K+M')[0].split(', K PCs')[0]}", color=INK, fontsize=8.5)
         axes[i, 2].annotate(detail.split("; ")[-1], xy=(1.02, 0.5), xycoords="axes fraction", rotation=270,
                             ha="left", va="center", fontsize=7.5, color=INK2)
     for j in range(3):
@@ -177,7 +180,11 @@ def price_puzzle_figure(irfs, meta, path):
 
 
 def bbe_layout_figure(irfs, meta, cfg, ref, run, path, title, subtitle):
-    """Our responses in the layout and units of BBE's Figures 1 and 3 (standard deviation units)."""
+    """Our responses in the layout and units of BBE's Figures 1 and 3 (standard deviation units).
+
+    Variables marked `bbe_layout: growth` in the reference file are plotted as uncumulated
+    monthly growth, because that is what BBE's panel appears to show (units inferred).
+    """
     variables = list(ref["variables"])
     proxies = {v["series"] for v in cfg["irf_variables"] if v.get("proxy")}
     r2 = meta["runs"][run]["r2"]
@@ -190,9 +197,12 @@ def bbe_layout_figure(irfs, meta, cfg, ref, run, path, title, subtitle):
         note = f"$R^2$ {r2[name]:.2f}, BBE {rv['bbe_r2']:.2f}" + ("  low" if r2[name] < low else "")
         if name in meta.get("out_of_panel", {}):
             note += "\nnot in factor panel"
-        _panel(ax, irfs, name, run, [(run, BLUE, "-")], scale=meta["sd_units"][name],
-               title=rv["bbe_label"] + (" (proxy)" if name in proxies else ""), unit=" ",
-               note=note, low=r2[name] < low)
+        growth = rv.get("bbe_layout") == "growth"
+        panel_title = rv["bbe_label"] + (" (proxy)" if name in proxies else "") + (" (growth)" if growth else "")
+        if growth:
+            note += "\nBBE units inferred"
+        _panel(ax, irfs, f"{name}:growth" if growth else name, run, [(run, BLUE, "-")],
+               scale=meta["sd_units"][name], title=panel_title, unit=" ", note=note, low=r2[name] < low)
     for ax in axes[-1]:
         ax.set_xlabel("months after shock")
     top = _header(fig, height, title, subtitle)
@@ -217,41 +227,53 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, ref: dict, outdir: Path)
         irfs, variables, "main", [("main", BLUE, "-")],
         "US FAVAR, BBE two-step: responses to a monetary policy shock",
         f"FRED-MD {vintage}, sample {m['sample'][0][:7]} to {m['sample'][1][:7]}, K = {m['K']} factors plus the "
-        f"funds rate, {_lags(m['p'])}. Rates and yields in levels; prices, wages and money in log first differences.",
+        f"funds rate, {_lags(m['p'])}. BBE's appendix transformation codes; first step K+M components reduced to K.",
         common.format(n=m["n_boot"], low=meta["low_r2"]),
         outdir / "us_bbe_main.png",
         notes=r2_notes(meta, "main"),
     )
-    bbe_layout_figure(
-        irfs, meta, cfg, ref, "main", outdir / "us_bbe_main_bbe_layout.png",
-        "Main run in the layout and units of BBE's Figure 1",
-        f"Standard deviation units. Two-step, K = {m['K']}, {_lags(m['p'])}, sample {m['sample'][0][:7]} to "
-        f"{m['sample'][1][:7]}. BBE: two-step, K = 3, 13 lags, 1959:01 to 2001:08.",
-    )
-    bbe_layout_figure(
-        irfs, meta, cfg, ref, "K5", outdir / "us_bbe_K5_bbe_layout.png",
-        "K = 5 run in the layout and units of BBE's Figure 3",
-        f"Standard deviation units. Two-step, K = 5, {_lags(r['K5']['p'])}, sample {m['sample'][0][:7]} to "
-        f"{m['sample'][1][:7]}. BBE: two-step, K = 5, 13 lags, 1959:01 to 2001:08.",
-    )
+    for run, fig, out in (("main", "Figure 1", "us_bbe_main_bbe_layout.png"),
+                          ("step_K", "Figure 1", "us_bbe_step_K_bbe_layout.png"),
+                          ("K5", "Figure 3", "us_bbe_K5_bbe_layout.png")):
+        rr = r[run]
+        bbe_layout_figure(
+            irfs, meta, cfg, ref, run, outdir / out,
+            f"Run '{run}' in the layout and units of BBE's {fig}",
+            f"Standard deviation units. Two-step, K = {rr['K']}, {_lags(rr['p'])}, first step {STEP_NAMES[rr['first_step']]}, "
+            f"sample {rr['sample'][0][:7]} to {rr['sample'][1][:7]}. BBE: two-step, K = {3 if fig == 'Figure 1' else 5}, "
+            "13 lags, 1959:01 to 2001:08.",
+        )
     key = ["FEDFUNDS", "INDPRO", "CPIAUCSL", "TB3MS", "GS5", "UNRATE", "M2SL", "EXJPUSx", "WPSID62"]
     grid_figure(
         irfs, key, "main",
-        [("main", BLUE, "-"), ("K5", ORANGE, "--"), ("bic_lags", AQUA, "-."), ("fred_md", YELLOW, ":")],
-        "Robustness of the main specification",
-        f"Each line changes one thing from the main run (K = {m['K']}, {_lags(m['p'])}, BBE-style transformations). "
-        f"BIC picks {_lags(r['bic_lags']['p'])}.",
+        [("main", BLUE, "-"), ("step_K", ORANGE, "--"), ("step_K1", AQUA, "-.")],
+        "Robustness: the first step",
+        f"K = {m['K']}, {_lags(m['p'])}, BBE's appendix codes. Main: K+M PCs, funds rate purged, "
+        "then the K directions with the most variance.",
+        "Shaded: 90% bootstrap band of the main run only; R2 is the main run's.",
+        outdir / "us_bbe_robustness_first_step.png",
+        legend=["main: K+M PCs reduced to K", "K PCs", "K+M PCs, all kept in the VAR", "90% band, main"],
+        ncols=3,
+        notes=r2_notes(meta, "main"),
+    )
+    grid_figure(
+        irfs, key, "main",
+        [("main", BLUE, "-"), ("K5", ORANGE, "--"), ("bic_lags", AQUA, "-."), ("hybrid", YELLOW, ":"),
+         ("fred_md", MAGENTA, DASH_DOT_DOT)],
+        "Robustness: K, lag length and transformation codes",
+        f"Each line changes one thing from the main run (K = {m['K']}, {_lags(m['p'])}, BBE's appendix codes, "
+        f"first step K+M reduced to K). BIC picks {_lags(r['bic_lags']['p'])}.",
         "Shaded: 90% bootstrap band of the main run only; R2 is the main run's. Bands for every run are in "
         "reports/results/us_bbe_irfs.csv.",
         outdir / "us_bbe_robustness.png",
-        legend=["main", "K = 5", f"BIC lags ({r['bic_lags']['p']})", "FRED-MD transformations", "90% band, main"],
+        legend=["main", "K = 5", f"BIC lags ({r['bic_lags']['p']})", "hybrid codes", "FRED-MD codes", "90% band, main"],
         ncols=3,
         notes=r2_notes(meta, "main"),
     )
     grid_figure(
         irfs, variables, "pre_zlb", [("pre_zlb", BLUE, "-"), ("main", ORANGE, "--")],
         "Main specification on a longer sample, stopping before the zero lower bound",
-        f"Sample {z['sample'][0][:7]} to {z['sample'][1][:7]}, K = {z['K']}, {_lags(z['p'])}, BBE-style transformations",
+        f"Sample {z['sample'][0][:7]} to {z['sample'][1][:7]}, K = {z['K']}, {_lags(z['p'])}, BBE's appendix codes",
         common.format(n=z["n_boot"], low=meta["low_r2"]),
         outdir / "us_bbe_pre_zlb.png",
         legend=["to 2007:12", "to 2001:08 (main)", "90% band, to 2007:12"],
@@ -260,7 +282,7 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, ref: dict, outdir: Path)
     grid_figure(
         irfs, variables, "fred_md_first", [("fred_md_first", BLUE, "-")],
         "Robustness: the first Phase 1 run, with FRED-MD transformations",
-        f"Published FRED-MD tcodes, K = {f1['K']} (Bai-Ng IC_p2), {_lags(f1['p'])} (BIC), "
+        f"Published FRED-MD tcodes, K = {f1['K']} (Bai-Ng IC_p2), {_lags(f1['p'])} (BIC), K principal components, "
         f"sample {f1['sample'][0][:7]} to {f1['sample'][1][:7]}. Superseded at the Phase 1 checkpoint.",
         common.format(n=f1["n_boot"], low=meta["low_r2"]),
         outdir / "us_bbe_fred_md_first.png",

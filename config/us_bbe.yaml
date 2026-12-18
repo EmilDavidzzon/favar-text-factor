@@ -16,38 +16,51 @@ samples:
     start: "1959-03"
     end: "2007-12"
 
-# Transformation sets (checkpoint decision 1, 2026-12-18). The main spec uses "bbe_style":
-# interest rates and bond yields in levels; prices, wages and money in log first differences;
-# everything else on the published FRED-MD tcodes. "fred_md" is kept as a robustness check.
+# Transformation sets.
+#   bbe_appendix  main spec (second review, 2026-12-18): BBE's Appendix B code for every FRED-MD series
+#                 that matches one of BBE's series (list and codes in config/bbe_reference.yaml,
+#                 series_map); FRED-MD codes for series BBE do not have.
+#   hybrid        main spec of the first review, now a robustness run: interest rates, bond yields and
+#                 the dividend yield in levels; prices, wages and money in log first differences;
+#                 everything else on FRED-MD codes.
+#   fred_md       the published FRED-MD codes.
 transforms:
-  fred_md: []
-  bbe_style:
+  bbe_appendix:
+    - {codes_from: series_map, reason: "BBE's Appendix B code for each FRED-MD series that matches one of BBE's"}
+  hybrid:
     - {group: 6, from_tcode: 2, to_tcode: 1,
-       reason: "interest rates and bond yields in levels, as in BBE"}
+       reason: "interest rates and bond yields in levels"}
     - {group: 7, from_tcode: 6, to_tcode: 5,
        reason: "prices in log first differences"}
     - {series: [CES0600000008, CES2000000008, CES3000000008], from_tcode: 6, to_tcode: 5,
        reason: "wages in log first differences"}
     - {series: [M1SL, M2SL, BOGMBASE, TOTRESNS], from_tcode: 6, to_tcode: 5,
-       reason: "money and reserves in log first differences (TOTRESNS counted as money: judgment call)"}
+       reason: "money and reserves in log first differences"}
     - {series: ["S&P div yield"], from_tcode: 2, to_tcode: 1,
-       reason: "S&P dividend yield in levels, as in BBE's appendix (FSDXP, code 1)"}
-    # Not changed: credit (BUSLOANS, REALLN, NONREVSL, DTCOLNVHFNM, DTCTHFNM, INVEST) stays at tcode 6
-    # and NONBORRES at tcode 7. Differences from BBE's appendix are listed in reports/us_bbe_phase1.md.
+       reason: "S&P dividend yield in levels"}
+  fred_md: []
 
-# Estimation runs (checkpoint decisions 2-4). K and lags are fixed for the replication;
-# Bai-Ng is computed and reported but not used to choose K.
+# Estimation runs. K and lags are fixed for the replication; Bai-Ng is reported but not used to
+# choose K. first_step (see src/models/favar.py):
+#   K+M       K + M principal components (M = 1, the funds rate), purge the funds rate, keep the
+#             K-dimensional subspace with the most variance. As BBE describe the first step.
+#   K         K principal components.
+#   K+M_full  K + M principal components, all K + M purged columns kept in the VAR.
 runs:
-  main:            {transforms: bbe_style, sample: bbe,     K: 3,      lags: 13,  role: main}
-  K5:              {transforms: bbe_style, sample: bbe,     K: 5,      lags: 13,  role: robustness}
-  bic_lags:        {transforms: bbe_style, sample: bbe,     K: 3,      lags: bic, role: robustness}
-  fred_md:         {transforms: fred_md,   sample: bbe,     K: 3,      lags: 13,  role: robustness}
-  fred_md_first:   {transforms: fred_md,   sample: bbe,     K: bai_ng, lags: bic, role: robustness,
-                    note: "first Phase 1 run, before the checkpoint"}
-  pre_zlb:         {transforms: bbe_style, sample: pre_zlb, K: 3,      lags: 13,  role: extension}
+  main:          {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: main}
+  step_K:        {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: robustness}
+  step_K1:       {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K+M_full, role: robustness}
+  K5:            {transforms: bbe_appendix, sample: bbe,     K: 5,      lags: 13,  first_step: K+M,      role: robustness}
+  bic_lags:      {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: bic, first_step: K+M,      role: robustness}
+  hybrid:        {transforms: hybrid,       sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: robustness}
+  fred_md:       {transforms: fred_md,      sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: robustness}
+  fred_md_first: {transforms: fred_md,      sample: bbe,     K: bai_ng, lags: bic, first_step: K,        role: robustness,
+                  note: "first Phase 1 run, before the checkpoint"}
+  pre_zlb:       {transforms: bbe_appendix, sample: pre_zlb, K: 3,      lags: 13,  first_step: K+M,      role: extension}
 
-# Point estimates only (no bootstrap): how the CPI response and the identification diagnostics
-# move with K and lag length under both transformation sets. K = 3, 5, 7 is the spec's sensitivity set.
+# Point estimates only (no bootstrap), first step K+M: how the CPI response and the identification
+# diagnostics move with K and lag length under each transformation set. K = 3, 5, 7 is the spec's
+# sensitivity set.
 diagnostic_grid:
   K: [3, 5, 7]
   lags: [bic, 6, 13]
@@ -111,7 +124,8 @@ irf_variables:
   - {series: IPNCONGD,        label: "IP nondurable consumer goods", proxy: "BBE use nondurable consumption"}
   - {series: UNRATE,          label: "Unemployment rate"}
   - {series: PAYEMS,          label: "Payroll employment"}
-  - {series: CES0600000008,   label: "Avg hourly earnings"}
+  - {series: CES3000000008,   label: "Avg hourly earnings, mfg",
+     note: "BBE's LEHM; their figure label does not say whether it shows LEHM or LEHCC (construction)"}
   - {series: HOUST,           label: "Housing starts"}
   - {series: AMDMNOx,         label: "New orders, durables", proxy: "BBE's new orders series is not identified; durable goods orders are not in their panel"}
   - {series: "S&P div yield", label: "S&P dividend yield"}
