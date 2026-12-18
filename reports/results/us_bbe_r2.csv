@@ -1,61 +1,101 @@
 run,series,label,r2,months,in_factor_panel,bbe_label,bbe_r2,same_transformation_as_bbe,low_r2
 main,FEDFUNDS,Federal funds rate,1.0,510,True,FFR,1.0,True,False
-main,INDPRO,Industrial production,0.7898,510,True,IP,0.7074,True,False
-main,CPIAUCSL,CPI,0.8793,510,True,CPI,0.8699,True,False
-main,TB3MS,3-month T-bill,0.9744,510,True,3m TREASURY BILLS,0.9751,True,False
-main,GS5,5-year Treasury,0.8972,510,True,5y TREASURY BONDS,0.925,True,False
-main,BOGMBASE,Monetary base,0.0084,510,True,MONETARY BASE,0.1039,True,True
-main,M2SL,M2,0.058,510,True,M2,0.0518,True,True
-main,EXJPUSx,Yen per dollar,0.0137,510,True,EXCHANGE RATE YEN,0.0252,True,True
-main,WPSID62,PPI crude materials,0.1588,510,True,COMMODITY PRICE INDEX,0.6518,False,True
-main,CUMFNS,Capacity utilization,0.822,510,True,CAPACITY UTIL RATE,0.7533,False,False
-main,DPCERA3M086SBEA,Real consumption,0.1326,510,True,PERSONAL CONSUMPTION,0.1076,True,True
-main,IPDCONGD,IP durable consumer goods,0.5041,510,True,DURABLE CONS,0.0616,False,False
-main,IPNCONGD,IP nondurable consumer goods,0.1456,510,True,NONDURABLE CONS,0.0621,False,True
-main,UNRATE,Unemployment rate,0.3728,510,True,UNEMPLOYMENT,0.8168,False,False
-main,PAYEMS,Payroll employment,0.7441,510,True,EMPLOYMENT,0.7073,True,False
-main,CES0600000008,Avg hourly earnings,0.2646,510,True,AVG HOURLY EARNINGS,0.0721,False,False
-main,HOUST,Housing starts,0.5506,510,True,HOUSING STARTS,0.3872,True,False
-main,AMDMNOx,"New orders, durables",0.1897,510,True,NEW ORDERS,0.6236,False,True
-main,S&P div yield,S&P dividend yield,0.5488,510,True,DIVIDENDS,0.5486,True,False
-main,UMCSENTx,Consumer sentiment,0.0415,283,False,CONSUMER EXPECTATIONS,0.7005,False,True
+main,INDPRO,Industrial production,0.8616,510,True,IP,0.7074,True,False
+main,CPIAUCSL,CPI,0.4701,510,True,CPI,0.8699,True,False
+main,TB3MS,3-month T-bill,0.9746,510,True,3m TREASURY BILLS,0.9751,True,False
+main,GS5,5-year Treasury,0.937,510,True,5y TREASURY BONDS,0.925,True,False
+main,BOGMBASE,Monetary base,0.0213,510,True,MONETARY BASE,0.1039,True,True
+main,M2SL,M2,0.1027,510,True,M2,0.0518,True,True
+main,EXJPUSx,Yen per dollar,0.0616,510,True,EXCHANGE RATE YEN,0.0252,True,True
+main,WPSID62,PPI crude materials,0.068,510,True,COMMODITY PRICE INDEX,0.6518,False,True
+main,CUMFNS,Capacity utilization,0.7243,510,True,CAPACITY UTIL RATE,0.7533,True,False
+main,DPCERA3M086SBEA,Real consumption,0.1053,510,True,PERSONAL CONSUMPTION,0.1076,True,True
+main,IPDCONGD,IP durable consumer goods,0.5267,510,True,DURABLE CONS,0.0616,False,False
+main,IPNCONGD,IP nondurable consumer goods,0.213,510,True,NONDURABLE CONS,0.0621,False,False
+main,UNRATE,Unemployment rate,0.7347,510,True,UNEMPLOYMENT,0.8168,True,False
+main,PAYEMS,Payroll employment,0.7385,510,True,EMPLOYMENT,0.7073,True,False
+main,CES3000000008,"Avg hourly earnings, mfg",0.163,510,True,AVG HOURLY EARNINGS,0.0721,True,True
+main,HOUST,Housing starts,0.8901,510,True,HOUSING STARTS,0.3872,True,False
+main,AMDMNOx,"New orders, durables",0.1827,510,True,NEW ORDERS,0.6236,False,True
+main,S&P div yield,S&P dividend yield,0.4017,510,True,DIVIDENDS,0.5486,True,False
+main,UMCSENTx,Consumer sentiment,0.0387,283,False,CONSUMER EXPECTATIONS,0.7005,False,True
+step_K,FEDFUNDS,Federal funds rate,1.0,510,True,FFR,1.0,True,False
+step_K,INDPRO,Industrial production,0.7081,510,True,IP,0.7074,True,False
+step_K,CPIAUCSL,CPI,0.8743,510,True,CPI,0.8699,True,False
+step_K,TB3MS,3-month T-bill,0.9747,510,True,3m TREASURY BILLS,0.9751,True,False
+step_K,GS5,5-year Treasury,0.9375,510,True,5y TREASURY BONDS,0.925,True,False
+step_K,BOGMBASE,Monetary base,0.0097,510,True,MONETARY BASE,0.1039,True,True
+step_K,M2SL,M2,0.0516,510,True,M2,0.0518,True,True
+step_K,EXJPUSx,Yen per dollar,0.0261,510,True,EXCHANGE RATE YEN,0.0252,True,True
+step_K,WPSID62,PPI crude materials,0.1682,510,True,COMMODITY PRICE INDEX,0.6518,False,True
+step_K,CUMFNS,Capacity utilization,0.731,510,True,CAPACITY UTIL RATE,0.7533,True,False
+step_K,DPCERA3M086SBEA,Real consumption,0.1284,510,True,PERSONAL CONSUMPTION,0.1076,True,True
+step_K,IPDCONGD,IP durable consumer goods,0.3842,510,True,DURABLE CONS,0.0616,False,False
+step_K,IPNCONGD,IP nondurable consumer goods,0.1048,510,True,NONDURABLE CONS,0.0621,False,True
+step_K,UNRATE,Unemployment rate,0.8502,510,True,UNEMPLOYMENT,0.8168,True,False
+step_K,PAYEMS,Payroll employment,0.7481,510,True,EMPLOYMENT,0.7073,True,False
+step_K,CES3000000008,"Avg hourly earnings, mfg",0.1972,510,True,AVG HOURLY EARNINGS,0.0721,True,True
+step_K,HOUST,Housing starts,0.4806,510,True,HOUSING STARTS,0.3872,True,False
+step_K,AMDMNOx,"New orders, durables",0.1632,510,True,NEW ORDERS,0.6236,False,True
+step_K,S&P div yield,S&P dividend yield,0.54,510,True,DIVIDENDS,0.5486,True,False
+step_K,UMCSENTx,Consumer sentiment,0.0369,283,False,CONSUMER EXPECTATIONS,0.7005,False,True
 K5,FEDFUNDS,Federal funds rate,1.0,510,True,FFR,1.0,True,False
-K5,INDPRO,Industrial production,0.8878,510,True,IP,0.7074,True,False
-K5,CPIAUCSL,CPI,0.8798,510,True,CPI,0.8699,True,False
-K5,TB3MS,3-month T-bill,0.9825,510,True,3m TREASURY BILLS,0.9751,True,False
-K5,GS5,5-year Treasury,0.9424,510,True,5y TREASURY BONDS,0.925,True,False
-K5,BOGMBASE,Monetary base,0.0407,510,True,MONETARY BASE,0.1039,True,True
-K5,M2SL,M2,0.2572,510,True,M2,0.0518,True,False
-K5,EXJPUSx,Yen per dollar,0.072,510,True,EXCHANGE RATE YEN,0.0252,True,True
-K5,WPSID62,PPI crude materials,0.2406,510,True,COMMODITY PRICE INDEX,0.6518,False,False
-K5,CUMFNS,Capacity utilization,0.8758,510,True,CAPACITY UTIL RATE,0.7533,False,False
-K5,DPCERA3M086SBEA,Real consumption,0.1358,510,True,PERSONAL CONSUMPTION,0.1076,True,True
-K5,IPDCONGD,IP durable consumer goods,0.566,510,True,DURABLE CONS,0.0616,False,False
-K5,IPNCONGD,IP nondurable consumer goods,0.2279,510,True,NONDURABLE CONS,0.0621,False,False
-K5,UNRATE,Unemployment rate,0.3796,510,True,UNEMPLOYMENT,0.8168,False,False
-K5,PAYEMS,Payroll employment,0.7531,510,True,EMPLOYMENT,0.7073,True,False
-K5,CES0600000008,Avg hourly earnings,0.2693,510,True,AVG HOURLY EARNINGS,0.0721,False,False
-K5,HOUST,Housing starts,0.8832,510,True,HOUSING STARTS,0.3872,True,False
-K5,AMDMNOx,"New orders, durables",0.1955,510,True,NEW ORDERS,0.6236,False,True
-K5,S&P div yield,S&P dividend yield,0.5774,510,True,DIVIDENDS,0.5486,True,False
-K5,UMCSENTx,Consumer sentiment,0.0594,283,False,CONSUMER EXPECTATIONS,0.7005,False,True
+K5,INDPRO,Industrial production,0.8745,510,True,IP,0.7074,True,False
+K5,CPIAUCSL,CPI,0.8439,510,True,CPI,0.8699,True,False
+K5,TB3MS,3-month T-bill,0.9751,510,True,3m TREASURY BILLS,0.9751,True,False
+K5,GS5,5-year Treasury,0.9457,510,True,5y TREASURY BONDS,0.925,True,False
+K5,BOGMBASE,Monetary base,0.0308,510,True,MONETARY BASE,0.1039,True,True
+K5,M2SL,M2,0.4542,510,True,M2,0.0518,True,False
+K5,EXJPUSx,Yen per dollar,0.0706,510,True,EXCHANGE RATE YEN,0.0252,True,True
+K5,WPSID62,PPI crude materials,0.2786,510,True,COMMODITY PRICE INDEX,0.6518,False,False
+K5,CUMFNS,Capacity utilization,0.7765,510,True,CAPACITY UTIL RATE,0.7533,True,False
+K5,DPCERA3M086SBEA,Real consumption,0.15,510,True,PERSONAL CONSUMPTION,0.1076,True,True
+K5,IPDCONGD,IP durable consumer goods,0.5423,510,True,DURABLE CONS,0.0616,False,False
+K5,IPNCONGD,IP nondurable consumer goods,0.2178,510,True,NONDURABLE CONS,0.0621,False,False
+K5,UNRATE,Unemployment rate,0.8606,510,True,UNEMPLOYMENT,0.8168,True,False
+K5,PAYEMS,Payroll employment,0.7553,510,True,EMPLOYMENT,0.7073,True,False
+K5,CES3000000008,"Avg hourly earnings, mfg",0.2514,510,True,AVG HOURLY EARNINGS,0.0721,True,False
+K5,HOUST,Housing starts,0.9044,510,True,HOUSING STARTS,0.3872,True,False
+K5,AMDMNOx,"New orders, durables",0.1914,510,True,NEW ORDERS,0.6236,False,True
+K5,S&P div yield,S&P dividend yield,0.7587,510,True,DIVIDENDS,0.5486,True,False
+K5,UMCSENTx,Consumer sentiment,0.0416,283,False,CONSUMER EXPECTATIONS,0.7005,False,True
+hybrid,FEDFUNDS,Federal funds rate,1.0,510,True,FFR,1.0,,False
+hybrid,INDPRO,Industrial production,0.8739,510,True,IP,0.7074,,False
+hybrid,CPIAUCSL,CPI,0.6244,510,True,CPI,0.8699,,False
+hybrid,TB3MS,3-month T-bill,0.9746,510,True,3m TREASURY BILLS,0.9751,,False
+hybrid,GS5,5-year Treasury,0.9059,510,True,5y TREASURY BONDS,0.925,,False
+hybrid,BOGMBASE,Monetary base,0.021,510,True,MONETARY BASE,0.1039,,True
+hybrid,M2SL,M2,0.1579,510,True,M2,0.0518,,True
+hybrid,EXJPUSx,Yen per dollar,0.0558,510,True,EXCHANGE RATE YEN,0.0252,,True
+hybrid,WPSID62,PPI crude materials,0.1257,510,True,COMMODITY PRICE INDEX,0.6518,,True
+hybrid,CUMFNS,Capacity utilization,0.8733,510,True,CAPACITY UTIL RATE,0.7533,,False
+hybrid,DPCERA3M086SBEA,Real consumption,0.1302,510,True,PERSONAL CONSUMPTION,0.1076,,True
+hybrid,IPDCONGD,IP durable consumer goods,0.5631,510,True,DURABLE CONS,0.0616,,False
+hybrid,IPNCONGD,IP nondurable consumer goods,0.2126,510,True,NONDURABLE CONS,0.0621,,False
+hybrid,UNRATE,Unemployment rate,0.3666,510,True,UNEMPLOYMENT,0.8168,,False
+hybrid,PAYEMS,Payroll employment,0.7119,510,True,EMPLOYMENT,0.7073,,False
+hybrid,CES3000000008,"Avg hourly earnings, mfg",0.184,510,True,AVG HOURLY EARNINGS,0.0721,,True
+hybrid,HOUST,Housing starts,0.8826,510,True,HOUSING STARTS,0.3872,,False
+hybrid,AMDMNOx,"New orders, durables",0.1847,510,True,NEW ORDERS,0.6236,,True
+hybrid,S&P div yield,S&P dividend yield,0.3781,510,True,DIVIDENDS,0.5486,,False
+hybrid,UMCSENTx,Consumer sentiment,0.047,283,False,CONSUMER EXPECTATIONS,0.7005,,True
 fred_md,FEDFUNDS,Federal funds rate,1.0,510,True,FFR,1.0,,False
-fred_md,INDPRO,Industrial production,0.7335,510,True,IP,0.7074,,False
-fred_md,CPIAUCSL,CPI,0.6756,510,True,CPI,0.8699,,False
-fred_md,TB3MS,3-month T-bill,0.3723,509,True,3m TREASURY BILLS,0.9751,,False
-fred_md,GS5,5-year Treasury,0.4091,510,True,5y TREASURY BONDS,0.925,,False
-fred_md,BOGMBASE,Monetary base,0.0198,510,True,MONETARY BASE,0.1039,,True
-fred_md,M2SL,M2,0.0472,510,True,M2,0.0518,,True
-fred_md,EXJPUSx,Yen per dollar,0.0392,510,True,EXCHANGE RATE YEN,0.0252,,True
-fred_md,WPSID62,PPI crude materials,0.2135,509,True,COMMODITY PRICE INDEX,0.6518,,False
-fred_md,CUMFNS,Capacity utilization,0.7484,510,True,CAPACITY UTIL RATE,0.7533,,False
-fred_md,DPCERA3M086SBEA,Real consumption,0.1325,510,True,PERSONAL CONSUMPTION,0.1076,,True
-fred_md,IPDCONGD,IP durable consumer goods,0.3974,510,True,DURABLE CONS,0.0616,,False
-fred_md,IPNCONGD,IP nondurable consumer goods,0.1439,510,True,NONDURABLE CONS,0.0621,,True
-fred_md,UNRATE,Unemployment rate,0.3789,510,True,UNEMPLOYMENT,0.8168,,False
-fred_md,PAYEMS,Payroll employment,0.7054,510,True,EMPLOYMENT,0.7073,,False
-fred_md,CES0600000008,Avg hourly earnings,0.0035,510,True,AVG HOURLY EARNINGS,0.0721,,True
-fred_md,HOUST,Housing starts,0.4301,510,True,HOUSING STARTS,0.3872,,False
-fred_md,AMDMNOx,"New orders, durables",0.1661,510,True,NEW ORDERS,0.6236,,True
-fred_md,S&P div yield,S&P dividend yield,0.2843,510,True,DIVIDENDS,0.5486,,False
-fred_md,UMCSENTx,Consumer sentiment,0.0165,283,False,CONSUMER EXPECTATIONS,0.7005,,True
+fred_md,INDPRO,Industrial production,0.5967,510,True,IP,0.7074,,False
+fred_md,CPIAUCSL,CPI,0.7027,510,True,CPI,0.8699,,False
+fred_md,TB3MS,3-month T-bill,0.4859,509,True,3m TREASURY BILLS,0.9751,,False
+fred_md,GS5,5-year Treasury,0.6,510,True,5y TREASURY BONDS,0.925,,False
+fred_md,BOGMBASE,Monetary base,0.0207,510,True,MONETARY BASE,0.1039,,True
+fred_md,M2SL,M2,0.0724,510,True,M2,0.0518,,True
+fred_md,EXJPUSx,Yen per dollar,0.1058,510,True,EXCHANGE RATE YEN,0.0252,,True
+fred_md,WPSID62,PPI crude materials,0.2315,509,True,COMMODITY PRICE INDEX,0.6518,,False
+fred_md,CUMFNS,Capacity utilization,0.5377,510,True,CAPACITY UTIL RATE,0.7533,,False
+fred_md,DPCERA3M086SBEA,Real consumption,0.0573,510,True,PERSONAL CONSUMPTION,0.1076,,True
+fred_md,IPDCONGD,IP durable consumer goods,0.3009,510,True,DURABLE CONS,0.0616,,False
+fred_md,IPNCONGD,IP nondurable consumer goods,0.1045,510,True,NONDURABLE CONS,0.0621,,True
+fred_md,UNRATE,Unemployment rate,0.311,510,True,UNEMPLOYMENT,0.8168,,False
+fred_md,PAYEMS,Payroll employment,0.6954,510,True,EMPLOYMENT,0.7073,,False
+fred_md,CES3000000008,"Avg hourly earnings, mfg",0.0144,510,True,AVG HOURLY EARNINGS,0.0721,,True
+fred_md,HOUST,Housing starts,0.7195,510,True,HOUSING STARTS,0.3872,,False
+fred_md,AMDMNOx,"New orders, durables",0.1078,510,True,NEW ORDERS,0.6236,,True
+fred_md,S&P div yield,S&P dividend yield,0.1427,510,True,DIVIDENDS,0.5486,,True
+fred_md,UMCSENTx,Consumer sentiment,0.0176,283,False,CONSUMER EXPECTATIONS,0.7005,,True
