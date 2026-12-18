@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T22:24:07Z
+heartbeat: 2026-12-18T22:29:23Z
 run_id: run-20261218T2103Z
 next_step: Wait for FinBERT and forecasts; then run src.models.run_text_favar, src.text.validate, src.eval.evaluate, src.report.generate, compile; meanwhile T8 automation and T9 dashboard.
 
@@ -20,7 +20,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T6 preregistration and forecast evaluation | doing | preregistration frozen at e7ffea9; evaluation running (Sweden and US, one file per origin) |
 | T7 finish the report | doing | replication, data, design, limitations, results and appendix sections written; generator in src/report/generate.py |
 | T8 automation | todo | |
-| T9 dashboard | todo | |
+| T9 dashboard | doing | site/index.html and site_data.py; leaderboard waits for the evaluation |
 | T10 independent check and handover | todo | |
 
 ## Backlog (after T10)
@@ -43,3 +43,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T21:47:18Z run-20261218T2103Z: T2 done. T4 started: BIS yearly zips downloaded, corpus built.
 - 2026-12-18T22:07:46Z run-20261218T2103Z: T4/T5/T6 code written; FinBERT running; forecast dev run on Swedish origins inside the first window.
 - 2026-12-18T22:24:07Z run-20261218T2103Z: T7 sections written while T4 FinBERT and T6 forecasts run.
+- 2026-12-18T22:29:23Z run-20261218T2103Z: T8/T9 drafted; speech deduplication fix logged; evaluation restarted.

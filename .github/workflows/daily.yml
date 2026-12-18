@@ -1,0 +1,57 @@
+name: daily-update
+
+on:
+  schedule:
+    - cron: "17 4 * * *"     # 04:17 UTC every day
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Python packages
+        run: |
+          pip install -r requirements.txt
+          pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-text.txt
+      - name: Cache FinBERT and raw downloads of past years
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            data/raw/bis
+          key: models-and-bis-${{ hashFiles('config/text_dictionary.yaml') }}-${{ github.run_id }}
+          restore-keys: models-and-bis-${{ hashFiles('config/text_dictionary.yaml') }}-
+      - name: Update data, scores, ledger, models and site data
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python -m src.automation.daily
+      - name: Tests (the ledger must be append-only)
+        run: python -m pytest -q
+      - name: Install TeX
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended latexmk lmodern
+      - name: Build the report
+        run: |
+          make -C report
+          cp report/report.pdf site/report.pdf
+      - name: Commit if anything changed
+        run: |
+          git config user.name "favar-text-factor bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/raw/MANIFEST.csv data/scores live reports report site
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git commit -m "Daily update $(date -u +%Y-%m-%d)"
+          git push

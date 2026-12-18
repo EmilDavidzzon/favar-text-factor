@@ -15,6 +15,7 @@ was given.
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import io
 import re
 import time
@@ -134,6 +135,11 @@ def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb
         out.append(df)
     c = pd.concat(out, ignore_index=True)
     c = c.drop_duplicates("url")
+    # The BIS sometimes publishes the same speech twice (a later re-release, or the old and the new URL
+    # format in 2026). Identical text from the same institution counts once, at its first publication.
+    norm = c["text"].str.lower().str.replace(r"[^a-z0-9]+", " ", regex=True).str.slice(0, 4000)
+    c["_key"] = norm.map(lambda x: hashlib.sha1(x.encode()).hexdigest())
+    c = c.sort_values("speech_date", kind="stable").drop_duplicates(["institution", "_key"]).drop(columns="_key")
     c["speech_id"] = c["url"].str.rstrip("/").str.rsplit("/", n=1).str[-1].str.replace(r"\.(htm|pdf)$", "", regex=True)
     if c["speech_id"].duplicated().any():
         raise ValueError("speech ids are not unique")
