@@ -2,7 +2,7 @@
 
 Factor-augmented VARs (Bernanke, Boivin and Eliasz 2005) for the US and Sweden, extended with a monthly factor built from central bank speeches. The full build plan is in [docs/SPEC.md](docs/SPEC.md).
 
-Status: Phase 1 (US replication of the BBE two-step FAVAR on FRED-MD), checked against the paper. Results and open decisions: [reports/us_bbe_phase1.md](reports/us_bbe_phase1.md).
+Status: Phase 1 (US replication of the BBE two-step FAVAR on FRED-MD) is done, see [reports/us_bbe_phase1.md](reports/us_bbe_phase1.md). Phase 2 (the Swedish panel) is at its checkpoint: [reports/panel_report.md](reports/panel_report.md) lists the judgment calls and the policy indicator proposal.
 
 ## Setup
 
@@ -44,4 +44,11 @@ To put our figures next to the paper's (output goes to the gitignored `reports/l
 
 ```bash
 .venv/bin/python -m src.models.compare_bbe_figure --pdf /path/to/bbe-paper.pdf
+```
+
+## Running Phase 2
+
+```bash
+.venv/bin/python -m src.fetch.sweden            # download the Swedish series from SCB, the Riksbank and Eurostat (about 4 minutes)
+.venv/bin/python -m src.panel.run_sweden_panel  # build the panel; write figures, CSVs and reports/sweden_panel_summary.md
 ```

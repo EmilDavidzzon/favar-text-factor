@@ -132,3 +132,10 @@ All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rul
 3. Mechanism, recorded in the write-up: the variance rule that reduces K + M purged columns to K is only valid when the panel has exactly K + M factors; this panel has about 9 (Bai-Ng IC_p2); the dropped direction correlates 0.88 with CPI inflation.
 4. Unchanged from the second review: BBE's appendix codes for matched series, K = 3, 13 lags, LEHM for hourly earnings, payroll growth in the BBE-layout employment panel.
 5. Emil sets `main` as the default branch and merges the Phase 1 pull request.
+
+### 2026-12-18: Phase 2, during the build
+
+1. Eurostat returned HTTP 500 on every interface when Phase 2 started. Decision (option 1): build the panel from SCB and the Riksbank, flag the missing survey series, retry Eurostat once before the checkpoint report and add the survey series if it is back. No other source replaces the surveys without Emil's approval; alternatives such as Konjunkturinstitutet are listed in `reports/panel_report.md` for Emil to decide.
+2. The retry at 19:28 UTC worked, and ten EC business and consumer survey series for Sweden were added (group 9).
+3. The Phase 2 branch is rebased onto `main` before anything is pushed.
+4. The panel, the policy indicator and the other proposals in `reports/panel_report.md` wait for the Phase 2 checkpoint.
