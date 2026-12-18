@@ -112,3 +112,15 @@ All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rul
 4. Consumer sentiment stays plotted, marked as outside the factor panel with its shorter loading sample. The runner now refuses to plot a variable outside the factor panel unless the config gives a reason.
 5. The write-up keeps the wording that matching BBE was the target set before any estimation, while the switch away from FRED-MD tcodes was made after the first run.
 6. Crops of the paper's figures and the PDF stay out of the repository, which is public; `src/models/compare_bbe_figure.py` rebuilds the side-by-side locally from a copy of the paper.
+
+### 2026-12-18: second Phase 1 review
+
+1. Transformation codes: the main spec uses BBE's Appendix B code for every FRED-MD series that matches one of BBE's series, and the FRED-MD code for series BBE do not have. The match list is `series_map` in `config/bbe_reference.yaml` (92 series, 43 with a code different from FRED-MD's). The appendix is the replication target; the choice does not depend on which results look better. The previous hybrid (rates and yields in levels, prices, wages and money in log first differences, everything else FRED-MD) becomes a robustness run.
+   - Applied as: Michigan sentiment is not counted as a match for BBE's Michigan expectations index, so it keeps its FRED-MD code. The commercial paper rate has no BBE counterpart and stays in first differences.
+2. First step: the main spec takes K + M principal components (M = 1), purges the funds rate with the slow-factor regression, and keeps the K-dimensional subspace of the purged components with the most variance (first K left singular vectors of the demeaned purged components). Plain K components and the version that keeps all K + M columns are robustness runs.
+   - Result reported, not acted on: the main version matches BBE's Figure 1 and Table 1 worse than plain K. The dropped direction is mostly inflation (correlation 0.88 with CPI inflation), and the main run's CPI response stays positive for four years. The first step is left as decided; whether to keep it is open.
+3. Average hourly earnings: BBE's manufacturing series (LEHM, FRED-MD CES3000000008). BBE's label does not say whether they plot LEHM or LEHCC; manufacturing was taken because it covers more workers.
+4. Employment: in the BBE-layout comparison figures the employment panel shows payroll growth, to match the shape of BBE's panel; their units for that panel are inferred. Our own main figure keeps cumulated levels.
+5. CPI: the write-up keeps the point that BBE's Figure 1 shows a small early CPI rise despite their text, worded as our reading of their figure.
+6. The write-up states that all comparisons are against the FEDS 2004-03 working paper.
+7. A `main` branch was created at the spec-only commit as the pull request base. Changing the repository's default branch to `main` was refused by the session's GitHub access and needs to be done in the repository settings.
