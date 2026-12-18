@@ -1,0 +1,276 @@
+# Swedish panel for Phase 2 (draft for the Phase 2 checkpoint; nothing here is approved yet).
+#
+# Sources: SCB PxWeb API v1 (scb), Riksbank SWEA API (riksbank), Eurostat (eurostat, business and
+# consumer surveys only). Eurostat was down for most of 18 December 2026 and back by 19:28 UTC, when
+# the survey series were added (see reports/panel_report.md).
+#
+# Fields per series:
+#   id, label     our name and description
+#   group         FRED-MD group: 1 output and income, 2 labour, 3 housing, 4 consumption, orders,
+#                 trade, 5 money and credit, 6 interest and exchange rates, 7 prices, 8 stock market;
+#                 plus 9 business and consumer surveys (not a FRED-MD group)
+#   source        scb | riksbank | eurostat | splice | derived
+#   sa            source: seasonally adjusted by the source (SCB or the EC) | stl: we adjust with STL (flagged) |
+#                 none: financial series, not adjusted
+#   tcode         FRED-MD code (1 level, 2 diff, 4 log, 5 log diff, 6 second log diff)
+#   speed         slow: assumed not to react within the month to a policy shock | fast
+#   reason        one line on the transformation
+#   scb:          table (path in SCB's tree), select (variable -> value), fallback (variable -> value
+#                 used where the primary value is missing)
+#   riksbank:     series (SWEA id); monthly average of daily observations
+#   splice:       parts (old first); the old part is rescaled to the new at their overlap
+#   derived:      diff: [a, b] -> a minus b, on monthly levels
+#   eurostat:     dataset, select (dimension -> value; geo is always SE)
+#
+# Transformation conventions follow the US main spec (Phase 1, BBE's appendix): interest rates,
+# yields, spreads, the unemployment rate and other rate-type ratios in levels; prices, wages, money
+# and quantities in log first differences.
+
+sample:
+  start: "2001-02"          # labour force survey tables start 2001-01; growth rates need one prior month
+  end: "2026-09"            # last month most series have; see the report for later months
+
+panel:
+  max_missing_share: 0.05   # same rule as the US panel
+  outlier_n_iqr: 10
+  em_factors: 8
+  stl:
+    period: 12
+    robust: true
+    seasonality_test_alpha: 0.001   # series marked sa: stl are adjusted only if the stable-seasonality F-test rejects
+
+series:
+  # ---------------------------------------------------------------- 1 output and income
+  - {id: IP_BD, label: "IP: mining, manufacturing and energy", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: B-D, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_BC, label: "IP: mining and manufacturing", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: B+C, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_B, label: "IP: mining and quarrying", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: B, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_C, label: "IP: manufacturing", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: C, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_D, label: "IP: electricity, gas and heating", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: D, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_INS, label: "IP: intermediate goods", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: INS, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_INV, label: "IP: capital goods", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: INV, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_IVKON, label: "IP: non-durable consumer goods", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: IVKON, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_VKON, label: "IP: durable consumer goods", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: VKON, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_ERV, label: "IP: energy-related goods excl. utilities", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: ERV, ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_10, label: "IP: food products", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "10", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_16, label: "IP: wood products", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "16", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_17, label: "IP: paper products", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "17", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_20, label: "IP: chemicals", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "20", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_24, label: "IP: basic metals", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "24", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_25, label: "IP: fabricated metal products", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "25", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_28, label: "IP: machinery and equipment", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "28", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: IP_29, label: "IP: motor vehicles", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0402/NV0402A/IPI2010KedjM, select: {SNI2007: "29", ContentsCode: NV0402AL}, reason: "volume index; log difference"}
+  - {id: GDP_IND, label: "GDP indicator, constant prices", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NR/NR9999/NR9999A/NR9999ENS2010BNPIndN, select: {BNPMarknadspris: BNPM, ContentsCode: 000000X3}, reason: "volume index; log difference"}
+  - {id: SERV_PROD, label: "Service production, excl. financial services", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: HA/HA0104/HA0104A/TjPI2005kedjM07, select: {SNI2007: "45-63+68-96", ContentsCode: HA0104A7}, reason: "volume index; log difference"}
+  - {id: SERV_TRADE, label: "Service production, wholesale and retail trade", group: 1, source: scb, sa: source, tcode: 5, speed: slow,
+     table: HA/HA0104/HA0104A/TjPI2005kedjM07, select: {SNI2007: "45-47", ContentsCode: HA0104A7}, reason: "volume index; log difference"}
+  - {id: ELEC_SUPPLY, label: "Electricity supply, total", group: 1, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: EN/EN0108/EN0108A/EltillfM, select: {Prodslag: Tot, ContentsCode: EN0108A3}, reason: "GWh, strongly seasonal; STL then log difference"}
+  - {id: ELEC_USE, label: "Electricity consumption, domestic", group: 1, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: EN/EN0108/EN0108A/ElanvMN, select: {AnvOmrade: FörBrILandet, ContentsCode: 000008IM}, reason: "GWh, strongly seasonal; STL then log difference"}
+
+  # ---------------------------------------------------------------- 2 labour market
+  - {id: LFS_UNEMP_RATE, label: "Unemployment rate 15-74 (LFS)", group: 2, source: scb, sa: source, tcode: 1, speed: slow,
+     table: AM/AM0401/AM0401A/AKURLBefM, select: {Arbetskraftstillh: ALÖSP, TypData: SR_DATA, Kon: "1+2", Alder: tot15-74, ContentsCode: 000007L9},
+     reason: "rate in levels, as BBE (US main spec)"}
+  - {id: LFS_EMP, label: "Employed 15-74 (LFS)", group: 2, source: scb, sa: source, tcode: 5, speed: slow,
+     table: AM/AM0401/AM0401A/AKURLBefM, select: {Arbetskraftstillh: SYS, TypData: SR_DATA, Kon: "1+2", Alder: tot15-74, ContentsCode: 000007L9},
+     reason: "count; log difference"}
+  - {id: LFS_UNEMP, label: "Unemployed 15-74 (LFS)", group: 2, source: scb, sa: source, tcode: 5, speed: slow,
+     table: AM/AM0401/AM0401A/AKURLBefM, select: {Arbetskraftstillh: ALÖS, TypData: SR_DATA, Kon: "1+2", Alder: tot15-74, ContentsCode: 000007L9},
+     reason: "count; log difference"}
+  - {id: LFS_LF, label: "Labour force 15-74 (LFS)", group: 2, source: scb, sa: source, tcode: 5, speed: slow,
+     table: AM/AM0401/AM0401A/AKURLBefM, select: {Arbetskraftstillh: IAKR, TypData: SR_DATA, Kon: "1+2", Alder: tot15-74, ContentsCode: 000007L9},
+     reason: "count; log difference"}
+  - {id: LFS_EMP_RATE, label: "Employment rate 15-74 (LFS)", group: 2, source: scb, sa: source, tcode: 1, speed: slow,
+     table: AM/AM0401/AM0401A/AKURLBefM, select: {Arbetskraftstillh: SYSP, TypData: SR_DATA, Kon: "1+2", Alder: tot15-74, ContentsCode: 000007L9},
+     reason: "rate in levels, like the unemployment rate"}
+  - {id: LFS_PART_RATE, label: "Participation rate 15-74 (LFS)", group: 2, source: scb, sa: source, tcode: 1, speed: slow,
+     table: AM/AM0401/AM0401A/AKURLBefM, select: {Arbetskraftstillh: IAKRP, TypData: SR_DATA, Kon: "1+2", Alder: tot15-74, ContentsCode: 000007L9},
+     reason: "rate in levels, like the unemployment rate"}
+  - {id: LFS_HOURS, label: "Hours actually worked per week, total (LFS)", group: 2, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: AM/AM0401/AM0401S/NAKUAnkSektTimM, select: {Anknytningsgrad: SYSTOT, Sektor: "6", Kon: "1+2", ContentsCode: AM0401KY},
+     reason: "millions of hours, not adjusted by SCB; STL then log difference"}
+  - {id: WAGES_WORKERS, label: "Wage index, wage-earners, private sector (LÖI)", group: 2, source: splice, sa: stl, tcode: 5, speed: slow,
+     parts: [{table: AM/AM0301/AM0301C/LOIAK, select: {SNI2002: C-OexklL, ContentsCode: AM0301D2}, fallback: {ContentsCode: AM0301D1}},
+             {table: AM/AM0301/AM0301B/LOIAK07, select: {SNI2007: "B-S exkl.O", ContentsCode: AM0301AF}, fallback: {ContentsCode: AM0301AE}}],
+     reason: "index; log difference. Spliced over 2008 (industry classification change; old index preliminary in 2008); latest months preliminary"}
+  - {id: WAGES_SALARIED, label: "Salary index, salaried employees, private sector (LÖI)", group: 2, source: splice, sa: stl, tcode: 5, speed: slow,
+     parts: [{table: AM/AM0301/AM0301C/LOITK, select: {SNI2002: C-OexklL, ContentsCode: AM0301D6}, fallback: {ContentsCode: AM0301D5}},
+             {table: AM/AM0301/AM0301B/LOITK07, select: {SNI2007: "B-S exkl.O", ContentsCode: AM0301AH}, fallback: {ContentsCode: AM0301AG}}],
+     reason: "index; log difference. Spliced over 2008 (industry classification change; old index preliminary in 2008); latest months preliminary"}
+
+  # ---------------------------------------------------------------- 3 housing
+  - {id: HOUSE_PRICE, label: "Average purchase price, one- or two-dwelling buildings", group: 3, source: scb, sa: stl, tcode: 5, speed: fast,
+     table: BO/BO0501/BO0501B/SmahusT1M, select: {Region: "00", ContentsCode: BO0501AG},
+     reason: "price level, not a quality-adjusted index; STL then log difference"}
+
+  # ---------------------------------------------------------------- 4 consumption, orders and trade
+  - {id: RETAIL, label: "Retail sales volume, excl. fuel", group: 4, source: scb, sa: source, tcode: 5, speed: slow,
+     table: HA/HA0101/HA0101B/DetOms07N, select: {SNI2007: 47exkl47.3, ContentsCode: 000006VX},
+     reason: "volume index; log difference. Used as the total: SCB's code 47 has data only from 2023"}
+  - {id: RETAIL_FOOD, label: "Retail sales volume, mostly food (excl. Systembolaget)", group: 4, source: scb, sa: source, tcode: 5, speed: slow,
+     table: HA/HA0101/HA0101B/DetOms07N, select: {SNI2007: "47.11+.21-24+.26+.29", ContentsCode: 000006VX},
+     reason: "volume index; log difference. The broader food code has data only from 2023"}
+  - {id: RETAIL_DUR, label: "Retail sales volume, mostly durables", group: 4, source: scb, sa: source, tcode: 5, speed: slow,
+     table: HA/HA0101/HA0101B/DetOms07N, select: {SNI2007: "47.19+47.4-47.9", ContentsCode: 000006VX}, reason: "volume index; log difference"}
+  - {id: HH_CONS, label: "Household consumption indicator, constant prices", group: 4, source: splice, sa: stl, tcode: 5, speed: slow,
+     parts: [{table: HE/HE0203/HE0203UE/HushKonIndN, select: {Andamal: HTK, ContentsCode: 000008T2}},
+             {table: HE/HE0203/HE0203HK/HE0203KIndVarM, select: {Varaktighet: SUMV, ContentsCode: 000008P4}}],
+     reason: "volume; STL then log difference. Old indicator ends 2026M03; spliced onto the new one (from 2019), both unadjusted because the new one's adjusted variant is empty"}
+  - {id: ORDERS_TOT, label: "Industrial orders, manufacturing, total", group: 4, source: scb, sa: source, tcode: 5, speed: fast,
+     table: NV/NV0501/NV0501A/IndOrd2010M, select: {Marknad: TOTALA, SNI2007: C, ContentsCode: NV0501BD}, reason: "volume index; log difference"}
+  - {id: ORDERS_DOM, label: "Industrial orders, manufacturing, domestic", group: 4, source: scb, sa: source, tcode: 5, speed: fast,
+     table: NV/NV0501/NV0501A/IndOrd2010M, select: {Marknad: HEMMA, SNI2007: C, ContentsCode: NV0501BD}, reason: "volume index; log difference"}
+  - {id: ORDERS_EXP, label: "Industrial orders, manufacturing, export", group: 4, source: scb, sa: source, tcode: 5, speed: fast,
+     table: NV/NV0501/NV0501A/IndOrd2010M, select: {Marknad: EXPORT, SNI2007: C, ContentsCode: NV0501BD}, reason: "volume index; log difference"}
+  - {id: ORDERS_INV, label: "Industrial orders, capital goods, total", group: 4, source: scb, sa: source, tcode: 5, speed: fast,
+     table: NV/NV0501/NV0501A/IndOrd2010M, select: {Marknad: TOTALA, SNI2007: INV, ContentsCode: NV0501BD}, reason: "volume index; log difference"}
+  - {id: TURNOVER_DOM, label: "Industrial turnover, manufacturing, domestic", group: 4, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0501/NV0501A/IndLev2010M, select: {Marknad: HEMMA, SNI2007: C, ContentsCode: NV0501AZ}, reason: "volume index; log difference"}
+  - {id: TURNOVER_EXP, label: "Industrial turnover, manufacturing, export", group: 4, source: scb, sa: source, tcode: 5, speed: slow,
+     table: NV/NV0501/NV0501A/IndLev2010M, select: {Marknad: EXPORT, SNI2007: C, ContentsCode: NV0501AZ}, reason: "volume index; log difference"}
+  - {id: EXPORTS, label: "Exports of goods, SEK million", group: 4, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: HA/HA0201/HA0201A/ImportExportSnabbM, select: {ImportExport: ETOT, ContentsCode: HA0201A2}, reason: "nominal value, not adjusted by SCB; STL then log difference"}
+  - {id: IMPORTS, label: "Imports of goods, SEK million", group: 4, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: HA/HA0201/HA0201A/ImportExportSnabbM, select: {ImportExport: ITOT, ContentsCode: HA0201A2}, reason: "nominal value, not adjusted by SCB; STL then log difference"}
+  - {id: CAR_REG, label: "New registrations, passenger cars", group: 4, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: TK/TK1001/TK1001A/Fordon, select: {Fordonsslag: PERS, Bestand: NYREG, ContentsCode: TK1001A1}, reason: "count, strongly seasonal; STL then log difference"}
+  - {id: LORRY_REG, label: "New registrations, lorries", group: 4, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: TK/TK1001/TK1001A/Fordon, select: {Fordonsslag: LAST, Bestand: NYREG, ContentsCode: TK1001A1}, reason: "count, strongly seasonal; STL then log difference"}
+
+  # ---------------------------------------------------------------- 5 money and credit
+  - {id: M1, label: "Money supply M1", group: 5, source: scb, sa: stl, tcode: 5, speed: fast,
+     table: FM/FM5001/FM5001A/FM5001penningmangd, select: {Penningm: 5LLM1.1E.NEP.V.A, ContentsCode: 000007WQ}, reason: "stock, not adjusted by SCB; STL then log difference"}
+  - {id: M2, label: "Money supply M2", group: 5, source: scb, sa: stl, tcode: 5, speed: fast,
+     table: FM/FM5001/FM5001A/FM5001penningmangd, select: {Penningm: 5LLM2.1E.NEP.V.A, ContentsCode: 000007WQ}, reason: "stock, not adjusted by SCB; STL then log difference"}
+  - {id: M3, label: "Money supply M3", group: 5, source: scb, sa: stl, tcode: 5, speed: fast,
+     table: FM/FM5001/FM5001A/FM5001penningmangd, select: {Penningm: 5LLM3a.1E.NEP.V.A, ContentsCode: 000007WQ}, reason: "stock, not adjusted by SCB; STL then log difference"}
+  - {id: LOANS_HH, label: "MFI loans to households", group: 5, source: scb, sa: stl, tcode: 5, speed: fast,
+     table: FM/FM5001/FM5001A/FM5001SDDSMFI, select: {Institut: MFI, KontopostMotsektor: 5AM2C.1E.N31.V.A, ContentsCode: 0000000I},
+     reason: "stock; STL then log difference. Starts 2004"}
+  - {id: LOANS_NFC, label: "MFI loans to non-financial corporations", group: 5, source: scb, sa: stl, tcode: 5, speed: fast,
+     table: FM/FM5001/FM5001A/FM5001SDDSMFI, select: {Institut: MFI, KontopostMotsektor: 5AL11.1E.N11.V.A, ContentsCode: 0000000I},
+     reason: "stock; STL then log difference. Starts 2004"}
+
+  # ---------------------------------------------------------------- 6 interest and exchange rates
+  - {id: POLICY_RATE, label: "Riksbank policy rate", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SECBREPOEFF,
+     reason: "rate in levels", role: policy_candidate}
+  - {id: TB_1M, label: "Treasury bill, 1 month", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SETB1MBENCHC, reason: "rate in levels"}
+  - {id: TB_3M, label: "Treasury bill, 3 months", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SETB3MBENCH, reason: "rate in levels"}
+  - {id: TB_6M, label: "Treasury bill, 6 months", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SETB6MBENCH, reason: "rate in levels"}
+  - {id: GVB_2Y, label: "Government bond, 2 years", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SEGVB2YC,
+     reason: "yield in levels", role: policy_candidate}
+  - {id: GVB_5Y, label: "Government bond, 5 years", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SEGVB5YC, reason: "yield in levels"}
+  - {id: GVB_7Y, label: "Government bond, 7 years", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SEGVB7YC, reason: "yield in levels"}
+  - {id: GVB_10Y, label: "Government bond, 10 years", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SEGVB10YC, reason: "yield in levels"}
+  - {id: MB_2Y, label: "Mortgage bond, 2 years", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SEMB2YCACOMB, reason: "yield in levels"}
+  - {id: MB_5Y, label: "Mortgage bond, 5 years", group: 6, source: riksbank, sa: none, tcode: 1, speed: fast, series: SEMB5YCACOMB, reason: "yield in levels"}
+  - {id: SPR_TB3M, label: "Spread: 3-month T-bill minus policy rate", group: 6, source: derived, sa: none, tcode: 1, speed: fast, diff: [TB_3M, POLICY_RATE], reason: "spread in levels"}
+  - {id: SPR_2Y, label: "Spread: 2-year government bond minus policy rate", group: 6, source: derived, sa: none, tcode: 1, speed: fast, diff: [GVB_2Y, POLICY_RATE], reason: "spread in levels"}
+  - {id: SPR_5Y, label: "Spread: 5-year government bond minus policy rate", group: 6, source: derived, sa: none, tcode: 1, speed: fast, diff: [GVB_5Y, POLICY_RATE], reason: "spread in levels"}
+  - {id: SPR_10Y, label: "Spread: 10-year government bond minus policy rate", group: 6, source: derived, sa: none, tcode: 1, speed: fast, diff: [GVB_10Y, POLICY_RATE], reason: "spread in levels"}
+  - {id: SPR_MB5Y, label: "Spread: 5-year mortgage bond minus government bond", group: 6, source: derived, sa: none, tcode: 1, speed: fast, diff: [MB_5Y, GVB_5Y], reason: "spread in levels"}
+  - {id: LEND_RATE_HH, label: "MFI lending rate, households, new agreements", group: 6, source: scb, sa: none, tcode: 1, speed: fast,
+     table: FM/FM5001/FM5001C/RantaT01N, select: {Referenssektor: "1.1", Motpartssektor: "2", Avtal: "0100", Rantebindningstid: "1", ContentsCode: 000004ZT},
+     reason: "rate in levels"}
+  - {id: LEND_RATE_NFC, label: "MFI lending rate, non-financial corporations, new agreements", group: 6, source: scb, sa: none, tcode: 1, speed: fast,
+     table: FM/FM5001/FM5001C/RantaT01N, select: {Referenssektor: "1.1", Motpartssektor: "1", Avtal: "0100", Rantebindningstid: "1", ContentsCode: 000004ZT},
+     reason: "rate in levels"}
+  - {id: DEP_RATE_HH, label: "Bank deposit rate, households, outstanding", group: 6, source: scb, sa: none, tcode: 1, speed: fast,
+     table: FM/FM5001/FM5001C/RantaT05, select: {Referenssektor: 1.1b, Motpartssektor: "2", Avtal: "0200", Rantebindningstid: "1", ContentsCode: 000000N3},
+     reason: "rate in levels"}
+  - {id: KIX, label: "SEK effective exchange rate (KIX)", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKKIX92, reason: "index; log difference (higher = weaker krona)"}
+  - {id: FX_EUR, label: "SEK per EUR", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKEURPMI, reason: "exchange rate; log difference"}
+  - {id: FX_USD, label: "SEK per USD", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKUSDPMI, reason: "exchange rate; log difference"}
+  - {id: FX_GBP, label: "SEK per GBP", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKGBPPMI, reason: "exchange rate; log difference"}
+  - {id: FX_JPY, label: "SEK per 100 JPY", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKJPYPMI, reason: "exchange rate; log difference"}
+  - {id: FX_NOK, label: "SEK per 100 NOK", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKNOKPMI, reason: "exchange rate; log difference"}
+  - {id: FX_DKK, label: "SEK per 100 DKK", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKDKKPMI, reason: "exchange rate; log difference"}
+  - {id: FX_CHF, label: "SEK per CHF", group: 6, source: riksbank, sa: none, tcode: 5, speed: fast, series: SEKCHFPMI, reason: "exchange rate; log difference"}
+
+  # ---------------------------------------------------------------- 7 prices
+  - {id: CPI, label: "CPI", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101A/KPI2020M, select: {ContentsCode: "00000807"},
+     reason: "price index (shadow index numbers: the fixed index numbers start 2026 in this table); STL then log difference"}
+  - {id: CPIF, label: "CPIF (fixed interest rate)", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101G/KPIF2020, select: {ContentsCode: 000007ZN}, reason: "price index (Riksbank target since 2017); STL then log difference"}
+  - {id: CPIF_XE, label: "CPIF excluding energy", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101J/KPIFXE2020, select: {ContentsCode: 000007ZW}, reason: "price index; STL then log difference"}
+  - {id: HICP, label: "HICP", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101C/HIKP2025, select: {ContentsCode: 000007ZZ}, reason: "price index; STL then log difference"}
+  - {id: CPIF_SERV, label: "CPIF services excl. capital stock", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101DE/KPIF2020SA2MA, select: {VaruTjanstegrupp: TXKS, ContentsCode: 0000084S}, reason: "price index; STL then log difference"}
+  - {id: CPIF_GOODS, label: "CPIF goods excl. food and energy", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101DE/KPIF2020SA2MA, select: {VaruTjanstegrupp: VXLIVSNRG, ContentsCode: 0000084S}, reason: "price index; STL then log difference"}
+  - {id: CPIF_FOOD, label: "CPIF food, alcohol and tobacco", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101DE/KPIF2020SA2MA, select: {VaruTjanstegrupp: LIVS, ContentsCode: 0000084S}, reason: "price index; STL then log difference"}
+  - {id: CPIF_ENERGY, label: "CPIF energy", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101DE/KPIF2020SA2MA, select: {VaruTjanstegrupp: NRG, ContentsCode: 0000084S}, reason: "price index; STL then log difference"}
+  - {id: CPIF_KS, label: "CPIF capital stock (housing)", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101DE/KPIF2020SA2MA, select: {VaruTjanstegrupp: KS, ContentsCode: 0000084S}, reason: "price index; STL then log difference"}
+  - {id: PPI_HOME, label: "Home market price index, total", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: B-E, ContentsCode: 000001I3}, reason: "price index; STL then log difference"}
+  - {id: PPI_EXP, label: "Export price index, total", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: B-E, ContentsCode: 000001I4}, reason: "price index; STL then log difference"}
+  - {id: PPI_IMP, label: "Import price index, total", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: B-E, ContentsCode: 000001I0}, reason: "price index; STL then log difference"}
+  - {id: PPI, label: "Producer price index, total", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: B-E, ContentsCode: 000000SA}, reason: "price index; STL then log difference"}
+  - {id: PPI_DOM_SUPPLY, label: "Price index for domestic supply, total", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: B-E, ContentsCode: 000004XU}, reason: "price index; STL then log difference"}
+  - {id: PPI_ING, label: "PPI intermediate goods", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: MIG_ING, ContentsCode: 000000SA}, reason: "price index; STL then log difference"}
+  - {id: PPI_CAG, label: "PPI capital goods", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: MIG_CAG, ContentsCode: 000000SA}, reason: "price index; STL then log difference"}
+  - {id: PPI_COG, label: "PPI consumer goods", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: MIG_COG, ContentsCode: 000000SA}, reason: "price index; STL then log difference"}
+  - {id: PPI_NRG, label: "PPI energy", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: MIG_NRG, ContentsCode: 000000SA}, reason: "price index; STL then log difference"}
+
+  # ---------------------------------------------------------------- 9 business and consumer surveys (Eurostat)
+  # Balances (or the sentiment index) in levels, as BBE treat their survey indexes. Speed by analogy with BBE's
+  # NAPM series (PMI, production and employment slow; new orders, inventories, deliveries and commodity prices
+  # fast; Michigan expectations fast): current-condition and composite indicators slow; expectations, orders
+  # and prices fast. Consumer confidence is mostly expectations questions, so fast like Michigan expectations.
+  - {id: SURV_ESI, label: "Economic sentiment indicator", group: 9, source: eurostat, sa: source, tcode: 1, speed: slow,
+     dataset: ei_bssi_m_r2, select: {indic: BS-ESI-I, s_adj: SA}, reason: "survey index in levels"}
+  - {id: SURV_IND_CONF, label: "Industrial confidence indicator", group: 9, source: eurostat, sa: source, tcode: 1, speed: slow,
+     dataset: ei_bsin_m_r2, select: {indic: BS-ICI, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+  - {id: SURV_SERV_CONF, label: "Services confidence indicator", group: 9, source: eurostat, sa: source, tcode: 1, speed: slow,
+     dataset: ei_bssi_m_r2, select: {indic: BS-SCI-BAL, s_adj: SA}, reason: "balance in levels"}
+  - {id: SURV_IND_PROD_PAST, label: "Industry: production over the past 3 months", group: 9, source: eurostat, sa: source, tcode: 1, speed: slow,
+     dataset: ei_bsin_m_r2, select: {indic: BS-IPT, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+  - {id: SURV_IND_PROD_EXP, label: "Industry: production expectations", group: 9, source: eurostat, sa: source, tcode: 1, speed: fast,
+     dataset: ei_bsin_m_r2, select: {indic: BS-IPE, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+  - {id: SURV_IND_ORDERS, label: "Industry: order-book levels", group: 9, source: eurostat, sa: source, tcode: 1, speed: fast,
+     dataset: ei_bsin_m_r2, select: {indic: BS-IOB, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+  - {id: SURV_IND_PRICE_EXP, label: "Industry: selling price expectations", group: 9, source: eurostat, sa: source, tcode: 1, speed: fast,
+     dataset: ei_bsin_m_r2, select: {indic: BS-ISPE, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+  - {id: SURV_CONS_CONF, label: "Consumer confidence indicator", group: 9, source: eurostat, sa: source, tcode: 1, speed: fast,
+     dataset: ei_bsco_m, select: {indic: BS-CSMCI, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+  - {id: SURV_CONS_UNEMP_EXP, label: "Consumers: unemployment expectations", group: 9, source: eurostat, sa: source, tcode: 1, speed: fast,
+     dataset: ei_bsco_m, select: {indic: BS-UE-NY, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+  - {id: SURV_CONS_PRICE_EXP, label: "Consumers: price expectations", group: 9, source: eurostat, sa: source, tcode: 1, speed: fast,
+     dataset: ei_bsco_m, select: {indic: BS-PT-NY, s_adj: SA, unit: BAL}, reason: "balance in levels"}
+
+# Group 8 (stock market) has no series: none of the three sources publishes a Swedish stock index.
