@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:50:51Z
+heartbeat: 2026-12-18T23:53:54Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -60,3 +60,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T23:46:19Z run-20261218T2103Z: T6 done: preregistered evaluation results
 - 2026-12-18T23:47:08Z run-20261218T2103Z: report tables split across pages
 - 2026-12-18T23:50:51Z run-20261218T2103Z: progress table corrected; handover draft
+- 2026-12-18T23:53:54Z run-20261218T2103Z: citation audit refreshed; limitations sentence uses generated numbers
