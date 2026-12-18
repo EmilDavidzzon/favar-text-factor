@@ -1,7 +1,8 @@
-# Swedish panel for Phase 2 (draft for the Phase 2 checkpoint; nothing here is approved yet).
+# Swedish panel, frozen at the end of Phase 2 by the unattended run under docs/RUNBOOK.md (see the
+# decisions log in docs/SPEC.md for every choice and the rule used).
 #
 # Sources: SCB PxWeb API v1 (scb), Riksbank SWEA API (riksbank), Eurostat (eurostat, business and
-# consumer surveys only). Eurostat was down for most of 18 December 2026 and back by 19:28 UTC, when
+# consumer surveys only), FRED API (fred, the OECD share price index only, RUNBOOK section 5). Eurostat was down for most of 18 December 2026 and back by 19:28 UTC, when
 # the survey series were added (see reports/panel_report.md).
 #
 # Fields per series:
@@ -9,7 +10,7 @@
 #   group         FRED-MD group: 1 output and income, 2 labour, 3 housing, 4 consumption, orders,
 #                 trade, 5 money and credit, 6 interest and exchange rates, 7 prices, 8 stock market;
 #                 plus 9 business and consumer surveys (not a FRED-MD group)
-#   source        scb | riksbank | eurostat | splice | derived
+#   source        scb | riksbank | eurostat | fred | splice | derived
 #   sa            source: seasonally adjusted by the source (SCB or the EC) | stl: we adjust with STL (flagged) |
 #                 none: financial series, not adjusted
 #   tcode         FRED-MD code (1 level, 2 diff, 4 log, 5 log diff, 6 second log diff)
@@ -21,6 +22,7 @@
 #   splice:       parts (old first); the old part is rescaled to the new at their overlap
 #   derived:      diff: [a, b] -> a minus b, on monthly levels
 #   eurostat:     dataset, select (dimension -> value; geo is always SE)
+#   fred:         series (FRED id), read through the FRED API with the key from FRED_API_KEY
 #
 # Transformation conventions follow the US main spec (Phase 1, BBE's appendix): interest rates,
 # yields, spreads, the unemployment rate and other rate-type ratios in levels; prices, wages, money
@@ -29,6 +31,19 @@
 sample:
   start: "2001-02"          # labour force survey tables start 2001-01; growth rates need one prior month
   end: "2026-09"            # last month most series have; see the report for later months
+  robustness_start: "2005-01"   # RUNBOOK section 5: a 2005-01 start is a robustness run
+
+# Policy indicator, frozen before any Swedish impulse response (RUNBOOK section 5). Rule: the first
+# candidate with at least 95% coverage of the sample and non-zero monthly changes in at least 80% of the
+# months 2015-02 to 2022-04. The 12-month T-bill (SETB12MBENCH) ends in 2010-10 (36% coverage) and fails;
+# the 2-year government bond yield has full coverage and moves in all 87 months, so it is the indicator.
+policy:
+  indicator: GVB_2Y
+  exclude_from_panel: [GVB_2Y]
+  robustness:
+    - {indicator: POLICY_RATE, exclude_from_panel: [POLICY_RATE], note: "policy rate"}
+    - {indicator: TB_12M, series: SETB12MBENCH, sample_end: "2010-09", note: "12-month T-bill, the other candidate; only available to 2010-10, so a short subsample"}
+  rule_check: {candidates: [TB_12M, GVB_2Y], min_coverage: 0.95, min_moving_share: 0.80, window: ["2015-02", "2022-04"]}
 
 panel:
   max_missing_share: 0.05   # same rule as the US panel
@@ -214,6 +229,9 @@ series:
      reason: "price index (shadow index numbers: the fixed index numbers start 2026 in this table); STL then log difference"}
   - {id: CPIF, label: "CPIF (fixed interest rate)", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
      table: PR/PR0101/PR0101G/KPIF2020, select: {ContentsCode: 000007ZN}, reason: "price index (Riksbank target since 2017); STL then log difference"}
+  - {id: CPIF_CT, label: "CPIF at constant taxes (CPIF-CT)", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
+     table: PR/PR0101/PR0101I/KPIFKS2020, select: {ContentsCode: 000007ZT},
+     reason: "price index without tax changes (RUNBOOK section 5); STL then log difference"}
   - {id: CPIF_XE, label: "CPIF excluding energy", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
      table: PR/PR0101/PR0101J/KPIFXE2020, select: {ContentsCode: 000007ZW}, reason: "price index; STL then log difference"}
   - {id: HICP, label: "HICP", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
@@ -247,6 +265,12 @@ series:
   - {id: PPI_NRG, label: "PPI energy", group: 7, source: scb, sa: stl, tcode: 5, speed: slow,
      table: PR/PR0301/PR0301G/PPI2020M, select: {SPIN2015: MIG_NRG, ContentsCode: 000000SA}, reason: "price index; STL then log difference"}
 
+  # ---------------------------------------------------------------- 8 stock market
+  # SCB, the Riksbank and Eurostat publish no Swedish stock index. RUNBOOK section 5: the OECD monthly share
+  # price index for Sweden from FRED, added as fast because its coverage is complete.
+  - {id: SHARE_PRICES, label: "Share prices, all shares, Sweden (OECD, 2015=100)", group: 8, source: fred, sa: none, tcode: 5, speed: fast,
+     series: SPASTT01SEM661N, reason: "price index; log difference, as BBE treat the S&P 500"}
+
   # ---------------------------------------------------------------- 9 business and consumer surveys (Eurostat)
   # Balances (or the sentiment index) in levels, as BBE treat their survey indexes. Speed by analogy with BBE's
   # NAPM series (PMI, production and employment slow; new orders, inventories, deliveries and commodity prices
@@ -272,5 +296,3 @@ series:
      dataset: ei_bsco_m, select: {indic: BS-UE-NY, s_adj: SA, unit: BAL}, reason: "balance in levels"}
   - {id: SURV_CONS_PRICE_EXP, label: "Consumers: price expectations", group: 9, source: eurostat, sa: source, tcode: 1, speed: fast,
      dataset: ei_bsco_m, select: {indic: BS-PT-NY, s_adj: SA, unit: BAL}, reason: "balance in levels"}
-
-# Group 8 (stock market) has no series: none of the three sources publishes a Swedish stock index.

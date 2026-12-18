@@ -20,7 +20,7 @@ import pandas as pd
 import requests
 import yaml
 
-from src.fetch import eurostat, riksbank, scb
+from src.fetch import eurostat, fred_api, riksbank, scb
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "config" / "series_sweden.yaml"
@@ -126,6 +126,11 @@ def fetch_all(cfg: dict, today: dt.date | None = None) -> tuple[pd.DataFrame, di
             _, monthly = riksbank.fetch_series(s["series"], start="1990-01-01", today=today, session=session)
             levels[sid] = monthly
             info["riksbank_files"][sid] = s["series"]
+        elif s["source"] == "fred":
+            x = fred_api.fetch_series(s["series"], today=today).dropna()
+            x.index = x.index.to_period("M").to_timestamp()
+            levels[sid] = x
+            info.setdefault("fred_series", {})[sid] = s["series"]
     for s in series:
         if s["source"] == "derived":
             a, b = s["diff"]

@@ -160,7 +160,7 @@ def test_config_series_fields_and_ids():
     ids = [s["id"] for s in CFG["series"]]
     assert len(ids) == len(set(ids))
     for s in CFG["series"]:
-        assert s["source"] in {"scb", "riksbank", "eurostat", "splice", "derived"}, s["id"]
+        assert s["source"] in {"scb", "riksbank", "eurostat", "fred", "splice", "derived"}, s["id"]
         assert s["sa"] in {"source", "stl", "none"}, s["id"]
         assert s["tcode"] in {1, 2, 4, 5, 6}, s["id"]
         assert s["speed"] in {"slow", "fast"}, s["id"]
