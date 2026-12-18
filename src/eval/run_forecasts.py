@@ -36,6 +36,13 @@ ALL = ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"]
 
 
 # ----------------------------------------------------------------------------------------- data
+def fill_inside(level: pd.Series, kind: str) -> pd.Series:
+    """Interpolate gaps between observed months (log-linear for growth targets); leave the ends alone."""
+    if kind == "growth":
+        return np.exp(np.log(level).interpolate(limit_area="inside"))
+    return level.interpolate(limit_area="inside")
+
+
 def monthly_x(level: pd.Series, kind: str) -> pd.Series:
     return 1200 * np.log(level).diff() if kind == "growth" else level.diff()
 
@@ -124,6 +131,7 @@ class UsData:
         self.vintages = sorted(v for v in fred_md.list_vintages() if v >= self.first_v)
         latest, _ = fred_md.load_current()
         self.truth_x = {k: monthly_x(latest[v], KIND[k]) for k, v in self.targets.items()}
+        self.truth_level = {k: latest[v] for k, v in self.targets.items()}
         self.appendix_all = fred_md.load_appendix()
         tf = pd.read_csv(REPO / "data" / "scores" / "monthly_factors.csv", parse_dates=["month"])
         self.txt = tf[tf.institution == "fed"].set_index("month")["hawk"]
@@ -149,18 +157,23 @@ class UsData:
             warnings.simplefilter("ignore")
             P = self.build(data.loc[:last], tc, appendix, u, "fc")
         idx = P.X.index
-        xs = {k: monthly_x(data[c], KIND[k]).reindex(idx).to_numpy() for k, c in self.targets.items()}
+        # A month missing inside a vintage (October 2025 CPI and unemployment were never published after
+        # the 2025 shutdown) is interpolated in the level (log level for growth targets), so models that
+        # need complete data can run; the vintage's own neighbouring months are used, nothing later.
+        xs = {k: monthly_x(fill_inside(data[c], KIND[k]), KIND[k]).reindex(idx).to_numpy() for k, c in self.targets.items()}
         bv = pd.concat([P.X[c] if c in P.X.columns else P.transformed[c] for c in self.bvar_vars if c in P.transformed.columns],
                        axis=1).reindex(idx).ffill().bfill().to_numpy()
         return {"date": last, "idx": idx, "X": standardize_cols(P.X.to_numpy()), "x": xs, "R": P.policy.to_numpy(),
                 "txt": self.txt.reindex(idx).to_numpy(), "bvar": bv}
 
     def truth(self, t: pd.Timestamp, target: str, h: int) -> float:
-        x = self.truth_x[target]
-        w = x.loc[t + pd.DateOffset(months=1): t + pd.DateOffset(months=h)]
-        if len(w) < h or w.isna().any():
+        """Outcome from the end points in the latest vintage: identical to cumulating the monthly
+        changes when no month is missing, and still defined when a month inside the window is."""
+        lv = self.truth_level[target]
+        a, b = lv.get(t), lv.get(t + pd.DateOffset(months=h))
+        if a is None or b is None or pd.isna(a) or pd.isna(b):
             return np.nan
-        return M.cumulate(w.to_numpy(), KIND[target])
+        return 1200 * (np.log(b) - np.log(a)) / h if KIND[target] == "growth" else float(b - a)
 
 
 # ----------------------------------------------------------------------------------------- models
@@ -208,7 +221,10 @@ def select_hp(d: dict, target: str, h: int) -> dict:
         scores = [M.ts_cv_score(cv_make(g), f, y, h) for g in grid]
         hp[model] = list(grid[int(np.argmin(scores))])
     B = np.column_stack([d["x"][target], d["bvar"]])
-    hp["BVAR"] = M.bvar_cv_lambda(B, 0, h, kind, LAMBDAS)
+    try:
+        hp["BVAR"] = M.bvar_cv_lambda(B, 0, h, kind, LAMBDAS)
+    except (np.linalg.LinAlgError, ValueError):   # the BVAR forecast is then recorded as an error, not dropped
+        hp["BVAR"] = None
     return hp
 
 

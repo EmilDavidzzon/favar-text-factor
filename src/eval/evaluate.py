@@ -29,6 +29,18 @@ def load(country: str) -> pd.DataFrame:
     if not files:
         return pd.DataFrame()
     d = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    # outcomes are recomputed with the current truth function (end points of the window in the
+    # latest data), so every row uses the same definition
+    import yaml
+    from src.eval import run_forecasts as R
+    prereg = yaml.safe_load(R.PREREG.read_text())
+    D = R.SwedenData(prereg) if country == "sweden" else R.UsData(prereg)
+    keys = d[["origin", "data_end", "target", "h"]].drop_duplicates()
+    tr = {}
+    for r in keys.itertuples(index=False):
+        t = pd.Timestamp(r.origin) if country == "sweden" else pd.Timestamp(r.data_end)
+        tr[(r.origin, r.data_end, r.target, r.h)] = D.truth(t, r.target, int(r.h))
+    d["truth"] = [tr[k] for k in zip(d.origin, d.data_end, d.target, d.h)]
     return d[d.truth.notna()]
 
 
