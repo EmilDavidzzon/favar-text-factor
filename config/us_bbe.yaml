@@ -30,9 +30,10 @@ transforms:
        reason: "wages in log first differences"}
     - {series: [M1SL, M2SL, BOGMBASE, TOTRESNS], from_tcode: 6, to_tcode: 5,
        reason: "money and reserves in log first differences (TOTRESNS counted as money: judgment call)"}
-    # Not changed: credit (BUSLOANS, REALLN, NONREVSL, DTCOLNVHFNM, DTCTHFNM, INVEST) stays at tcode 6,
-    # NONBORRES at tcode 7, and the S&P dividend yield at tcode 2 (read as a stock market ratio,
-    # not a bond yield: judgment call).
+    - {series: ["S&P div yield"], from_tcode: 2, to_tcode: 1,
+       reason: "S&P dividend yield in levels, as in BBE's appendix (FSDXP, code 1)"}
+    # Not changed: credit (BUSLOANS, REALLN, NONREVSL, DTCOLNVHFNM, DTCTHFNM, INVEST) stays at tcode 6
+    # and NONBORRES at tcode 7. Differences from BBE's appendix are listed in reports/us_bbe_phase1.md.
 
 # Estimation runs (checkpoint decisions 2-4). K and lags are fixed for the replication;
 # Bai-Ng is computed and reported but not used to choose K.
@@ -65,6 +66,7 @@ var:
   var3_lags: 13               # lags in the three-variable VAR benchmark
 
 irf:
+  low_r2: 0.2                 # panels whose R2 on [1, factors, funds rate] is below this are marked
   horizon: 48
   impact: 0.25                # 25 basis point move in the funds rate on impact
   n_boot: 500
@@ -81,7 +83,8 @@ irf:
 #   6 Interest and exchange rates  fast   asset prices
 #   7 Prices                       slow   sticky within the month
 #   8 Stock market                 fast   asset prices
-# Housing and orders are the debatable groups; not yet checked against BBE's data appendix.
+# Checked against BBE's appendix: housing is fast there too; orders and inventories are fast in BBE
+# (no asterisk) but slow here. Listed as a difference, not changed.
 speed:
   slow_groups: [1, 2, 4, 7]
   fast_groups: [3, 5, 6, 8]
@@ -89,7 +92,9 @@ speed:
     UMCSENTx: fast            # consumer expectations; BBE treat expectations as fast
 
 # Variables for the impulse response figure: BBE's 20, mapped to FRED-MD.
-# "proxy" marks a substitute where FRED-MD lacks the series BBE used.
+# "proxy" marks a substitute where FRED-MD lacks the series BBE used. Every plotted variable must
+# be in the factor panel unless it has "out_of_panel" with a reason. BBE's series and values for
+# each are in config/bbe_reference.yaml.
 irf_variables:
   - {series: FEDFUNDS,        label: "Federal funds rate"}
   - {series: INDPRO,          label: "Industrial production"}
@@ -99,7 +104,7 @@ irf_variables:
   - {series: BOGMBASE,        label: "Monetary base"}
   - {series: M2SL,            label: "M2"}
   - {series: EXJPUSx,         label: "Yen per dollar"}
-  - {series: WPSID62,         label: "PPI crude materials", proxy: "BBE use a spot commodity price index"}
+  - {series: WPSID62,         label: "PPI crude materials", proxy: "BBE's commodity price index is most likely the NAPM index (PMCP), not in FRED-MD"}
   - {series: CUMFNS,          label: "Capacity utilization"}
   - {series: DPCERA3M086SBEA, label: "Real consumption"}
   - {series: IPDCONGD,        label: "IP durable consumer goods", proxy: "BBE use durable consumption"}
@@ -108,6 +113,7 @@ irf_variables:
   - {series: PAYEMS,          label: "Payroll employment"}
   - {series: CES0600000008,   label: "Avg hourly earnings"}
   - {series: HOUST,           label: "Housing starts"}
-  - {series: AMDMNOx,         label: "New orders, durables", proxy: "BBE use the NAPM new orders index"}
+  - {series: AMDMNOx,         label: "New orders, durables", proxy: "BBE's new orders series is not identified; durable goods orders are not in their panel"}
   - {series: "S&P div yield", label: "S&P dividend yield"}
-  - {series: UMCSENTx,        label: "Consumer sentiment", units: "index pts", proxy: "BBE use a consumer expectations index"}
+  - {series: UMCSENTx,        label: "Consumer sentiment", units: "index pts", proxy: "BBE use the Michigan expectations index (HHSNTN)",
+     out_of_panel: "missing before 1978, so left out of the factor panel; loadings estimated on 1978:02-2001:08"}

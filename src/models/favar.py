@@ -68,6 +68,21 @@ def observation_loadings(obs: np.ndarray, S: np.ndarray) -> tuple[np.ndarray, np
     return coef[:, 0], coef[:, 1:], resid
 
 
+def loading_r2(obs: np.ndarray, resid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """R2 of each column's regression on [1, S], using the months where the column is observed.
+
+    This is the share of the series' variance explained by the factors and the policy rate,
+    the measure in BBE's Table 1 ("R2 of the common component").
+    """
+    obs = np.asarray(obs, dtype=float)
+    avail = ~np.isnan(obs)
+    r2 = np.empty(obs.shape[1])
+    for j in range(obs.shape[1]):
+        x, e = obs[avail[:, j], j], resid[avail[:, j], j]
+        r2[j] = 1.0 - (e**2).sum() / ((x - x.mean()) ** 2).sum()
+    return r2, avail.sum(axis=0)
+
+
 @dataclass
 class TwoStepFit:
     factors: np.ndarray  # T x K, rotated F_t
@@ -108,6 +123,8 @@ class FavarIRF:
     bic: np.ndarray | None
     max_roots: np.ndarray  # companion max root per draw
     point_max_root: float
+    target_r2: np.ndarray  # m, R2 of each target on [1, F, Y] over its available months
+    target_nobs: np.ndarray  # m, months used for each target's loadings
     info: dict = field(default_factory=dict)
 
 
@@ -138,8 +155,9 @@ def favar_irf(
     fit = two_step(Z, slow, Y, K, p, max_lags)
     p = fit.p
     irf_S = fit.var.cholesky_irf(horizon, shock=-1, impact=impact)  # (H+1) x (K+1)
-    _, Lt, _ = observation_loadings(tgt, fit.S)
+    _, Lt, e_t = observation_loadings(tgt, fit.S)
     point = irf_S @ Lt.T
+    r2, nobs = loading_r2(tgt, e_t)
 
     # Bootstrap ingredients from the point estimate.
     obs = np.hstack([Z, tgt])
@@ -175,6 +193,8 @@ def favar_irf(
         bic=fit.bic,
         max_roots=roots,
         point_max_root=fit.var.companion_max_root(),
+        target_r2=r2,
+        target_nobs=nobs,
         info={"T": T, "N": N, "n_slow": int(np.sum(slow)), **identification_diagnostics(fit, Y)},
     )
 

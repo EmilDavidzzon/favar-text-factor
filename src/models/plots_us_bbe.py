@@ -6,6 +6,10 @@ orange, aqua, yellow), checked for colour-vision separation on the paper
 surface. Orange, aqua and yellow are below 3:1 contrast on that surface, so
 comparison lines also differ by dash pattern and carry a legend, and every
 number is in reports/results/us_bbe_irfs.csv.
+
+Panels for variables that the factors and the funds rate explain poorly (R2
+below the config threshold) get a darker background and a "low R2" label, so
+the mark does not rely on colour alone.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ GRID = "#dde1dc"
 BASELINE = "#a9b0a8"
 BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 BAND = "#b6d5f8"
+LOW_BG = "#e3e6e1"
 
 plt.rcParams.update({
     "figure.facecolor": PAPER,
@@ -55,18 +60,36 @@ def _series(irfs: pd.DataFrame, run: str, series: str) -> pd.DataFrame:
     return g.sort_values("horizon")
 
 
-def _panel(ax, irfs, series, band_run, lines, title=None):
+def _panel(ax, irfs, series, band_run, lines, title=None, scale=1.0, unit=None, note=None, low=False):
     g = _series(irfs, band_run, series)
-    ax.fill_between(g["horizon"], g["lower"], g["upper"], color=BAND, alpha=0.75, linewidth=0)
+    if low:
+        ax.set_facecolor(LOW_BG)
+    ax.fill_between(g["horizon"], g["lower"] * scale, g["upper"] * scale, color=BAND, alpha=0.75, linewidth=0)
     ax.axhline(0, color=BASELINE, linewidth=0.9, zorder=1)
     for run, color, ls in lines:
         h = _series(irfs, run, series)
-        ax.plot(h["horizon"], h["point"], color=color, linewidth=2, linestyle=ls, zorder=3)
-    unit = g["units"].iloc[0]
+        ax.plot(h["horizon"], h["point"] * scale, color=color, linewidth=2, linestyle=ls, zorder=3)
     ax.set_title(title or f"{g['label'].iloc[0]}", loc="left", pad=4)
     ax.set_xticks([0, 12, 24, 36, 48])
     ax.set_xlim(0, 48)
-    ax.annotate(unit, xy=(1.0, 1.0), xycoords="axes fraction", ha="right", va="bottom", fontsize=7.5, color=INK2)
+    ax.annotate(unit or g["units"].iloc[0], xy=(1.0, 1.0), xycoords="axes fraction", ha="right", va="bottom",
+                fontsize=7.5, color=INK2)
+    if note:
+        ax.annotate(note, xy=(0.02, 0.03), xycoords="axes fraction", ha="left", va="bottom", fontsize=7.5,
+                    color=INK, fontweight="bold" if low else "normal",
+                    bbox=dict(boxstyle="round,pad=0.2", facecolor=PAPER, edgecolor="none", alpha=0.8))
+
+
+def r2_notes(meta: dict, run: str) -> dict:
+    """series -> (note text, low flag) from the run's R2 and the out-of-panel list."""
+    out = {}
+    low = meta["low_r2"]
+    for name, r2 in meta["runs"][run]["r2"].items():
+        text = f"$R^2$ {r2:.2f}" + ("  low $R^2$" if r2 < low else "")
+        if name in meta.get("out_of_panel", {}):
+            text += "\nnot in factor panel"
+        out[name] = (text, r2 < low)
+    return out
 
 
 def _lags(p: int) -> str:
@@ -85,14 +108,15 @@ def _header(fig, height_in, title, subtitle, handles=None, labels=None):
     return 1 - header / height_in
 
 
-def grid_figure(irfs, variables, band_run, lines, title, subtitle, note, path, legend=None, ncols=4):
+def grid_figure(irfs, variables, band_run, lines, title, subtitle, note, path, legend=None, ncols=4, notes=None):
     n = len(variables)
     nrows = int(np.ceil(n / ncols))
     height = 2.35 * nrows + 1.25
     fig, axes = plt.subplots(nrows, ncols, figsize=(3.2 * ncols, height))
     axes = np.atleast_1d(axes).ravel()
     for ax, v in zip(axes, variables):
-        _panel(ax, irfs, v, band_run, lines)
+        text, low = (notes or {}).get(v, (None, False))
+        _panel(ax, irfs, v, band_run, lines, note=text, low=low)
     for ax in axes[n:]:
         ax.axis("off")
     for ax in axes[max(0, n - ncols):n]:
@@ -152,21 +176,63 @@ def price_puzzle_figure(irfs, meta, path):
     plt.close(fig)
 
 
-def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, outdir: Path) -> None:
+def bbe_layout_figure(irfs, meta, cfg, ref, run, path, title, subtitle):
+    """Our responses in the layout and units of BBE's Figures 1 and 3 (standard deviation units)."""
+    variables = list(ref["variables"])
+    proxies = {v["series"] for v in cfg["irf_variables"] if v.get("proxy")}
+    r2 = meta["runs"][run]["r2"]
+    low = meta["low_r2"]
+    nrows, ncols = 4, 5
+    height = 2.3 * nrows + 1.25
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.0 * ncols, height))
+    for ax, name in zip(axes.ravel(), variables):
+        rv = ref["variables"][name]
+        note = f"$R^2$ {r2[name]:.2f}, BBE {rv['bbe_r2']:.2f}" + ("  low" if r2[name] < low else "")
+        if name in meta.get("out_of_panel", {}):
+            note += "\nnot in factor panel"
+        _panel(ax, irfs, name, run, [(run, BLUE, "-")], scale=meta["sd_units"][name],
+               title=rv["bbe_label"] + (" (proxy)" if name in proxies else ""), unit=" ",
+               note=note, low=r2[name] < low)
+    for ax in axes[-1]:
+        ax.set_xlabel("months after shock")
+    top = _header(fig, height, title, subtitle)
+    fig.text(0.01, 0.005, "Responses divided by the standard deviation of each series as BBE transform it (their "
+             "footnote 12), so magnitudes compare with their figures. Shaded: 90% bootstrap band, 500 draws. "
+             "R2: ours on [1, factors, funds rate]; BBE: their Table 1.", ha="left", va="bottom", fontsize=7.5, color=INK2)
+    fig.tight_layout(rect=(0, 0.3 / height, 1, top))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, ref: dict, outdir: Path) -> None:
     outdir = Path(outdir)
     variables = [v["series"] for v in cfg["irf_variables"]]
     r = meta["runs"]
     vintage = meta["data"]["file"].split("/")[-1]
     common = ("Line: point estimate. Shaded: 90% bootstrap band ({n} draws, factors re-estimated in each draw). "
-              "Responses to a 25 bp funds rate shock, cumulated to levels: % for log series, pp for rates.")
+              "Responses to a 25 bp funds rate shock, cumulated to levels: % for log series, pp for rates. "
+              "Darker panels: R2 on factors and funds rate below {low}.")
     m, z, f1 = r["main"], r["pre_zlb"], r["fred_md_first"]
     grid_figure(
         irfs, variables, "main", [("main", BLUE, "-")],
         "US FAVAR, BBE two-step: responses to a monetary policy shock",
         f"FRED-MD {vintage}, sample {m['sample'][0][:7]} to {m['sample'][1][:7]}, K = {m['K']} factors plus the "
-        f"funds rate, {_lags(m['p'])}. Rates in levels; prices, wages and money in log first differences.",
-        common.format(n=m["n_boot"]),
+        f"funds rate, {_lags(m['p'])}. Rates and yields in levels; prices, wages and money in log first differences.",
+        common.format(n=m["n_boot"], low=meta["low_r2"]),
         outdir / "us_bbe_main.png",
+        notes=r2_notes(meta, "main"),
+    )
+    bbe_layout_figure(
+        irfs, meta, cfg, ref, "main", outdir / "us_bbe_main_bbe_layout.png",
+        "Main run in the layout and units of BBE's Figure 1",
+        f"Standard deviation units. Two-step, K = {m['K']}, {_lags(m['p'])}, sample {m['sample'][0][:7]} to "
+        f"{m['sample'][1][:7]}. BBE: two-step, K = 3, 13 lags, 1959:01 to 2001:08.",
+    )
+    bbe_layout_figure(
+        irfs, meta, cfg, ref, "K5", outdir / "us_bbe_K5_bbe_layout.png",
+        "K = 5 run in the layout and units of BBE's Figure 3",
+        f"Standard deviation units. Two-step, K = 5, {_lags(r['K5']['p'])}, sample {m['sample'][0][:7]} to "
+        f"{m['sample'][1][:7]}. BBE: two-step, K = 5, 13 lags, 1959:01 to 2001:08.",
     )
     key = ["FEDFUNDS", "INDPRO", "CPIAUCSL", "TB3MS", "GS5", "UNRATE", "M2SL", "EXJPUSx", "WPSID62"]
     grid_figure(
@@ -175,25 +241,29 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, outdir: Path) -> None:
         "Robustness of the main specification",
         f"Each line changes one thing from the main run (K = {m['K']}, {_lags(m['p'])}, BBE-style transformations). "
         f"BIC picks {_lags(r['bic_lags']['p'])}.",
-        f"Shaded: 90% bootstrap band of the main run only. Bands for every run are in reports/results/us_bbe_irfs.csv.",
+        "Shaded: 90% bootstrap band of the main run only; R2 is the main run's. Bands for every run are in "
+        "reports/results/us_bbe_irfs.csv.",
         outdir / "us_bbe_robustness.png",
         legend=["main", "K = 5", f"BIC lags ({r['bic_lags']['p']})", "FRED-MD transformations", "90% band, main"],
         ncols=3,
+        notes=r2_notes(meta, "main"),
     )
     grid_figure(
         irfs, variables, "pre_zlb", [("pre_zlb", BLUE, "-"), ("main", ORANGE, "--")],
         "Main specification on a longer sample, stopping before the zero lower bound",
         f"Sample {z['sample'][0][:7]} to {z['sample'][1][:7]}, K = {z['K']}, {_lags(z['p'])}, BBE-style transformations",
-        common.format(n=z["n_boot"]),
+        common.format(n=z["n_boot"], low=meta["low_r2"]),
         outdir / "us_bbe_pre_zlb.png",
         legend=["to 2007:12", "to 2001:08 (main)", "90% band, to 2007:12"],
+        notes=r2_notes(meta, "pre_zlb"),
     )
     grid_figure(
         irfs, variables, "fred_md_first", [("fred_md_first", BLUE, "-")],
         "Robustness: the first Phase 1 run, with FRED-MD transformations",
         f"Published FRED-MD tcodes, K = {f1['K']} (Bai-Ng IC_p2), {_lags(f1['p'])} (BIC), "
         f"sample {f1['sample'][0][:7]} to {f1['sample'][1][:7]}. Superseded at the Phase 1 checkpoint.",
-        common.format(n=f1["n_boot"]),
+        common.format(n=f1["n_boot"], low=meta["low_r2"]),
         outdir / "us_bbe_fred_md_first.png",
+        notes=r2_notes(meta, "fred_md_first"),
     )
     price_puzzle_figure(irfs, meta, outdir / "us_price_puzzle.png")

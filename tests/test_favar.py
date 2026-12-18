@@ -130,3 +130,19 @@ def test_targets_with_missing_values_get_loadings_from_available_rows():
     assert np.isnan(e[:100, 1]).all() and not np.isnan(e[100:, 1]).any()
     b, *_ = np.linalg.lstsq(np.column_stack([np.ones(200), S[100:]]), obs[100:, 1], rcond=None)
     np.testing.assert_allclose(np.r_[c[1], L[1]], b, atol=1e-10)
+
+
+def test_loading_r2_matches_ols_r2_and_uses_available_rows():
+    rng = np.random.default_rng(5)
+    S = rng.standard_normal((200, 3))
+    y = S @ np.array([1.0, -0.5, 0.2]) + rng.standard_normal(200)
+    obs = np.column_stack([y, y.copy()])
+    obs[:50, 1] = np.nan
+    _, _, e = fv.observation_loadings(obs, S)
+    r2, nobs = fv.loading_r2(obs, e)
+    R = np.column_stack([np.ones(200), S])
+    b, *_ = np.linalg.lstsq(R, y, rcond=None)
+    expected = 1 - ((y - R @ b) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+    assert r2[0] == pytest.approx(expected)
+    assert list(nobs) == [200, 150]
+    assert 0 < r2[1] < 1

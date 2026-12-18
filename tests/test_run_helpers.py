@@ -55,7 +55,7 @@ def test_apply_transform_variant_series_list_and_credit_untouched():
     assert "BUSLOANS" not in changed
 
 
-def test_config_bbe_style_keeps_credit_on_fred_md_tcodes():
+def test_config_bbe_style_credit_stays_dividend_yield_to_levels():
     import yaml
 
     from src.models.run_us_bbe import CONFIG
@@ -65,5 +65,43 @@ def test_config_bbe_style_keeps_credit_on_fred_md_tcodes():
     tcodes = pd.Series({c: 6 for c in credit} | {"TB3MS": 2, "S&P div yield": 2})
     appendix = pd.DataFrame({"group": {c: 5 for c in credit} | {"TB3MS": 6, "S&P div yield": 8}})
     new, changed = apply_transform_variant(tcodes, appendix, cfg["transforms"]["bbe_style"])
-    assert set(changed) == {"TB3MS"}
-    assert new["S&P div yield"] == 2
+    # Credit stays on FRED-MD tcodes; the dividend yield goes to levels as in BBE's appendix.
+    assert set(changed) == {"TB3MS", "S&P div yield"}
+    assert new["S&P div yield"] == 1
+
+
+def test_check_plotted_in_panel_requires_a_reason():
+    import pytest
+
+    from src.models.run_us_bbe import check_plotted_in_panel
+
+    class P:
+        X = pd.DataFrame(columns=["INDPRO"])
+
+    cfg = {"policy": {"series": "FEDFUNDS"},
+           "irf_variables": [{"series": "FEDFUNDS"}, {"series": "INDPRO"}, {"series": "UMCSENTx"}]}
+    with pytest.raises(ValueError, match="UMCSENTx"):
+        check_plotted_in_panel(P, cfg)
+    cfg["irf_variables"][2]["out_of_panel"] = "gaps before 1978"
+    assert check_plotted_in_panel(P, cfg) == {"UMCSENTx": "gaps before 1978"}
+
+
+def test_sd_unit_factors():
+    from src.models.run_us_bbe import sd_unit_factors
+
+    idx = pd.period_range("2000-01", periods=60, freq="M").to_timestamp()
+    rng = np.random.default_rng(0)
+    data = pd.DataFrame({"INDPRO": 100 * np.exp(np.cumsum(0.01 * rng.standard_normal(60))),
+                         "UNRATE": 5 + rng.standard_normal(60)}, index=idx)
+    cfg = {"samples": {"w": {"start": "2000-03", "end": "2004-12"}}}
+    ref = {"variables": {"INDPRO": {"sd_tcode": 5}, "UNRATE": {"sd_tcode": 1}}}
+    f = sd_unit_factors(data, cfg, ref, "w")
+    sd_ip = np.log(data["INDPRO"]).diff().loc["2000-03":].std()
+    assert f["INDPRO"] == pytest_approx(0.01 / sd_ip)  # percent response -> log points -> sd units
+    assert f["UNRATE"] == pytest_approx(1 / data["UNRATE"].loc["2000-03":].std())
+
+
+def pytest_approx(x):
+    import pytest
+
+    return pytest.approx(x, rel=1e-12)

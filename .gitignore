@@ -22,3 +22,7 @@ data/processed/**
 .DS_Store
 .idea/
 .vscode/
+
+# Local-only outputs (e.g. crops of copyrighted figures); never committed.
+reports/local/
+*.pdf
