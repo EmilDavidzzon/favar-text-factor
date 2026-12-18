@@ -90,3 +90,45 @@ The dashboard lives on GitHub Pages (repo must be public on a free GitHub plan) 
 
 ## Writing
 All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rules: no hype, no stock AI phrasing, no em dashes.
+
+## Decisions log
+
+### 2026-12-18: Phase 1 checkpoint
+
+1. Main US spec uses BBE-style transformations: interest rates and bond yields in levels; prices, wages and money in log first differences; every other series on its FRED-MD tcode. The run on published FRED-MD tcodes stays as a labelled robustness check. Reason: Phase 1's target, set in this spec before any estimation, is to replicate BBE. The first run on FRED-MD tcodes did not match BBE on interest rates, and the shock-share diagnostic showed why: with rates in first differences the factors took most of the funds rate innovation, leaving 24% of it for the policy shock (FRED-MD tcodes, K = 6, 2 lags) against 94% in the new main spec (K = 3, 13 lags). Holding K and lags fixed the gap is smaller but still there: 74% against 94% at K = 3 and 13 lags.
+   - Applied as: group 6 interest rates and yields with tcode 2 go to tcode 1; prices (group 7), the three average hourly earnings series and M1, M2, monetary base and total reserves go from tcode 6 to 5. Credit series stay at tcode 6 and the S&P dividend yield stays at tcode 2. Counting total reserves as money and the dividend yield as a stock market ratio are interpretations to confirm.
+2. Factors: K = 3 for the main spec, K = 5 as robustness. Bai-Ng criteria are computed and reported but not used to choose K for the replication.
+3. Lags: fixed at 13 for the main spec, as in BBE. The BIC run is kept as robustness, and the finding that lag length drives the size of the price puzzle stays in the write-up.
+4. Sample: 1959:03 to 2001:08 is the main sample; 1959:03 to 2007:12 is the pre-ZLB extension. No post-2007 runs yet.
+5. Transformations, the slow/fast classification (housing and orders in particular) and the proxy variables are to be checked against BBE's data appendix, with differences listed rather than changed silently. Open: the paper did not reach the session, so this check has not been done.
+6. Reading the FRED-MD file links from the St. Louis Fed research page, instead of the retired files.stlouisfed.org path, is accepted.
+7. The Phase 1 write-up states that the switch away from FRED-MD tcodes was made to match BBE and shows the shock-share diagnostic as the reason.
+
+### 2026-12-18: Phase 1 review against the BBE paper
+
+1. Checked against the Federal Reserve working paper version (FEDS 2004-03, revised December 2003): Appendix B, Figures 1 and 3, Table 1. The QJE version has not been checked. Differences in transformations, slow/fast classification, plotted variables and method are listed in `reports/us_bbe_phase1.md` and not changed, with the one exception in point 2.
+2. Total reserves count as money, which agrees with BBE. The S&P dividend yield moves to levels: the earlier agreement to keep it in first differences was conditional on the appendix, and BBE's appendix has it in levels (FSDXP, code 1).
+3. Every plotted variable gets its R2 on the factors and the funds rate, reported next to BBE's Table 1, and panels below 0.2 are marked in the figures.
+4. Consumer sentiment stays plotted, marked as outside the factor panel with its shorter loading sample. The runner now refuses to plot a variable outside the factor panel unless the config gives a reason.
+5. The write-up keeps the wording that matching BBE was the target set before any estimation, while the switch away from FRED-MD tcodes was made after the first run.
+6. Crops of the paper's figures and the PDF stay out of the repository, which is public; `src/models/compare_bbe_figure.py` rebuilds the side-by-side locally from a copy of the paper.
+
+### 2026-12-18: second Phase 1 review
+
+1. Transformation codes: the main spec uses BBE's Appendix B code for every FRED-MD series that matches one of BBE's series, and the FRED-MD code for series BBE do not have. The match list is `series_map` in `config/bbe_reference.yaml` (92 series, 43 with a code different from FRED-MD's). The appendix is the replication target; the choice does not depend on which results look better. The previous hybrid (rates and yields in levels, prices, wages and money in log first differences, everything else FRED-MD) becomes a robustness run.
+   - Applied as: Michigan sentiment is not counted as a match for BBE's Michigan expectations index, so it keeps its FRED-MD code. The commercial paper rate has no BBE counterpart and stays in first differences.
+2. First step: the main spec takes K + M principal components (M = 1), purges the funds rate with the slow-factor regression, and keeps the K-dimensional subspace of the purged components with the most variance (first K left singular vectors of the demeaned purged components). Plain K components and the version that keeps all K + M columns are robustness runs.
+   - Result reported, not acted on: the main version matches BBE's Figure 1 and Table 1 worse than plain K. The dropped direction is mostly inflation (correlation 0.88 with CPI inflation), and the main run's CPI response stays positive for four years. The first step is left as decided; whether to keep it is open.
+3. Average hourly earnings: BBE's manufacturing series (LEHM, FRED-MD CES3000000008). BBE's label does not say whether they plot LEHM or LEHCC; manufacturing was taken because it covers more workers.
+4. Employment: in the BBE-layout comparison figures the employment panel shows payroll growth, to match the shape of BBE's panel; their units for that panel are inferred. Our own main figure keeps cumulated levels.
+5. CPI: the write-up keeps the point that BBE's Figure 1 shows a small early CPI rise despite their text, worded as our reading of their figure.
+6. The write-up states that all comparisons are against the FEDS 2004-03 working paper.
+7. A `main` branch was created at the spec-only commit as the pull request base. Changing the repository's default branch to `main` was refused by the session's GitHub access and needs to be done in the repository settings.
+
+### 2026-12-18: third Phase 1 review
+
+1. First step: the main spec uses plain K principal components. K + M reduced to K (the second review's main spec) and K + M with all columns kept are robustness runs.
+2. Reason: reproducing BBE's published results is the Phase 1 target, set in the spec before any estimation. BBE's text says K + M components but not how they reduce to K factors. The K + M reading was tried first and does not reproduce the published results: 10 of 14 comparable R2 values within 0.1 of BBE's Table 1 (plain K: 13 of 14), and CPI rising for four years where BBE's falls. It was rejected on that basis. Using the published results as the tie-break for this passage was decided after the K + M run, not written down before it, and for this one choice it reverses the second review's instruction not to choose the first step by fit.
+3. Mechanism, recorded in the write-up: the variance rule that reduces K + M purged columns to K is only valid when the panel has exactly K + M factors; this panel has about 9 (Bai-Ng IC_p2); the dropped direction correlates 0.88 with CPI inflation.
+4. Unchanged from the second review: BBE's appendix codes for matched series, K = 3, 13 lags, LEHM for hourly earnings, payroll growth in the BBE-layout employment panel.
+5. Emil sets `main` as the default branch and merges the Phase 1 pull request.
