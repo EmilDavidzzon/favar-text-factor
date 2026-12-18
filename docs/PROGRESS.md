@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:47:08Z
+heartbeat: 2026-12-18T23:50:51Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -13,24 +13,24 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 |---|---|---|
 | T0 secure the state | done | branch pushed; merging PR #1 into main was refused by the session's permission check, so main is unchanged |
 | T1 close Phase 2 | done | panel frozen: 99 series, 308 months, indicator GVB_2Y |
-| T2 references and report skeleton | doing | 67 of 68 references verified (Araci 2019 not: DataCite host blocked); skeleton in report/ |
+| T2 references and report skeleton | done | 66 of 68 references verified (Araci 2019: DataCite host blocked; Stock and Watson 2016: no authors in Crossref); intro, literature, background, model written |
 | T3 Sweden FAVAR with the foreign block | done | main and 8 robustness runs; main VAR root 1.016 reported; WP 445 check written |
-| T4 text factor and validation | doing | BIS corpus: 5970 speeches (ECB 2861, Fed 2606, Riksbank 503); dictionary and scoring code written |
+| T4 text factor and validation | doing | 5955 speeches after deduplication; dictionary scores done; FinBERT tone running (resumes by year); 150 labels committed |
 | T5 FAVAR plus text, US and Sweden | done | Sweden and US, both orderings; shock correlation with no-text model 0.95 (SE) and 0.99 (US) |
 | T6 preregistration and forecast evaluation | done | Sweden 165 and US 323 origins; evaluated once after one logged rerun of the evaluation script |
 | T7 finish the report | doing | replication, data, design, limitations, results and appendix sections written; generator in src/report/generate.py |
-| T8 automation | todo | |
-| T9 dashboard | doing | site/index.html and site_data.py; leaderboard waits for the evaluation |
+| T8 automation | done | daily, pages and tests workflows; live ledger with append-only test; not yet run in Actions |
+| T9 dashboard | done | site/index.html reads site/data/*.json; checked in a local browser |
 | T10 independent check and handover | todo | |
 
 ## Backlog (after T10)
 
 | item | state |
 |---|---|
-| Bayesian FAVAR by Gibbs sampling | todo |
+| Bayesian FAVAR by Gibbs sampling | doing: sampler in src/models/gibbs_favar.py, runner src/models/run_gibbs.py (Sweden closed economy done, US running) |
 | US full-sample extension with the 1-year yield | done: GS1 1959:03 to 2026:09 (root 0.983) and Wu-Xia shadow rate 1960:01 to 2022:02 (root 0.977) |
 | Sub-sample stability of the Swedish responses | done (run while the forecasts ran): pre-2015 root 0.969, post-2015 root 1.181 |
-| Second pass on the report | todo |
+| Second pass on the report | done: prose audit against the writing rules (two fixes); long tables split across pages |
 | More tests for fetchers and ledger | done: tests/test_text_and_fetch.py (BIS dates and tagging, dictionary, ECB monthly means, Wu-Xia parsing, ledger hashes) |
 
 ## Log
@@ -59,3 +59,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T23:45:28Z run-20261218T2103Z: US forecasts complete (323 origins)
 - 2026-12-18T23:46:19Z run-20261218T2103Z: T6 done: preregistered evaluation results
 - 2026-12-18T23:47:08Z run-20261218T2103Z: report tables split across pages
+- 2026-12-18T23:50:51Z run-20261218T2103Z: progress table corrected; handover draft
