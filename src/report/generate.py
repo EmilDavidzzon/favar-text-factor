@@ -96,6 +96,14 @@ def us_replication() -> None:
     figure_file(FIG / "us_bbe_main.png", "us_bbe_main.png", "US, 1959:03 to 2001:08: responses to a 25 bp funds rate shock, main specification (K = 3, 13 lags, 90\\% bands, 500 draws).", "usmain")
     figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure 1 of the FEDS 2004-03 working paper (the paper's figure itself is not reproduced here).", "uslayout")
     figure_file(FIG / "us_price_puzzle.png", "us_price_puzzle.png", "US: CPI response across specifications.", "uspp")
+    ext = RES / "us_extension_meta.json"
+    if ext.exists():
+        em = json.loads(ext.read_text())
+        rows = [{"run": k, "sample": f"{v['sample'][0][:7]} to {v['sample'][1][:7]}", "T": v["T"], "N": v["N"], "lags": v["p"],
+                 "shock share": v["policy_shock_share"], "max root": v["point_max_root"]} for k, v in em.items()]
+        table(pd.DataFrame(rows), GEN / "tab_us_ext.tex", "US extension runs: 1-year Treasury yield as indicator over the full sample, and the Wu-Xia shadow rate over its coverage.", "tab:usext", "llrrrrr")
+        figure_file(FIG / "us_ext_gs1.png", "us_ext_gs1.png", "US extension: 25 bp shock to the 1-year Treasury yield, 1959:03 to 2026:09.", "usextgs1")
+        figure_file(FIG / "us_ext_wuxia.png", "us_ext_wuxia.png", "US extension: 25 bp shock to the Wu-Xia shadow rate, 1960:01 to 2022:02.", "usextwx")
 
 
 # ------------------------------------------------------------------------------------ Sweden panel and FAVAR
