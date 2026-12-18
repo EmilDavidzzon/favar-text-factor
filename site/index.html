@@ -167,7 +167,7 @@ async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }
         html += "<tr>" + r.map((v, i) => { const m = t.columns[i]; const star = i >= 3 && inMcs[r[0] + "|" + r[1] + "|" + (i === 3 ? "AR" : m)] ? " *" : ""; const cls = i >= 4 && Number(v) === best ? "best" : ""; return `<td class="${i < 2 ? "l " : ""}${cls}">${v ?? ""}${star}</td>`; }).join("") + "</tr>";
       }
       box.innerHTML = html + "</tbody></table>";
-      document.getElementById("lb-note").textContent = "RMSE relative to the autoregression (first numeric column: AR RMSE). Below 1 is better than AR. * marks models in the 90% model confidence set. Bold: lowest ratio when below 1. The design was preregistered before the evaluation ran.";
+      document.getElementById("lb-note").textContent = "RMSE relative to the autoregression (first numeric column: AR RMSE). Below 1 is better than AR. * marks models in the 90% model confidence set (US: computed on origins from 2005, when the 1997-window text pair starts). Bold: lowest ratio when below 1. The design was preregistered before the evaluation ran.";
     };
     c.addEventListener("change", draw); draw();
     if (lb.live) document.getElementById("live-note").textContent = `Live ledger: ${lb.live.forecasts} forecasts written before their outcomes, ${lb.live.scores} scored so far.`;
