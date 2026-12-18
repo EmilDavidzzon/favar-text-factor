@@ -90,3 +90,16 @@ The dashboard lives on GitHub Pages (repo must be public on a free GitHub plan) 
 
 ## Writing
 All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rules: no hype, no stock AI phrasing, no em dashes.
+
+## Decisions log
+
+### 2026-12-18: Phase 1 checkpoint
+
+1. Main US spec uses BBE-style transformations: interest rates and bond yields in levels; prices, wages and money in log first differences; every other series on its FRED-MD tcode. The run on published FRED-MD tcodes stays as a labelled robustness check. Reason: Phase 1's target, set in this spec before any estimation, is to replicate BBE. The first run on FRED-MD tcodes did not match BBE on interest rates, and the shock-share diagnostic showed why: with rates in first differences the factors took most of the funds rate innovation, leaving 24% of it for the policy shock (FRED-MD tcodes, K = 6, 2 lags) against 94% in the new main spec (K = 3, 13 lags). Holding K and lags fixed the gap is smaller but still there: 74% against 94% at K = 3 and 13 lags.
+   - Applied as: group 6 interest rates and yields with tcode 2 go to tcode 1; prices (group 7), the three average hourly earnings series and M1, M2, monetary base and total reserves go from tcode 6 to 5. Credit series stay at tcode 6 and the S&P dividend yield stays at tcode 2. Counting total reserves as money and the dividend yield as a stock market ratio are interpretations to confirm.
+2. Factors: K = 3 for the main spec, K = 5 as robustness. Bai-Ng criteria are computed and reported but not used to choose K for the replication.
+3. Lags: fixed at 13 for the main spec, as in BBE. The BIC run is kept as robustness, and the finding that lag length drives the size of the price puzzle stays in the write-up.
+4. Sample: 1959:03 to 2001:08 is the main sample; 1959:03 to 2007:12 is the pre-ZLB extension. No post-2007 runs yet.
+5. Transformations, the slow/fast classification (housing and orders in particular) and the proxy variables are to be checked against BBE's data appendix, with differences listed rather than changed silently. Open: the paper did not reach the session, so this check has not been done.
+6. Reading the FRED-MD file links from the St. Louis Fed research page, instead of the retired files.stlouisfed.org path, is accepted.
+7. The Phase 1 write-up states that the switch away from FRED-MD tcodes was made to match BBE and shows the shock-share diagnostic as the reason.
