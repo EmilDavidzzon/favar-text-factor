@@ -55,15 +55,15 @@ policy shock share: share of the funds rate's VAR innovation variance left for t
 
 | run | role | transforms | first step | sample | K | lags | variance dropped in step 3b | policy shock share | R2(dFFR given F) | max root | draws with root >= 1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| main | main | bbe_appendix | K+M | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0794 | 0.844 | 0.144 | 0.9827 | 0.002 |
-| step_K | robustness | bbe_appendix | K | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0 | 0.799 | 0.141 | 0.975 | 0.002 |
+| main | main | bbe_appendix | K | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0 | 0.799 | 0.141 | 0.975 | 0.004 |
+| step_KM | robustness | bbe_appendix | K+M | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0794 | 0.844 | 0.144 | 0.9827 | 0.0 |
 | step_K1 | robustness | bbe_appendix | K+M_full | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0 | 0.663 | 0.144 | 0.9885 | 0.01 |
-| K5 | robustness | bbe_appendix | K+M | 1959-03 to 2001-08 | 5 | 13 (fixed) | 0.0062 | 0.695 | 0.146 | 0.9943 | 0.006 |
-| bic_lags | robustness | bbe_appendix | K+M | 1959-03 to 2001-08 | 3 | 3 (BIC, cap 13) | 0.0794 | 0.813 | 0.144 | 0.9923 | 0.002 |
-| hybrid | robustness | hybrid | K+M | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0549 | 0.9 | 0.14 | 0.982 | 0.0 |
-| fred_md | robustness | fred_md | K+M | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.1635 | 0.827 | 0.318 | 0.9751 | 0.0 |
+| K5 | robustness | bbe_appendix | K | 1959-03 to 2001-08 | 5 | 13 (fixed) | 0.0 | 0.691 | 0.148 | 0.9938 | 0.008 |
+| bic_lags | robustness | bbe_appendix | K | 1959-03 to 2001-08 | 3 | 2 (BIC, cap 13) | 0.0 | 0.735 | 0.141 | 0.9821 | 0.0 |
+| hybrid | robustness | hybrid | K | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0 | 0.941 | 0.143 | 0.9792 | 0.0 |
+| fred_md | robustness | fred_md | K | 1959-03 to 2001-08 | 3 | 13 (fixed) | 0.0 | 0.74 | 0.322 | 0.9831 | 0.004 |
 | fred_md_first | robustness | fred_md | K | 1959-03 to 2001-08 | 6 | 2 (BIC, cap 13) | 0.0 | 0.241 | 0.414 | 0.9844 | 0.0 |
-| pre_zlb | extension | bbe_appendix | K+M | 1959-03 to 2007-12 | 3 | 13 (fixed) | 0.0527 | 0.77 | 0.144 | 0.9858 | 0.004 |
+| pre_zlb | extension | bbe_appendix | K | 1959-03 to 2007-12 | 3 | 13 (fixed) | 0.0 | 0.799 | 0.141 | 0.9772 | 0.0 |
 | var3 | benchmark | - | - | 1959-03 to 2001-08 | - | 13 (fixed) | - | - | - | - | - |
 
 ## CPI response (price puzzle check)
@@ -72,15 +72,15 @@ Percent, cumulated to the log level. 'band above zero' counts months in 0-24 whe
 
 | run | max_point_0_24 | at_horizon | months_band_above_zero_0_24 | first_negative_point | first_band_below_zero | point_h48 |
 |---|---|---|---|---|---|---|
-| main | 0.111 | 20 | 13 | none | none | 0.078 |
-| step_K | 0.034 | 5 | 7 | 12 | 29 | -0.27 |
+| main | 0.034 | 5 | 7 | 12 | 33 | -0.27 |
+| step_KM | 0.111 | 20 | 14 | none | none | 0.078 |
 | step_K1 | 0.039 | 6 | 7 | 17 | none | -0.19 |
-| K5 | 0.064 | 6 | 10 | 31 | none | -0.065 |
-| bic_lags | 0.195 | 18 | 25 | none | none | 0.159 |
-| hybrid | 0.1 | 6 | 11 | 38 | none | -0.023 |
-| fred_md | 0.1 | 24 | 3 | 0 | none | 0.104 |
+| K5 | 0.048 | 6 | 9 | 20 | none | -0.172 |
+| bic_lags | 0.241 | 24 | 25 | none | none | 0.305 |
+| hybrid | 0.032 | 5 | 7 | 13 | 37 | -0.254 |
+| fred_md | 0.173 | 24 | 4 | none | none | 0.387 |
 | fred_md_first | 0.072 | 12 | 7 | 27 | none | -0.225 |
-| pre_zlb | 0.068 | 5 | 11 | 26 | none | -0.016 |
+| pre_zlb | 0.051 | 8 | 11 | 21 | none | -0.155 |
 | var3 | 0.102 | 23 | 22 | none | none | 0.073 |
 
 ## R2 on the factors and the funds rate (plotted variables)
@@ -90,57 +90,57 @@ Share of each transformed series' variance explained by [1, factors, funds rate]
 | series | label | r2 | months | in_factor_panel | bbe_label | bbe_r2 | same_transformation_as_bbe | low_r2 |
 |---|---|---|---|---|---|---|---|---|
 | FEDFUNDS | Federal funds rate | 1.0 | 510 | True | FFR | 1.0 | True | False |
-| INDPRO | Industrial production | 0.862 | 510 | True | IP | 0.707 | True | False |
-| CPIAUCSL | CPI | 0.47 | 510 | True | CPI | 0.87 | True | False |
+| INDPRO | Industrial production | 0.708 | 510 | True | IP | 0.707 | True | False |
+| CPIAUCSL | CPI | 0.874 | 510 | True | CPI | 0.87 | True | False |
 | TB3MS | 3-month T-bill | 0.975 | 510 | True | 3m TREASURY BILLS | 0.975 | True | False |
-| GS5 | 5-year Treasury | 0.937 | 510 | True | 5y TREASURY BONDS | 0.925 | True | False |
-| BOGMBASE | Monetary base | 0.021 | 510 | True | MONETARY BASE | 0.104 | True | True |
-| M2SL | M2 | 0.103 | 510 | True | M2 | 0.052 | True | True |
-| EXJPUSx | Yen per dollar | 0.062 | 510 | True | EXCHANGE RATE YEN | 0.025 | True | True |
-| WPSID62 | PPI crude materials | 0.068 | 510 | True | COMMODITY PRICE INDEX | 0.652 | False | True |
-| CUMFNS | Capacity utilization | 0.724 | 510 | True | CAPACITY UTIL RATE | 0.753 | True | False |
-| DPCERA3M086SBEA | Real consumption | 0.105 | 510 | True | PERSONAL CONSUMPTION | 0.108 | True | True |
-| IPDCONGD | IP durable consumer goods | 0.527 | 510 | True | DURABLE CONS | 0.062 | False | False |
-| IPNCONGD | IP nondurable consumer goods | 0.213 | 510 | True | NONDURABLE CONS | 0.062 | False | False |
-| UNRATE | Unemployment rate | 0.735 | 510 | True | UNEMPLOYMENT | 0.817 | True | False |
-| PAYEMS | Payroll employment | 0.738 | 510 | True | EMPLOYMENT | 0.707 | True | False |
-| CES3000000008 | Avg hourly earnings, mfg | 0.163 | 510 | True | AVG HOURLY EARNINGS | 0.072 | True | True |
-| HOUST | Housing starts | 0.89 | 510 | True | HOUSING STARTS | 0.387 | True | False |
-| AMDMNOx | New orders, durables | 0.183 | 510 | True | NEW ORDERS | 0.624 | False | True |
-| S&P div yield | S&P dividend yield | 0.402 | 510 | True | DIVIDENDS | 0.549 | True | False |
-| UMCSENTx | Consumer sentiment | 0.039 | 283 | False | CONSUMER EXPECTATIONS | 0.7 | False | True |
+| GS5 | 5-year Treasury | 0.938 | 510 | True | 5y TREASURY BONDS | 0.925 | True | False |
+| BOGMBASE | Monetary base | 0.01 | 510 | True | MONETARY BASE | 0.104 | True | True |
+| M2SL | M2 | 0.052 | 510 | True | M2 | 0.052 | True | True |
+| EXJPUSx | Yen per dollar | 0.026 | 510 | True | EXCHANGE RATE YEN | 0.025 | True | True |
+| WPSID62 | PPI crude materials | 0.168 | 510 | True | COMMODITY PRICE INDEX | 0.652 | False | True |
+| CUMFNS | Capacity utilization | 0.731 | 510 | True | CAPACITY UTIL RATE | 0.753 | True | False |
+| DPCERA3M086SBEA | Real consumption | 0.128 | 510 | True | PERSONAL CONSUMPTION | 0.108 | True | True |
+| IPDCONGD | IP durable consumer goods | 0.384 | 510 | True | DURABLE CONS | 0.062 | False | False |
+| IPNCONGD | IP nondurable consumer goods | 0.105 | 510 | True | NONDURABLE CONS | 0.062 | False | True |
+| UNRATE | Unemployment rate | 0.85 | 510 | True | UNEMPLOYMENT | 0.817 | True | False |
+| PAYEMS | Payroll employment | 0.748 | 510 | True | EMPLOYMENT | 0.707 | True | False |
+| CES3000000008 | Avg hourly earnings, mfg | 0.197 | 510 | True | AVG HOURLY EARNINGS | 0.072 | True | True |
+| HOUST | Housing starts | 0.481 | 510 | True | HOUSING STARTS | 0.387 | True | False |
+| AMDMNOx | New orders, durables | 0.163 | 510 | True | NEW ORDERS | 0.624 | False | True |
+| S&P div yield | S&P dividend yield | 0.54 | 510 | True | DIVIDENDS | 0.549 | True | False |
+| UMCSENTx | Consumer sentiment | 0.037 | 283 | False | CONSUMER EXPECTATIONS | 0.7 | False | True |
 
 ## Diagnostic grid (point estimates, BBE sample)
 
-CPI and IP in percent. First step K+M. Same panels as the runs above; only K, lags and transformations change.
+CPI and IP in percent. First step K. Same panels as the runs above; only K, lags and transformations change.
 
 | transforms | K | lag_rule | p | cpi_max_0_24 | cpi_h24 | cpi_h48 | ip_min | policy_shock_share | r2_dY_on_factors |
 |---|---|---|---|---|---|---|---|---|---|
-| bbe_appendix | 3 | bic | 3 | 0.195 | 0.187 | 0.159 | -0.407 | 0.813 | 0.144 |
-| bbe_appendix | 3 | 6 | 6 | 0.166 | 0.159 | 0.09 | -0.367 | 0.818 | 0.144 |
-| bbe_appendix | 3 | 13 | 13 | 0.111 | 0.107 | 0.078 | -0.298 | 0.844 | 0.144 |
-| bbe_appendix | 5 | bic | 3 | 0.15 | 0.144 | 0.112 | -0.425 | 0.672 | 0.146 |
-| bbe_appendix | 5 | 6 | 6 | 0.134 | 0.125 | 0.047 | -0.413 | 0.674 | 0.146 |
-| bbe_appendix | 5 | 13 | 13 | 0.064 | 0.03 | -0.065 | -0.297 | 0.695 | 0.146 |
-| bbe_appendix | 7 | bic | 2 | 0.22 | 0.22 | 0.245 | -0.467 | 0.596 | 0.152 |
-| bbe_appendix | 7 | 6 | 6 | 0.128 | 0.109 | 0.013 | -0.42 | 0.611 | 0.152 |
-| bbe_appendix | 7 | 13 | 13 | 0.071 | -0.007 | -0.164 | -0.332 | 0.623 | 0.152 |
-| hybrid | 3 | bic | 2 | 0.185 | 0.181 | 0.201 | -0.463 | 0.873 | 0.14 |
-| hybrid | 3 | 6 | 6 | 0.155 | 0.133 | 0.05 | -0.349 | 0.88 | 0.14 |
-| hybrid | 3 | 13 | 13 | 0.1 | 0.05 | -0.023 | -0.321 | 0.9 | 0.14 |
-| hybrid | 5 | bic | 2 | 0.162 | 0.162 | 0.181 | -0.495 | 0.67 | 0.153 |
-| hybrid | 5 | 6 | 6 | 0.103 | 0.069 | -0.075 | -0.477 | 0.682 | 0.153 |
-| hybrid | 5 | 13 | 13 | 0.061 | 0.017 | -0.138 | -0.335 | 0.697 | 0.153 |
-| hybrid | 7 | bic | 2 | 0.153 | 0.153 | 0.166 | -0.504 | 0.669 | 0.154 |
-| hybrid | 7 | 6 | 6 | 0.108 | 0.059 | -0.127 | -0.494 | 0.67 | 0.154 |
-| hybrid | 7 | 13 | 13 | 0.067 | 0.007 | -0.207 | -0.343 | 0.679 | 0.154 |
-| fred_md | 3 | bic | 2 | 0.123 | 0.107 | -0.183 | -0.815 | 0.811 | 0.318 |
-| fred_md | 3 | 6 | 6 | 0.119 | 0.119 | 0.033 | -0.636 | 0.798 | 0.318 |
-| fred_md | 3 | 13 | 13 | 0.1 | 0.1 | 0.104 | -0.463 | 0.827 | 0.318 |
-| fred_md | 5 | bic | 2 | 0.076 | 0.062 | -0.083 | -0.575 | 0.737 | 0.386 |
-| fred_md | 5 | 6 | 6 | 0.046 | 0.027 | -0.06 | -0.306 | 0.77 | 0.386 |
-| fred_md | 5 | 13 | 13 | 0.082 | 0.08 | 0.034 | -0.316 | 0.795 | 0.386 |
-| fred_md | 7 | bic | 2 | 0.096 | 0.083 | -0.095 | -0.59 | 0.723 | 0.397 |
-| fred_md | 7 | 6 | 6 | 0.057 | 0.037 | -0.102 | -0.309 | 0.76 | 0.397 |
-| fred_md | 7 | 13 | 13 | 0.184 | 0.184 | 0.228 | -0.254 | 0.806 | 0.397 |
+| bbe_appendix | 3 | bic | 2 | 0.241 | 0.241 | 0.305 | -0.473 | 0.735 | 0.141 |
+| bbe_appendix | 3 | 6 | 6 | 0.075 | 0.069 | 0.031 | -0.503 | 0.766 | 0.141 |
+| bbe_appendix | 3 | 13 | 13 | 0.034 | -0.094 | -0.27 | -0.577 | 0.799 | 0.141 |
+| bbe_appendix | 5 | bic | 2 | 0.181 | 0.181 | 0.22 | -0.429 | 0.636 | 0.148 |
+| bbe_appendix | 5 | 6 | 6 | 0.074 | 0.042 | -0.056 | -0.383 | 0.649 | 0.148 |
+| bbe_appendix | 5 | 13 | 13 | 0.048 | -0.026 | -0.172 | -0.336 | 0.691 | 0.148 |
+| bbe_appendix | 7 | bic | 2 | 0.158 | 0.158 | 0.184 | -0.444 | 0.606 | 0.159 |
+| bbe_appendix | 7 | 6 | 6 | 0.084 | 0.038 | -0.102 | -0.394 | 0.622 | 0.159 |
+| bbe_appendix | 7 | 13 | 13 | 0.052 | -0.042 | -0.169 | -0.34 | 0.649 | 0.159 |
+| hybrid | 3 | bic | 2 | 0.245 | 0.245 | 0.292 | -0.52 | 0.918 | 0.143 |
+| hybrid | 3 | 6 | 6 | 0.084 | 0.083 | 0.042 | -0.417 | 0.925 | 0.143 |
+| hybrid | 3 | 13 | 13 | 0.032 | -0.09 | -0.254 | -0.562 | 0.941 | 0.143 |
+| hybrid | 5 | bic | 2 | 0.184 | 0.184 | 0.242 | -0.489 | 0.728 | 0.159 |
+| hybrid | 5 | 6 | 6 | 0.086 | 0.057 | -0.052 | -0.411 | 0.723 | 0.159 |
+| hybrid | 5 | 13 | 13 | 0.045 | -0.041 | -0.219 | -0.432 | 0.743 | 0.159 |
+| hybrid | 7 | bic | 2 | 0.144 | 0.144 | 0.166 | -0.491 | 0.658 | 0.161 |
+| hybrid | 7 | 6 | 6 | 0.093 | 0.041 | -0.135 | -0.471 | 0.671 | 0.161 |
+| hybrid | 7 | 13 | 13 | 0.061 | 0.003 | -0.168 | -0.356 | 0.699 | 0.161 |
+| fred_md | 3 | bic | 3 | 0.182 | 0.182 | 0.451 | -0.434 | 0.7 | 0.322 |
+| fred_md | 3 | 6 | 6 | 0.232 | 0.232 | 0.549 | -0.255 | 0.714 | 0.322 |
+| fred_md | 3 | 13 | 13 | 0.173 | 0.173 | 0.387 | -0.28 | 0.74 | 0.322 |
+| fred_md | 5 | bic | 2 | 0.131 | 0.121 | -0.015 | -0.576 | 0.462 | 0.392 |
+| fred_md | 5 | 6 | 6 | 0.077 | 0.06 | -0.137 | -0.532 | 0.484 | 0.392 |
+| fred_md | 5 | 13 | 13 | 0.178 | 0.178 | 0.047 | -0.39 | 0.505 | 0.392 |
+| fred_md | 7 | bic | 2 | 0.074 | 0.012 | -0.283 | -0.555 | 0.24 | 0.416 |
+| fred_md | 7 | 6 | 6 | 0.061 | 0.002 | -0.275 | -0.495 | 0.259 | 0.416 |
+| fred_md | 7 | 13 | 13 | 0.077 | 0.057 | -0.149 | -0.257 | 0.28 | 0.416 |
 
