@@ -103,3 +103,12 @@ All prose (README, write-up, dashboard text) follows Emil's ai-writing-tells rul
 5. Transformations, the slow/fast classification (housing and orders in particular) and the proxy variables are to be checked against BBE's data appendix, with differences listed rather than changed silently. Open: the paper did not reach the session, so this check has not been done.
 6. Reading the FRED-MD file links from the St. Louis Fed research page, instead of the retired files.stlouisfed.org path, is accepted.
 7. The Phase 1 write-up states that the switch away from FRED-MD tcodes was made to match BBE and shows the shock-share diagnostic as the reason.
+
+### 2026-12-18: Phase 1 review against the BBE paper
+
+1. Checked against the Federal Reserve working paper version (FEDS 2004-03, revised December 2003): Appendix B, Figures 1 and 3, Table 1. The QJE version has not been checked. Differences in transformations, slow/fast classification, plotted variables and method are listed in `reports/us_bbe_phase1.md` and not changed, with the one exception in point 2.
+2. Total reserves count as money, which agrees with BBE. The S&P dividend yield moves to levels: the earlier agreement to keep it in first differences was conditional on the appendix, and BBE's appendix has it in levels (FSDXP, code 1).
+3. Every plotted variable gets its R2 on the factors and the funds rate, reported next to BBE's Table 1, and panels below 0.2 are marked in the figures.
+4. Consumer sentiment stays plotted, marked as outside the factor panel with its shorter loading sample. The runner now refuses to plot a variable outside the factor panel unless the config gives a reason.
+5. The write-up keeps the wording that matching BBE was the target set before any estimation, while the switch away from FRED-MD tcodes was made after the first run.
+6. Crops of the paper's figures and the PDF stay out of the repository, which is public; `src/models/compare_bbe_figure.py` rebuilds the side-by-side locally from a copy of the paper.
