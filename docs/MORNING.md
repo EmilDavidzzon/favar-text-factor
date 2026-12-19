@@ -13,7 +13,7 @@ Written by the unattended run on the night of 18 to 19 December 2026, following 
 | T4 text factor and validation | done: 5955 BIS speeches scored; 150 validation labels | `data/scores/`, `reports/results/text_validation.json` |
 | T5 FAVAR plus text | done: Sweden and US, both orderings | `reports/results/text_favar_*` |
 | T6 preregistration and forecasts | done: preregistration committed as e7ffea9 before the run; Sweden 165 origins, US 323 vintages | `config/preregistration.yaml`, `reports/results/tab_fc_*` |
-| T7 report | done as a draft: 42 pages, compiles locally; results section generated; discussion and conclusion are placeholders for you | `report/`, `report/report.pdf` |
+| T7 report | done as a draft: 43 pages, compiles locally; results section generated; discussion and conclusion are placeholders for you | `report/`, `report/report.pdf` |
 | T8 automation | written, not yet run in GitHub Actions | `.github/workflows/daily.yml`, `src/automation/daily.py`, `live/` |
 | T9 dashboard | done, reads committed JSON; checked in a local browser | `site/` |
 | T10 independent check and handover | see the section on the check below | this file |
@@ -70,7 +70,7 @@ Bug fixes after the preregistration, each logged with what moved: duplicate spee
 
 - The main Swedish VAR has a largest root of 1.016, so its responses grow over the 48 months instead of dying out; the post-2015 sub-sample has a root of 1.18. Output and CPIF rise after the 2-year yield shock in the main run, unlike the Riksbank's own proxy-VAR results (WP 445), while the krona appreciates as there. The responses change a lot with the indicator and the sample.
 - The 2-year yield as indicator mixes policy with term premia and foreign rates; the euro area block removes only part of that.
-- The hawkishness dictionary is our own word list; FINBERT_VALIDATION_SENTENCE
+- The hawkishness dictionary is our own word list. Against the 150 labels its rank correlation is 0.32 (AUC 0.81 for hawkish against dovish speeches); FinBERT tone is essentially unrelated to the labels (0.03), which fits its being financial sentiment rather than a policy stance. The speech factors barely change the identified shocks (correlation 0.95 in Sweden, 0.99 in the US) and do not improve the forecasts in a way the tests can detect.
 - Swedish forecasts use final-vintage data.
 - All choices after the Phase 2 checkpoint were made by rule, without your review.
 
