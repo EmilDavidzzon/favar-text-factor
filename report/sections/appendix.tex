@@ -18,6 +18,7 @@ The repository contains the code, configuration, result files and this report's 
 \item \texttt{python -m src.fetch.sweden}, \texttt{python -m src.fetch.euro\_area}, \texttt{python -m src.panel.run\_sweden\_panel} (panels).
 \item \texttt{python -m src.models.run\_sweden\_favar} (Swedish FAVAR and robustness runs).
 \item \texttt{python -m src.text.run\_text} and \texttt{python -m src.text.validate} (speech scores and validation).
+\item \texttt{python -m src.text.validity} (policy and market tests of the scores); \texttt{python -m src.text.label\_sample} draws the second label sample and writes its excerpts, which are not stored; \texttt{python -m src.text.agreement} compares human labels, once filled in, with the Claude labels.
 \item \texttt{python -m src.models.run\_text\_favar} (FAVAR with speech factors).
 \item \texttt{python -m src.eval.run\_forecasts --country sweden} and \texttt{--country us}, then \texttt{python -m src.eval.evaluate} (forecast comparison).
 \item \texttt{python -m src.report.generate} and \texttt{make} in \texttt{report/}.

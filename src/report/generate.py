@@ -192,19 +192,81 @@ def text() -> None:
     v = json.loads((RES / "text_validation.json").read_text())
     rows = []
     for score, lab in (("hawk", "dictionary hawkishness"), ("tone", "FinBERT tone")):
-        if score in v:
-            r = v[score]
-            rows.append({"score": lab, "n": r["n"], "Spearman": r["spearman"], "p": r["spearman_p"],
-                         "mean, dovish": r["mean_by_label"].get("dovish"), "mean, neutral": r["mean_by_label"].get("neutral"),
-                         "mean, hawkish": r["mean_by_label"].get("hawkish"), "AUC hawk vs dove": r["auc_hawkish_vs_dovish"],
-                         "tercile agreement": r["exact_agreement_terciles"]})
+        for key, which in (("", "first 150 (first run)"), ("_second150", "new 150 (second run)"), ("_300", "all 300")):
+            if score + key in v:
+                r = v[score + key]
+                rows.append({"score": lab, "labels": which, "n": r["n"], "Spearman": r["spearman"], "p": r["spearman_p"],
+                             "mean, dovish": r["mean_by_label"].get("dovish"), "mean, neutral": r["mean_by_label"].get("neutral"),
+                             "mean, hawkish": r["mean_by_label"].get("hawkish"), "AUC hawk vs dove": r["auc_hawkish_vs_dovish"],
+                             "tercile agreement": r["exact_agreement_terciles"]})
+    l3 = v.get("labels_300", v["labels"])
     table(pd.DataFrame(rows), GEN / "tab_text_validation.tex",
-          "Agreement of the speech scores with 150 labels made by Claude in the build session from text excerpts (not human labels). "
-          f"Labels: {v['labels'].get('hawkish', 0)} hawkish, {v['labels'].get('neutral', 0)} neutral, {v['labels'].get('dovish', 0)} dovish. "
-          "Tercile agreement uses the corpus terciles of each score; no threshold was tuned on the labels.", "tab:textval", "lrrrrrrrr", r"\scriptsize")
+          "Agreement of the speech scores with labels made by Claude from text excerpts, not by human annotators. "
+          f"All 300 labels: {l3.get('hawkish', 0)} hawkish, {l3.get('neutral', 0)} neutral, {l3.get('dovish', 0)} dovish. "
+          "Tercile agreement uses the corpus terciles of each score; no threshold was tuned on the labels.", "tab:textval", "llrrrrrrrr", r"\scriptsize")
     mac("hawkSpearman", v["hawk"]["spearman"]); mac("hawkAuc", v["hawk"]["auc_hawkish_vs_dovish"])
     if "tone" in v:
         mac("toneSpearman", v["tone"]["spearman"]); mac("toneAuc", v["tone"]["auc_hawkish_vs_dovish"])
+    if "hawk_300" in v:
+        mac("hawkSpearmanAll", v["hawk_300"]["spearman"]); mac("toneSpearmanAll", v["tone_300"]["spearman"])
+        mac("toneSpearmanAllP", v["tone_300"]["spearman_p"]); mac("hawkAucAll", v["hawk_300"]["auc_hawkish_vs_dovish"])
+    if "second_pass" in v:
+        sp = v["second_pass"]
+        mac("labelKappa", sp["kappa"]); mac("labelAgree", round(100 * sp["agreement"]), "{}\\%"); mac("labelKappaN", sp["n"])
+        t = sp["table"]
+        kt = pd.DataFrame([{"first pass": r, **{f"second pass: {c}": t[r][c] for c in ("dovish", "neutral", "hawkish")}} for r in ("dovish", "neutral", "hawkish")])
+        table(kt, GEN / "tab_text_kappa.tex", f"Two Claude passes over the same {sp['n']} excerpts. Agreement {sp['agreement']:.2f}, Cohen's kappa {sp['kappa']:.2f} (linearly weighted {sp['kappa_linear']:.2f}). This measures consistency between two passes of the same kind of labeller, not correctness.", "tab:textkappa", "lrrr")
+    pv = RES / "text_policy_validity.json"
+    if pv.exists():
+        pol = json.loads(pv.read_text())
+        names = {"riksbank": "Riksbank", "ecb": "ECB", "fed": "Federal Reserve", "pooled": "pooled"}
+        rows = []
+        for inst in ("riksbank", "ecb", "fed", "pooled"):
+            r = pol[inst]; nd = r["next_decisions"]
+            for sc, lab in (("hawk", "hawkishness"), ("tone", "tone")):
+                ol = r[sc]["ordered_logit"]
+                rows.append({"institution": names[inst], "score": lab, "months": r["n_months"],
+                             "cut/hold/hike": f"{nd.get('cut', 0)}/{nd.get('hold', 0)}/{nd.get('hike', 0)}",
+                             "AUC hike vs cut": r[sc]["auc"]["hike_vs_cut"], "AUC hike vs rest": r[sc]["auc"]["hike_vs_rest"],
+                             "AUC cut vs rest": r[sc]["auc"]["cut_vs_rest"],
+                             "logit coef. (s.e.)": f"{ol['coef']:.2f} ({ol['se']:.2f})" if "coef" in ol else "n/a",
+                             "p": ol.get("p", "")})
+        mt = pol["riksbank_meetings"]; nd = mt["next_decisions"]
+        for sc, lab in (("hawk", "hawkishness"), ("tone", "tone")):
+            rows.append({"institution": "Riksbank, meeting dates", "score": lab, "months": f"{mt['n_speeches']} speeches",
+                         "cut/hold/hike": f"{nd.get('cut', 0)}/{nd.get('hold', 0)}/{nd.get('hike', 0)}",
+                         "AUC hike vs cut": mt[sc]["hike_vs_cut"], "AUC hike vs rest": mt[sc]["hike_vs_rest"], "AUC cut vs rest": mt[sc]["cut_vs_rest"],
+                         "logit coef. (s.e.)": "", "p": ""})
+        table(pd.DataFrame(rows), GEN / "tab_text_policy.tex",
+              "Policy validity: the score of the month's speeches and the institution's next policy decision (change in the policy rate from the end of the month to the end of the next month; hike or cut if at least 5 basis points). AUC 0.5 means no information. Ordered logit of the next decision on the standardised score, controlling for the decision in the speech month (pooled: also institution dummies). Last rows: Riksbank speeches against the next announcement in the Riksbank's event database.",
+              "tab:textpolicy", "llllrrrlr", r"\scriptsize")
+        for inst in ("riksbank", "ecb", "fed", "pooled"):
+            tag = {"riksbank": "Rb", "ecb": "Ecb", "fed": "Fed", "pooled": "Pool"}[inst]
+            mac("polAuc" + tag, pol[inst]["hawk"]["auc"]["hike_vs_cut"]); mac("polToneAuc" + tag, pol[inst]["tone"]["auc"]["hike_vs_cut"])
+            mac("polP" + tag, pol[inst]["hawk"]["ordered_logit"].get("p")); mac("polCoef" + tag, pol[inst]["hawk"]["ordered_logit"].get("coef"))
+        mac("polAucRbMeet", pol["riksbank_meetings"]["hawk"]["hike_vs_cut"])
+        cf = pd.read_csv(RES / "text_policy_confusion.csv")
+        cf = cf[cf.score == "hawk"].copy()
+        cf["institution"] = cf.institution.map(names)
+        cf = cf[["institution", "next decision", "cut", "hold", "hike"]].rename(columns={"cut": "predicted cut", "hold": "predicted hold", "hike": "predicted hike"})
+        table(cf, GEN / "tab_text_policy_conf.tex", "Dictionary hawkishness, confusion table: the institution's score terciles (over its months with speeches) predict cut, hold and hike; rows are the actual next decision. Months.", "tab:textpolconf", "llrrr", r"\scriptsize")
+    mv = RES / "text_market_validity.json"
+    if mv.exists():
+        mk = json.loads(mv.read_text())
+        names = {"riksbank": "Sweden", "ecb": "euro area", "fed": "US"}
+        rows = []
+        for inst in ("riksbank", "ecb", "fed"):
+            for sc, lab in (("hawk", "hawkishness"), ("tone", "tone")):
+                mo = mk[inst]["monthly"][sc]; da = mk[inst]["speech_day"]["all"][sc]; ds = mk[inst]["speech_day"]["with_signal"][sc]
+                rows.append({"yield": names[inst], "score": lab,
+                             "month: n": mo["n"], "month: Spearman (p)": f"{mo['spearman']:.2f} ({mo['spearman_p']:.2f})",
+                             "speech day: n": da["n"], "speech day: Spearman (p)": f"{da['spearman']:.2f} ({da['spearman_p']:.2f})",
+                             "with signal: n": ds["n"], "with signal: Spearman (p)": f"{ds['spearman']:.2f} ({ds['spearman_p']:.2f})"})
+        table(pd.DataFrame(rows), GEN / "tab_text_market.tex",
+              "Market validity: rank correlation of the speech score with the change in the institution's 2-year government yield, over the speech month (monthly score) and from the trading day before to the trading day after the speech (speech score). With signal: speeches with at least one hawkish or dovish match. Euro area yields start in September 2004.",
+              "tab:textmarket", "llrlrlrl", r"\scriptsize")
+        mac("mktEcbMonth", mk["ecb"]["monthly"]["hawk"]["spearman"]); mac("mktEcbMonthP", mk["ecb"]["monthly"]["hawk"]["spearman_p"])
+        mac("mktRbMonth", mk["riksbank"]["monthly"]["hawk"]["spearman"]); mac("mktFedMonth", mk["fed"]["monthly"]["hawk"]["spearman"])
     m = pd.read_csv(SCORES / "monthly_factors.csv", parse_dates=["month"])
     fig, axes = plt.subplots(3, 1, figsize=(11, 7.5), sharex=True)
     for ax, (inst, col) in zip(axes, (("riksbank", BLUE), ("ecb", ORANGE), ("fed", AQUA))):

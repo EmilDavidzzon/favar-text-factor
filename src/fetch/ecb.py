@@ -43,7 +43,8 @@ def _get(url: str, params: dict) -> requests.Response:
     raise EcbError(f"ECB {url} failed: HTTP {r.status_code}")
 
 
-def fetch_series(series: str, today: dt.date | None = None, raw_root=RAW_ROOT) -> pd.Series:
+def fetch_series(series: str, today: dt.date | None = None, raw_root=RAW_ROOT, daily: bool = False) -> pd.Series:
+    """Monthly series; daily series are averaged by month unless daily=True."""
     today = today or dt.date.today()
     fname = series.replace("/", "__") + ".csv"
     cached = cached_today(SOURCE, fname, today, raw_root=raw_root)
@@ -62,7 +63,10 @@ def fetch_series(series: str, today: dt.date | None = None, raw_root=RAW_ROOT) -
     v = pd.to_numeric(df["OBS_VALUE"], errors="coerce").to_numpy()
     if t.str.match(r"^\d{4}-\d{2}$").all():
         return pd.Series(v, index=pd.DatetimeIndex(pd.to_datetime(t, format="%Y-%m")), name=series).sort_index()
-    daily = pd.Series(v, index=pd.DatetimeIndex(pd.to_datetime(t)), name=series).sort_index()
+    obs = pd.Series(v, index=pd.DatetimeIndex(pd.to_datetime(t)), name=series).sort_index()
+    if daily:
+        return obs
+    daily = obs
     cur = pd.Timestamp(today).to_period("M")
     daily = daily[daily.index.to_period("M") < cur]
     m = daily.groupby(daily.index.to_period("M")).mean()

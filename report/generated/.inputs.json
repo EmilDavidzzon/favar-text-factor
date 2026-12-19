@@ -33,12 +33,16 @@
  "reports/results/text_favar_irf.csv": "9ea4bab65ff18cf8fa48ca8b00170b23b732ff90b1dfbd1616d2ef32f6421ca1",
  "reports/results/text_favar_meta.json": "93164808c76a21393e82ec12fdee8ab4e5e942fa4b6fdd461a5d112e6af46597",
  "reports/results/text_favar_shock_comparison.csv": "3362c7dc080d49444a97b7c515bb84272a4efd798e623687cce8d20be4f45a6c",
- "reports/results/text_validation.json": "598c98d7f404fd2d02dbbe4130879b3154d57d2f08fc19d18e01b67cfdfd8605",
- "reports/results/text_validation_confusion.csv": "ae530435cb36a5cacb6da4c86cfa9bd9705b9eebc4767669b59ac983c8f8845b",
+ "reports/results/text_market_validity.json": "7e675e090d6e511f367c867c218c4dab8fdfc4fc3fe524f13d20dea70b9f6ea6",
+ "reports/results/text_policy_confusion.csv": "bbdd226b5cf6a6db11aa6e18a6c57fda46b235750856a606c69c7046e1c3ba94",
+ "reports/results/text_policy_validity.json": "9aa543957b363f728b16aab582e96cf86b7d1884834d308febed7caee88fd280",
+ "reports/results/text_validation.json": "59ca15ccc555f13dc4cd45829e6b8ceb5b71e95a97af2438a12e3275560ccbe3",
+ "reports/results/text_validation_confusion.csv": "0c98dbc58f6d28211de836604e4df7a8c0f57552d51e515a42015901ec26264c",
  "reports/results/us_bbe_grid.csv": "4d3c532dd95951c4b999aee90564143d70d7b4376bb815bd2961a7f8a43c3aad",
  "reports/results/us_bbe_irfs.csv": "ff1bb9aad12a03c61a4584211fda372ce095d492fc1a696f66d8e9094338d6a9",
  "reports/results/us_bbe_meta.json": "c2caf623791d12ff83bd95e0a6fdb8889f7d0e06fa03cbec573ef1a7da468960",
  "reports/results/us_bbe_r2.csv": "571436d99f4255aa5d4d4126c71744a062fab33c902afad4732d5290f5a55d88",
  "reports/results/us_extension_irfs.csv": "08ac206fa5715e38ffd5c084b16374502d869a09f2d74a25220dec818f5fe8b5",
- "reports/results/us_extension_meta.json": "44ebc903f91cbf033025acda962c4df4b78565c330d3ea491eb7bbb3264e2216"
+ "reports/results/us_extension_meta.json": "44ebc903f91cbf033025acda962c4df4b78565c330d3ea491eb7bbb3264e2216",
+ "__selected__": "cand_b_policy_rate"
 }

@@ -1,0 +1,174 @@
+{
+  "riksbank": {
+    "n_months": 227,
+    "sample": [
+      "1998-04",
+      "2026-09"
+    ],
+    "next_decisions": {
+      "cut": 25,
+      "hold": 172,
+      "hike": 30
+    },
+    "hawk": {
+      "auc": {
+        "hike_vs_cut": 0.733,
+        "hike_vs_rest": 0.608,
+        "cut_vs_rest": 0.646
+      },
+      "ordered_logit": {
+        "coef": 0.363,
+        "se": 0.158,
+        "p": 0.0219,
+        "n": 227
+      }
+    },
+    "tone": {
+      "auc": {
+        "hike_vs_cut": 0.637,
+        "hike_vs_rest": 0.585,
+        "cut_vs_rest": 0.571
+      },
+      "ordered_logit": {
+        "coef": 0.244,
+        "se": 0.15,
+        "p": 0.1043,
+        "n": 227
+      }
+    }
+  },
+  "ecb": {
+    "n_months": 328,
+    "sample": [
+      "1999-02",
+      "2026-09"
+    ],
+    "next_decisions": {
+      "cut": 29,
+      "hold": 270,
+      "hike": 29
+    },
+    "hawk": {
+      "auc": {
+        "hike_vs_cut": 0.855,
+        "hike_vs_rest": 0.791,
+        "cut_vs_rest": 0.567
+      },
+      "ordered_logit": {
+        "coef": 0.502,
+        "se": 0.158,
+        "p": 0.0015,
+        "n": 328
+      }
+    },
+    "tone": {
+      "auc": {
+        "hike_vs_cut": 0.688,
+        "hike_vs_rest": 0.555,
+        "cut_vs_rest": 0.67
+      },
+      "ordered_logit": {
+        "coef": 0.263,
+        "se": 0.143,
+        "p": 0.0668,
+        "n": 328
+      }
+    }
+  },
+  "fed": {
+    "n_months": 355,
+    "sample": [
+      "1996-12",
+      "2026-08"
+    ],
+    "next_decisions": {
+      "cut": 33,
+      "hold": 277,
+      "hike": 45
+    },
+    "hawk": {
+      "auc": {
+        "hike_vs_cut": 0.619,
+        "hike_vs_rest": 0.642,
+        "cut_vs_rest": 0.499
+      },
+      "ordered_logit": {
+        "coef": 0.186,
+        "se": 0.137,
+        "p": 0.1755,
+        "n": 355
+      }
+    },
+    "tone": {
+      "auc": {
+        "hike_vs_cut": 0.613,
+        "hike_vs_rest": 0.564,
+        "cut_vs_rest": 0.567
+      },
+      "ordered_logit": {
+        "coef": 0.149,
+        "se": 0.13,
+        "p": 0.2533,
+        "n": 355
+      }
+    }
+  },
+  "pooled": {
+    "n_months": 910,
+    "sample": [
+      "1996-12",
+      "2026-09"
+    ],
+    "next_decisions": {
+      "cut": 87,
+      "hold": 719,
+      "hike": 104
+    },
+    "hawk": {
+      "auc": {
+        "hike_vs_cut": 0.717,
+        "hike_vs_rest": 0.675,
+        "cut_vs_rest": 0.565
+      },
+      "ordered_logit": {
+        "coef": 0.316,
+        "se": 0.086,
+        "p": 0.0002,
+        "n": 910
+      }
+    },
+    "tone": {
+      "auc": {
+        "hike_vs_cut": 0.656,
+        "hike_vs_rest": 0.571,
+        "cut_vs_rest": 0.601
+      },
+      "ordered_logit": {
+        "coef": 0.215,
+        "se": 0.081,
+        "p": 0.0078,
+        "n": 910
+      }
+    }
+  },
+  "riksbank_meetings": {
+    "n_speeches": 338,
+    "announcements": 155,
+    "next_decisions": {
+      "cut": 48,
+      "hold": 191,
+      "hike": 99
+    },
+    "hawk": {
+      "hike_vs_cut": 0.76,
+      "hike_vs_rest": 0.672,
+      "cut_vs_rest": 0.656
+    },
+    "tone": {
+      "hike_vs_cut": 0.657,
+      "hike_vs_rest": 0.619,
+      "cut_vs_rest": 0.573
+    }
+  },
+  "definition": "next decision: change in the policy rate from the end of month t to the end of month t+1; hike if >= 0.05 pp, cut if <= -0.05 pp; score: mean over the month's speeches"
+}

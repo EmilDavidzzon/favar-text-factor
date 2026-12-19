@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T09:49:46Z
+heartbeat: 2026-12-19T09:52:01Z
 run_id: run-20261219T0944Z
 next_step: F2: build the second label sample and excerpts (src/text/label_sample.py), label with subagents, then policy and market tests
 
@@ -96,3 +96,5 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:46:41Z run-20261219T0944Z: F2 tests written to the decisions log before any test was run; F1: daily job re-applies the stability rule and runs the local projections
 - 2026-12-19T09:48:38Z run-20261219T0944Z: F2: second label sample (150), second-pass sample (100), labelling instructions and human-label template committed; labelling started
 - 2026-12-19T09:49:46Z run-20261219T0944Z: F2: 150 new labels and the 100-speech second pass committed before any comparison with scores
+- 2026-12-19T09:52:01Z run-20261219T0944Z: F2: policy and market tests run; 300 labels and kappa computed; report tables and text added
+- 2026-12-19T09:52:01Z run-20261219T0944Z: F2: tests of the speech scores (policy, market, 300 labels, second-pass kappa) with report tables
