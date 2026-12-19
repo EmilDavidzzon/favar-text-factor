@@ -52,11 +52,11 @@ def table(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str |
     if len(df) > 35:   # too long for one float: break across pages
         longtable(df, path, caption, label, colspec)
         return
-    lines = [r"\begin{table}[H]", r"\centering", fontsize, rf"\begin{{tabular}}{{{colspec}}}", r"\toprule",
+    lines = [r"\begin{table}[H]", r"\centering", fontsize, r"\begin{adjustbox}{max width=\linewidth}", rf"\begin{{tabular}}{{{colspec}}}", r"\toprule",
              " & ".join(tex_escape(c) for c in cols) + r" \\", r"\midrule"]
     for _, r in df.iterrows():
         lines.append(" & ".join(tex_escape(v) for v in r.to_list()) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", rf"\caption{{{caption}}}", rf"\label{{{label}}}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}", rf"\caption{{{caption}}}", rf"\label{{{label}}}", r"\end{table}"]
     path.write_text("\n".join(lines) + "\n")
 
 
@@ -99,7 +99,7 @@ def us_replication() -> None:
     figure_file(FIG / "us_bbe_main.png", "us_bbe_main.png", "US, 1959:03 to 2001:08: responses to a 25 bp funds rate shock, main specification (K = 3, 13 lags, 90\\% bands, 500 draws).", "usmain")
     figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure 1 of the FEDS 2004-03 working paper (the paper's figure itself is not reproduced here).", "uslayout")
     figure_file(FIG / "us_price_puzzle.png", "us_price_puzzle.png", "US: CPI response across specifications.", "uspp")
-    figure_file(FIG / "gibbs_vs_two_step.png", "gibbs_vs_two_step.png", "One-step Bayesian FAVAR (Gibbs sampling, BBE's prior on the idiosyncratic variances) against the two-step estimates.", "gibbs")
+    figure_file(FIG / "gibbs_vs_two_step.png", "gibbs_vs_two_step.png", "One-step Bayesian FAVAR (Gibbs sampling, BBE's prior on the idiosyncratic variances) against the two-step estimates. Sweden: the main specification (policy rate) without the foreign block, against the two-step run without it.", "gibbs")
     ext = RES / "us_extension_meta.json"
     if ext.exists():
         em = json.loads(ext.read_text())
@@ -117,16 +117,38 @@ def sweden() -> None:
     mac("seTrob", fz["panel_2005_shape"][0]); mac("seNrob", fz["panel_2005_shape"][1])
     meta = json.loads((RES / "sweden_favar_meta.json").read_text())
     rows = []
+    selected = meta["main"].get("selected_candidate")
     for k, v in meta.items():
-        rows.append({"run": k, "indicator": v["indicator"], "foreign indicator": v["foreign_indicator"] or "none",
+        if k == selected:   # same run as "main"
+            continue
+        rows.append({"run": k + (f" (= {v['selected_candidate']})" if k == "main" else ""), "indicator": v["indicator"],
+                     "identification": "instrument" if v.get("identification", "recursive") != "recursive" else "recursive",
                      "sample": f"{v['sample'][0]} to {v['sample'][1]}", "T": v["T"], "N (SE+EA)": f"{v['N_domestic']}+{v['N_foreign']}",
-                     "K": v["K"], "lags": v["p"], "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}",
-                     "draws root$\\geq$1": f"{v['draws_max_root_above_1']:.2f}"})
+                     "K": v["K"], "lags": v["p"], "max root": f"{v['point_max_root']:.3f}",
+                     "stable": "yes" if v["point_max_root"] < 1 else "no",
+                     "draws root>=1": f"{v['draws_max_root_above_1']:.2f}"})
     df = pd.DataFrame(rows)
-    df.columns = [c.replace("$\\geq$", ">=") for c in df.columns]
-    table(df, GEN / "tab_se_specs.tex", "Swedish FAVAR runs. Shock share: share of the indicator's VAR innovation variance that is its own Cholesky shock. Max root: largest companion root of the point estimate; last column: share of bootstrap draws with a root of at least 1.", "tab:sespecs", "lllllrrrrrr", r"\scriptsize")
+    table(df, GEN / "tab_se_specs.tex", "Swedish FAVAR runs. Max root: largest companion root of the point estimate; stable: below 1, the condition for a main result (decisions log, 19 December 2026); last column: share of bootstrap draws with a root of at least 1. Runs that are not stable are reported, but their responses do not die out and are not valid as estimates of a policy shock's effects.", "tab:sespecs", "lllllrrrrll", r"\scriptsize")
     m = meta["main"]
     mac("seMaxRoot", m["point_max_root"]); mac("seShockShare", m["policy_shock_share"]); mac("seLags", m["p"])
+    first = meta["first_main_gvb2y"]
+    mac("seFirstRoot", first["point_max_root"])
+    sel = json.loads((RES / "sweden_favar_selection.json").read_text())
+    names = {"cand_a_proxy": "(a) proxy FAVAR, 2-year yield", "cand_b_policy_rate": "(b) policy rate",
+             "cand_c_gvb2y_pre2015": "(c) 2-year yield to 2014-12", "cand_d_gvb2y_p4": "(d) 2-year yield, 4 lags"}
+    srows = [{"candidate": names.get(c["candidate"], c["candidate"]), "largest root": f"{c['largest_root']:.4f}",
+              "passes": "yes" if c["passes"] else "no",
+              "first-stage F": f"{c['first_stage_F']:.1f}" if "first_stage_F" in c else "",
+              "role": "main result" if c["role"] == "main" else "robustness (fails the rule)"} for c in sel["candidates"]]
+    srows += [{"candidate": names.get(n, n), "largest root": "", "passes": "", "first-stage F": "", "role": "not run (an earlier candidate passed)"}
+              for n in sel["not_run"]]
+    table(pd.DataFrame(srows), GEN / "tab_se_selection.tex", "Choice of the main Swedish result under the stability rule: candidates in their fixed order; the first with a largest root below 1 is the main result. The first-stage F is for the indicator's VAR residual on the instrument.", "tab:sesel", "llllp{4.4cm}")
+    cand = {c["candidate"]: c for c in sel["candidates"]}
+    if "cand_a_proxy" in cand:
+        mac("seProxyF", f"{cand['cand_a_proxy']['first_stage_F']:.1f}")
+        mac("seProxyRoot", cand["cand_a_proxy"]["largest_root"])
+    ind_label = {"POLICY_RATE": "the policy rate", "GVB_2Y": "the 2-year government bond yield"}.get(m["indicator"], m["indicator"])
+    mac("seMainIndicator", ind_label)
     mac("seBaiNg", m["bai_ng_domestic"].get("IC_p2")); mac("seBaiNgF", m["bai_ng_foreign"].get("IC_p2"))
     ext = pd.read_csv(RES / "sweden_favar_wp445_check.csv")
     ext["agrees"] = ext.agrees.map({True: "yes", False: "no"}); ext["band_excludes_zero"] = ext.band_excludes_zero.map({True: "yes", False: "no"})
@@ -139,17 +161,25 @@ def sweden() -> None:
     pol = pol[keep]
     pol["passes"] = pol.passes.map({True: "yes", False: "no"})
     table(pol, GEN / "tab_policy_rule.tex", "Policy indicator test (RUNBOOK section 5): coverage of 2001-02 to 2026-09 and share of months with a non-zero change in 2015-02 to 2022-04. The first candidate that passes is the indicator.", "tab:polrule", "lllllll", r"\scriptsize")
-    figure_file(FIG / "sweden_favar_main.png", "sweden_favar_main.png", "Sweden: responses to a 25 bp shock to the 2-year government bond yield, main run.", "semain")
-    for i, t in ((1, "factors and lags"), (2, "policy indicator and sample"), (3, "foreign block")):
+    figure_file(FIG / "sweden_favar_main.png", "sweden_favar_main.png", f"Sweden: responses to a 25 bp shock to {ind_label}, main run (selected under the stability rule).", "semain")
+    for i, t in ((1, "factors and lags"), (2, "12-month T-bill as indicator, and the sample from 2005"), (3, "foreign block"),
+                 (4, "runs that fail the stability rule (the first main run with the 2-year yield, and the proxy FAVAR); their responses do not die out and are shown only as a diagnosis")):
         figure_file(FIG / f"sweden_favar_robustness{i}.png", f"sweden_favar_robustness{i}.png", f"Sweden, robustness: {t}.", f"serob{i}")
+    lpm = RES / "sweden_lp_meta.json"
+    if lpm.exists():
+        figure_file(FIG / "sweden_lp_main.png", "sweden_lp_main.png", f"Sweden: local projections with the main identification ({ind_label} ordered last) against the main FAVAR.", "selpmain")
+        figure_file(FIG / "sweden_lp_gvb2y.png", "sweden_lp_gvb2y.png", "Sweden, 2-year yield as indicator: local projections, recursive and with the Riksbank's 2-year swap surprises as instrument, against the explosive first main run.", "selpgvb")
     figure_file(FIG / "sweden_policy_indicators.png", "sweden_policy_indicators.png", "Policy indicator candidates.", "sepol")
     sub = RES / "sweden_favar_subsample_meta.json"
     if sub.exists():
         sm = json.loads(sub.read_text())
+        if "post2015" in sm:
+            mac("seSubPostRoot", f"{sm['post2015']['point_max_root']:.2f}")
         rows = [{"run": k, "sample": f"{v['sample'][0]} to {v['sample'][1]}", "T": v["T"], "lags": v["p"],
-                 "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}"} for k, v in sm.items()]
-        table(pd.DataFrame(rows), GEN / "tab_se_subsample.tex", "Swedish main specification estimated on 2001-02 to 2014-12 and 2015-01 to 2026-09; the policy rate went below zero in February 2015.", "tab:sesub", "llrrrr")
-        figure_file(FIG / "sweden_favar_subsample.png", "sweden_favar_subsample.png", "Sweden: main specification on sub-samples before and after 2015 (point estimates) against the full-sample main run.", "sesub")
+                 "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}",
+                 "stable": "yes" if v["point_max_root"] < 1 else "no"} for k, v in sm.items()]
+        table(pd.DataFrame(rows), GEN / "tab_se_subsample.tex", "The first main specification (2-year yield, 6 lags) estimated on 2001-02 to 2014-12 and 2015-01 to 2026-09; the policy rate went below zero in February 2015.", "tab:sesub", "llrrrrl")
+        figure_file(FIG / "sweden_favar_subsample.png", "sweden_favar_subsample.png", "Sweden, 2-year yield as indicator: sub-samples before and after 2015 (point estimates) against the full-sample first main run. The post-2015 VAR is explosive.", "sesub")
 
 
 # ------------------------------------------------------------------------------------ text
@@ -221,7 +251,7 @@ def forecasts() -> None:
 
 def longtable(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str) -> None:
     head = " & ".join(tex_escape(c) for c in df.columns) + r" \\"
-    lines = [r"{\scriptsize", rf"\begin{{longtable}}{{{colspec}}}", rf"\caption{{{caption}}}\label{{{label}}}\\", r"\toprule", head,
+    lines = [r"{\scriptsize\setlength{\tabcolsep}{3pt}", rf"\begin{{longtable}}{{{colspec}}}", rf"\caption{{{caption}}}\label{{{label}}}\\", r"\toprule", head,
              r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
     for _, r in df.iterrows():
         lines.append(" & ".join(tex_escape(v) for v in r.to_list()) + r" \\")
@@ -243,7 +273,7 @@ def appendix() -> None:
     m["in panel"] = np.where(m.in_panel, "yes", np.where(m.id == "GVB_2Y", "indicator", "no"))
     t = m[["id", "label", "group", "source", "tcode", "SA", "speed", "first_obs", "in panel"]]
     t.columns = ["id", "series", "group", "source", "tcode", "SA", "speed", "first", "in panel"]
-    longtable(t, GEN / "app_series_sweden.tex", "Swedish series. Groups: 1 output, 2 labour, 3 housing, 4 consumption, orders and trade, 5 money and credit, 6 rates and exchange rates, 7 prices, 8 stock market, 9 surveys.", "tab:seseries", "llrlrllll")
+    longtable(t, GEN / "app_series_sweden.tex", "Swedish series. Groups: 1 output, 2 labour, 3 housing, 4 consumption, orders and trade, 5 money and credit, 6 rates and exchange rates, 7 prices, 8 stock market, 9 surveys.", "tab:seseries", "lp{4cm}rp{1.4cm}rp{1.6cm}llp{1.6cm}")
     e = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())["series"]
     et = pd.DataFrame([{"id": x["id"], "series": x["label"], "source": x["source"], "tcode": x["tcode"], "speed": x["speed"]} for x in e])
     longtable(et, GEN / "app_series_ea.tex", "Euro area series for the foreign block.", "tab:easeries", "lllrl")

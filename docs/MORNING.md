@@ -2,6 +2,38 @@
 
 Written by the unattended run on the night of 18 to 19 December 2026, following `docs/RUNBOOK.md`. Everything is on the branch `claude/overnight-build`; the pull request to `main` is listed at the end. Nothing here was reviewed by you yet.
 
+## Changes on 19 December 2026 (stability rule)
+
+Made on your instruction after the overnight run. The full entry is in the decisions log of `docs/SPEC.md` (2026-12-19); it was written before any new response was computed.
+
+- **Rule.** A structural VAR counts as a main result only if the largest root of its point estimate is below 1. The log says that the rule was added after the first run, and why.
+- **High-frequency data.** The Riksbank's event study database, published with WP 445, downloads from riksbank.se. It covers 289 announcements from 2004-08 to 2025-11 and holds swap-rate surprises, not the paper's target and path factors. The instrument is the monthly sum of the 2-year swap surprises (`src/fetch/riksbank_events.py`).
+- **Selection** (`reports/results/sweden_favar_selection.json`; report, Table 3):
+  - (a) The proxy FAVAR has a root of 1.016 and fails. Its reduced form is the same as the first run's; the log said this before (a) was run. Its instrument is weak, with a first-stage F of 5.3.
+  - (b) The policy rate has a root of 0.981, passes and is now the main result. Its responses had already been seen as a first-round robustness run; the log discloses this.
+  - (c) and (d) were not run.
+- **Robustness runs** now use the policy-rate main.
+  - All are stable except the 12-month T-bill run (1.001).
+  - The first 2-year-yield run (1.016) and the proxy FAVAR stay in the report as a diagnosis, in their own figure.
+  - The sub-samples still use the 2-year yield (0.969 before 2015, 1.181 after).
+- **Local projections** (Jordà 2005, AER 95(1), checked on Crossref): `src/models/local_projections.py` and `src/models/run_lp.py`. There are two variants: recursive for the main indicator, and recursive plus IV for the 2-year yield.
+- **Reruns on the new main:** the Swedish speech-factor FAVAR (shock correlation now 0.97) and the Swedish Gibbs run.
+- **Unchanged:** the panel, the US results (all roots below 1) and the preregistered forecasts, which keep the 2-year yield.
+- **Report:**
+  - Rewritten: the abstract, introduction, data, design and limitations sections.
+  - Model section: two new subsections, on the proxy and on local projections.
+  - Results: new tables and figures.
+  - Wide tables now shrink to the page width.
+  - 67 of 69 references are verified.
+- **Tests:** 104 passed.
+
+**What the check shows.** The local projections do not support the main FAVAR on prices, the krona or GDP:
+- CPIF: after the policy-rate shock the LP estimate rises, and its 90% band lies above zero at about half the horizons. The FAVAR's CPIF is flat and then falls slightly.
+- Krona: the LP has it appreciating at every horizon, while the FAVAR has it weakening after about a year.
+- How often the FAVAR point estimate lies inside the LP band: 14% of horizons for CPIF and the krona, 39% for GDP, and 82 to 92% for industrial production, unemployment and house prices.
+
+Passing the stability rule therefore does not settle the Swedish results. I did not try to explain or fix the disagreement, because any change made in response to it would be a choice by results.
+
 ## What was done
 
 | task | state | where |
@@ -26,6 +58,7 @@ Rule numbers refer to the decision protocol in `docs/RUNBOOK.md` section 4 (1: r
 | decision | rule |
 |---|---|
 | Swedish policy indicator: 2-year government bond yield (12-month T-bill fails coverage) | 1 |
+| Main Swedish structural result on the policy rate under the stability rule (added 19 December 2026; the 2-year yield run is explosive) | your instruction, 19 December |
 | Sample 2001-02 main, 2005-01 robustness | 1 |
 | CPIF-CT in the panel; forecast target stays CPIF | 1 |
 | EC survey balances not adjusted again; F-test rule kept for STL | 1 |
@@ -79,9 +112,9 @@ What it could not check without the network: the Riksbank study's amounts and da
 
 ## Weakest parts of the analysis
 
-- The main Swedish VAR has a largest root of 1.016, so its responses grow over the 48 months instead of dying out; the post-2015 sub-sample has a root of 1.18. Output and CPIF rise after the 2-year yield shock in the main run, unlike the Riksbank's own proxy-VAR results (WP 445), while the krona appreciates as there. The responses change a lot with the indicator and the sample.
-- The 2-year yield as indicator mixes policy with term premia and foreign rates; the euro area block removes only part of that.
-- The hawkishness dictionary is our own word list. Against the 150 labels its rank correlation is 0.32 (AUC 0.81 for hawkish against dovish speeches); FinBERT tone is essentially unrelated to the labels (0.03), which fits its being financial sentiment rather than a policy stance. The speech factors barely change the identified shocks (correlation 0.95 in Sweden, 0.99 in the US) and do not improve the forecasts in a way the tests can detect.
+- The main Swedish VAR (policy rate) is stable, but its root of 0.981 is close to 1. Its responses decay slowly, and the GDP and CPIF troughs fall at 40 and 48 months. No 90% band in the comparison with WP 445 excludes zero. The local projections disagree with it on CPIF, the krona and GDP (see the changes above).
+- The policy rate barely moved from 2015 to 2022, so the main shock is identified mostly outside those years. The 2-year yield, which would have used them, gives an explosive VAR (1.016 on the full sample, 1.18 after 2015). The high-frequency instrument is weak (F 5.3), and a yield as indicator also mixes policy with term premia and foreign rates.
+- The hawkishness dictionary is our own word list. Against the 150 labels its rank correlation is 0.32 (AUC 0.81 for hawkish against dovish speeches); FinBERT tone is essentially unrelated to the labels (0.03), which fits its being financial sentiment rather than a policy stance. The speech factors barely change the identified shocks (correlation 0.97 in Sweden, 0.99 in the US) and do not improve the forecasts in a way the tests can detect.
 - Swedish forecasts use final-vintage data.
 - All choices after the Phase 2 checkpoint were made by rule, without your review.
 

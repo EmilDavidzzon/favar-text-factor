@@ -1,6 +1,7 @@
 \begin{table}[H]
 \centering
 \scriptsize
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lrrrrrrrr}
 \toprule
 score & n & Spearman & p & mean, dovish & mean, neutral & mean, hawkish & AUC hawk vs dove & tercile agreement \\
@@ -9,6 +10,7 @@ dictionary hawkishness & 150 & 0.323 & 0.0001 & -0.271 & 0.088 & 0.258 & 0.812 &
 FinBERT tone & 150 & 0.034 & 0.6806 & -0.084 & -0.013 & -0.04 & 0.536 & 0.347 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Agreement of the speech scores with 150 labels made by Claude in the build session from text excerpts (not human labels). Labels: 19 hawkish, 103 neutral, 28 dovish. Tercile agreement uses the corpus terciles of each score; no threshold was tuned on the labels.}
 \label{tab:textval}
 \end{table}

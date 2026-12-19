@@ -4,6 +4,7 @@
     "explosive_kept": 0,
     "T": 308,
     "N": 99,
+    "indicator": "POLICY_RATE",
     "n_iter": 2000,
     "burn": 1000,
     "thin": 2,

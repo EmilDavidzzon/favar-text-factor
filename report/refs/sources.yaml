@@ -90,6 +90,7 @@
    title: "Central bankers' speeches", author: "{Bank for International Settlements}", surnames: [],
    howpublished: "Bulk download, \\url{https://www.bis.org/cbspeeches/download.htm}", note: "Accessed 18 December 2026"}
 
+- {key: jorda2005estimation, check: crossref, doi: 10.1257/0002828053828518, first: Jord, year: 2005, title: "Estimation and Inference of Impulse Responses by Local Projections"}
 - {key: diebold1995comparing, check: crossref, first: Diebold, year: 1995, title: "Comparing Predictive Accuracy"}
 - {key: harvey1997testing, check: crossref, first: Harvey, year: 1997, title: "Testing the equality of prediction mean squared errors"}
 - {key: giacomini2006tests, check: crossref, first: Giacomini, year: 2006, title: "Tests of Conditional Predictive Ability"}

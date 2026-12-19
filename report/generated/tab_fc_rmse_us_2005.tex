@@ -1,6 +1,7 @@
 \begin{table}[H]
 \centering
 \scriptsize
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{llllllllllll}
 \toprule
 target & h & origins & AR RMSE & BVAR & DI & ENET & FAVAR & FAVAR\_97 & FAVAR\_TEXT\_97 & LGBM & RF \\
@@ -19,6 +20,7 @@ unemployment & 6 & 256 & 2.01 & 0.77 & 0.72 & 0.713 & 0.872 & 1.974 & 2.015 & 0.
 unemployment & 12 & 250 & 2.505 & 0.646 & 0.711 & 0.707 & 0.897 & 3.595 & 3.655 & 0.743 & 0.729 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{US, origins from 2005-01: root mean squared error relative to AR for every model, including the FAVAR pair estimated on windows from 1997-01 (FAVAR\_97, FAVAR\_TEXT\_97).}
 \label{tab:tabfcrmseus2005}
 \end{table}

@@ -32,11 +32,13 @@ def main() -> None:
         metas[name] = meta
         print(name, meta["T"], meta["p"], meta["policy_shock_share"], meta["point_max_root"], flush=True)
     main_irf = pd.read_csv(sw.RESULTS / "sweden_favar_irf.csv")
-    irf = pd.concat([main_irf[main_irf.spec == "main"]] + frames, ignore_index=True)
+    # compare with the first main run (2-year yield), the specification the sub-samples belong to
+    ref = main_irf[main_irf.spec == "first_main_gvb2y"].assign(spec="main")
+    irf = pd.concat([ref] + frames, ignore_index=True)
     irf[irf.spec != "main"].round(6).to_csv(sw.RESULTS / "sweden_favar_subsample_irf.csv", index=False)
     (sw.RESULTS / "sweden_favar_subsample_meta.json").write_text(json.dumps(metas, indent=2) + "\n")
     sw.robustness_figure(irf, list(SPLITS), {k: k for k in SPLITS}, sw.FIGURES / "sweden_favar_subsample.png",
-                         "Sweden, sub-samples before and after 2015")
+                         "Sweden, 2-year yield as indicator: sub-samples before and after 2015 (full-sample line: first main run)")
 
 
 if __name__ == "__main__":

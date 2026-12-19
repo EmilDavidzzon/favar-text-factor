@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T09:25:15Z
+heartbeat: 2026-12-19T09:34:04Z
 run_id: run-20261218T2103Z
 next_step: Apply the stability rule (docs/SPEC.md, 2026-12-19): proxy FAVAR, candidate selection, local projections, report update.
 
@@ -78,3 +78,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:20:01Z run-20261218T2103Z: Emil's instruction of 2026-12-19: stability rule and candidate order written to the decisions log before any new run.
 - 2026-12-19T09:20:01Z run-20261218T2103Z: Stability rule and candidate order for the main Swedish result, written before any new run
 - 2026-12-19T09:25:15Z run-20261218T2103Z: Stability rule applied: candidate (a) fails (root 1.016), (b) policy rate passes (0.981) and is the main result
+- 2026-12-19T09:34:04Z run-20261218T2103Z: Stability rule follow-up: local projections, Gibbs and sub-sample reruns on the new main, report and dashboard updated, MORNING.md summary; LP disagrees with the main FAVAR on CPIF, the krona and GDP (reported, not acted on)

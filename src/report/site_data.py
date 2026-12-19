@@ -49,7 +49,8 @@ def irfs() -> dict:
     se = pd.read_csv(RES / "sweden_favar_irf.csv")
     fcfg = yaml.safe_load((REPO / "config" / "sweden_favar.yaml").read_text())
     meta = json.loads((RES / "sweden_favar_meta.json").read_text())["main"]
-    items = [{"id": meta["indicator"], "label": "2-year government bond (indicator)", "unit": "pp"}] + fcfg["targets"]
+    ind_label = {"POLICY_RATE": "policy rate", "GVB_2Y": "2-year government bond"}.get(meta["indicator"], meta["indicator"])
+    items = [{"id": meta["indicator"], "label": f"{ind_label} (indicator)", "unit": "pp"}] + [t for t in fcfg["targets"] if t["id"] != meta["indicator"]]
     vs = []
     for t in items:
         g = se[(se.spec == "main") & (se.series == t["id"])].sort_values("h")
@@ -57,8 +58,11 @@ def irfs() -> dict:
             continue
         vs.append({"id": t["id"], "label": t["label"], "unit": t["unit"], "h": g.h.tolist(), "point": g.point.round(4).tolist(),
                    "lo": g.q05.round(4).tolist(), "hi": g.q95.round(4).tolist()})
-    out["sweden"] = {"title": f"Sweden, {meta['sample'][0]} to {meta['sample'][1]}, 25 bp shock to the 2-year yield, euro area block",
-                     "band": "90%", "variables": vs, "note": f"Largest VAR root {meta['point_max_root']}: responses do not die out within 48 months."}
+    first = json.loads((RES / "sweden_favar_meta.json").read_text()).get("first_main_gvb2y", {})
+    note = (f"Main result chosen under the stability rule (largest VAR root below 1; here {meta['point_max_root']}). "
+            f"The first main run, with the 2-year yield, has a largest root of {first.get('point_max_root')} and is reported in the report as a robustness result only.")
+    out["sweden"] = {"title": f"Sweden, {meta['sample'][0]} to {meta['sample'][1]}, 25 bp shock to the {ind_label}, euro area block",
+                     "band": "90%", "variables": vs, "note": note}
     return out
 
 

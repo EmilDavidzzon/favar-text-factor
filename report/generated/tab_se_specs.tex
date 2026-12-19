@@ -1,21 +1,24 @@
 \begin{table}[H]
 \centering
 \scriptsize
-\begin{tabular}{lllllrrrrrr}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllllrrrrll}
 \toprule
-run & indicator & foreign indicator & sample & T & N (SE+EA) & K & lags & shock share & max root & draws root>=1 \\
+run & indicator & identification & sample & T & N (SE+EA) & K & lags & max root & stable & draws root>=1 \\
 \midrule
-main & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.70 & 1.016 & 0.97 \\
-K5 & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 5 & 6 & 0.58 & 1.008 & 0.70 \\
-p4 & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 4 & 0.70 & 1.006 & 0.54 \\
-pAIC & GVB\_2Y & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 2 & 0.70 & 0.994 & 0.16 \\
-policy\_rate & POLICY\_RATE & EURIBOR\_12M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.88 & 0.981 & 0.11 \\
-tb12m & TB\_12M & EURIBOR\_12M & 2001-02 to 2009-06 & 101 & 101+29 & 3 & 6 & 0.65 & 1.001 & 0.60 \\
-start2005 & GVB\_2Y & EURIBOR\_12M & 2005-01 to 2026-09 & 261 & 105+30 & 3 & 6 & 0.63 & 1.016 & 1.00 \\
-foreign\_alt & GVB\_2Y & EURIBOR\_3M & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.87 & 1.012 & 0.96 \\
-closed & GVB\_2Y & none & 2001-02 to 2026-09 & 308 & 99+0 & 3 & 6 & 0.98 & 0.976 & 0.00 \\
+cand\_a\_proxy & GVB\_2Y & instrument & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 1.016 & no & 0.97 \\
+main (= cand\_b\_policy\_rate) & POLICY\_RATE & recursive & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.981 & yes & 0.11 \\
+first\_main\_gvb2y & GVB\_2Y & recursive & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 1.016 & no & 0.97 \\
+K5 & POLICY\_RATE & recursive & 2001-02 to 2026-09 & 308 & 99+29 & 5 & 6 & 0.981 & yes & 0.23 \\
+p4 & POLICY\_RATE & recursive & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 4 & 0.981 & yes & 0.17 \\
+pAIC & POLICY\_RATE & recursive & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 4 & 0.981 & yes & 0.17 \\
+tb12m & TB\_12M & recursive & 2001-02 to 2009-06 & 101 & 101+29 & 3 & 6 & 1.001 & no & 0.60 \\
+start2005 & POLICY\_RATE & recursive & 2005-01 to 2026-09 & 261 & 105+30 & 3 & 6 & 0.996 & yes & 0.56 \\
+foreign\_alt & POLICY\_RATE & recursive & 2001-02 to 2026-09 & 308 & 99+29 & 3 & 6 & 0.984 & yes & 0.24 \\
+closed & POLICY\_RATE & recursive & 2001-02 to 2026-09 & 308 & 99+0 & 3 & 6 & 0.982 & yes & 0.00 \\
 \bottomrule
 \end{tabular}
-\caption{Swedish FAVAR runs. Shock share: share of the indicator's VAR innovation variance that is its own Cholesky shock. Max root: largest companion root of the point estimate; last column: share of bootstrap draws with a root of at least 1.}
+\end{adjustbox}
+\caption{Swedish FAVAR runs. Max root: largest companion root of the point estimate; stable: below 1, the condition for a main result (decisions log, 19 December 2026); last column: share of bootstrap draws with a root of at least 1. Runs that are not stable are reported, but their responses do not die out and are not valid as estimates of a policy shock's effects.}
 \label{tab:sespecs}
 \end{table}

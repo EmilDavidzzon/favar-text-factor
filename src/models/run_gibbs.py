@@ -3,7 +3,7 @@
     python -m src.models.run_gibbs
 
 US: BBE sample and main specification (K = 3, 13 lags), funds rate as indicator.
-Sweden: the main Swedish specification without the foreign block (K = 3, 6 lags, 2-year yield),
+Sweden: the main Swedish specification (the one selected by the stability rule) without the foreign block,
 compared with the two-step "closed" robustness run, since the sampler has no block-exogenous
 foreign block. 2000 iterations, the first 1000 burned, every second kept (500 draws).
 """
@@ -58,19 +58,31 @@ def sweden():
     inputs = sw.load_inputs()
     scfg, ecfg, fcfg, lv, ea = inputs
     frule = sw.foreign_rule(ea, ecfg, scfg["sample"]["start"], scfg["sample"]["end"])
-    spec = {**fcfg["main"], "targets": fcfg["targets"], "no_foreign": True}
+    spec = {**sw.selected_main_spec(fcfg), "no_foreign": True}   # main specification under the stability rule
+    spec.pop("instrument", None)
     d = sw.prepare(spec, scfg, ecfg, lv, ea, frule)
     names = list(d["targets"].columns)
     res = gibbs_favar(d["Zd"], d["slow"], d["Y"], d["targets"], K=3, p=6, n_iter=N_ITER, burn=BURN, thin=THIN, seed=SEED)
     out = summarise("se_gibbs_closed", names, [d["tcode"][c] for c in names], res, None)
     out.loc[out.series == "__policy__", "series"] = d["indicator"]
-    return out, {"draws": res.n_draws, "explosive_kept": res.explosive_kept, "T": len(d["X"]), "N": d["X"].shape[1]}
+    return out, {"draws": res.n_draws, "explosive_kept": res.explosive_kept, "T": len(d["X"]), "N": d["X"].shape[1],
+                 "indicator": d["indicator"]}
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", choices=["sweden", "us"])
+    a = ap.parse_args(argv)
     warnings.simplefilter("ignore", RuntimeWarning)
-    frames, meta = [], {}
-    for name, fn in (("se_gibbs_closed", sweden), ("us_gibbs", us)):
+    old = pd.read_csv(sw.RESULTS / "gibbs_irf.csv") if (a.only and (sw.RESULTS / "gibbs_irf.csv").exists()) else pd.DataFrame()
+    meta = json.loads((sw.RESULTS / "gibbs_meta.json").read_text()) if (a.only and (sw.RESULTS / "gibbs_meta.json").exists()) else {}
+    frames = []
+    for name, fn, key in (("se_gibbs_closed", sweden, "sweden"), ("us_gibbs", us, "us")):
+        if a.only and a.only != key:
+            if len(old):
+                frames.append(old[old.run == name])
+            continue
         df, m = fn()
         frames.append(df)
         meta[name] = {**m, "n_iter": N_ITER, "burn": BURN, "thin": THIN, "seed": SEED}
@@ -91,7 +103,7 @@ def figure() -> None:
     se = pd.read_csv(sw.RESULTS / "sweden_favar_irf.csv")
     panels = [("us_gibbs", "FEDFUNDS", "US: funds rate, pp"), ("us_gibbs", "INDPRO", "US: industrial production, %"),
               ("us_gibbs", "CPIAUCSL", "US: CPI, %"), ("us_gibbs", "UNRATE", "US: unemployment, pp"),
-              ("se_gibbs_closed", "GVB_2Y", "Sweden: 2-year yield, pp"), ("se_gibbs_closed", "GDP_IND", "Sweden: GDP indicator, %"),
+              ("se_gibbs_closed", "POLICY_RATE", "Sweden: policy rate, pp"), ("se_gibbs_closed", "GDP_IND", "Sweden: GDP indicator, %"),
               ("se_gibbs_closed", "CPIF", "Sweden: CPIF, %"), ("se_gibbs_closed", "LFS_UNEMP_RATE", "Sweden: unemployment, pp")]
     fig, axes = plt.subplots(2, 4, figsize=(13, 6))
     for ax, (run, s, lab) in zip(axes.flat, panels):
