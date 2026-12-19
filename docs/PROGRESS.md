@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T00:21:52Z
+heartbeat: 2026-12-19T00:25:18Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -66,3 +66,5 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T00:02:55Z run-20261218T2103Z: design section mentions the backlog checks
 - 2026-12-19T00:11:26Z run-20261218T2103Z: FinBERT through 2023
 - 2026-12-19T00:21:52Z run-20261218T2103Z: T4 done: FinBERT tone for all speeches and final validation
+- 2026-12-19T00:25:18Z run-20261218T2103Z: Live ledger: a first attempt wrote 16 Swedish forecasts (inflation and unemployment, h = 1) whose outcomes were already published, because the Swedish targets come out on different dates; it was discarded before any commit, the ledger now skips such target-horizon pairs, and the first committed batch was written.
+- 2026-12-19T00:25:18Z run-20261218T2103Z: live ledger: first forecasts written before their outcomes

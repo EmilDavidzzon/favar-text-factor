@@ -84,8 +84,12 @@ def forecast_now(country: str) -> int:
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     ih = input_hash(country, origin)
     rows = []
+    t_truth = pd.Timestamp(origin) if country == "sweden" else d["date"]
     for tg in D.targets:
         for h in prereg["horizons"]:
+            # targets are published on different dates: a forecast whose outcome is already out is not written
+            if not np.isnan(D.truth(t_truth, tg, h)):
+                continue
             hp = R.select_hp(d, tg, h)
             fc = R.forecasts(d, tg, h, hp, MODELS[country])
             for m in MODELS[country]:
