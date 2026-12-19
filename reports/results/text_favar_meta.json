@@ -9,10 +9,10 @@
       "F1",
       "F2",
       "F3",
-      "GVB_2Y"
+      "POLICY_RATE"
     ],
-    "policy_shock_share": 0.701,
-    "point_max_root": 1.0155,
+    "policy_shock_share": 0.8764,
+    "point_max_root": 0.9808,
     "n_boot": 500,
     "sample": [
       "2001-02-01",
@@ -31,10 +31,10 @@
       "F2",
       "F3",
       "TEXT_RIKSBANK",
-      "GVB_2Y"
+      "POLICY_RATE"
     ],
-    "policy_shock_share": 0.7032,
-    "point_max_root": 0.9974,
+    "policy_shock_share": 0.8671,
+    "point_max_root": 0.9759,
     "n_boot": 500,
     "sample": [
       "2001-02-01",
@@ -52,11 +52,11 @@
       "F1",
       "F2",
       "F3",
-      "GVB_2Y",
+      "POLICY_RATE",
       "TEXT_RIKSBANK"
     ],
-    "policy_shock_share": 0.7069,
-    "point_max_root": 0.9974,
+    "policy_shock_share": 0.8673,
+    "point_max_root": 0.9759,
     "n_boot": 500,
     "sample": [
       "2001-02-01",

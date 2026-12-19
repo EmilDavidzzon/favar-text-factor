@@ -134,10 +134,35 @@ class OpenIRF:
     shock_series: np.ndarray | None = None   # point-estimate structural policy shocks, T - p
 
 
+def proxy_impact(resid: np.ndarray, z: np.ndarray, shock: int, impact: float) -> tuple[np.ndarray, dict]:
+    """External-instrument identification: the policy shock's impact vector is proportional to
+    Cov(u_t, z_t), scaled so the indicator (column `shock`) moves by `impact`. z may contain NaN.
+    Returns (impact vector, first-stage statistics of the indicator's residual on the instrument)."""
+    ok = ~np.isnan(z)
+    u, zz = resid[ok], z[ok]
+    zc = zz - zz.mean()
+    cov = (u - u.mean(0)).T @ zc / len(zc)
+    b = cov / cov[shock] * impact
+    y = u[:, shock]
+    X = np.column_stack([np.ones(len(zz)), zz])
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+    e = y - X @ beta
+    XtXi = np.linalg.inv(X.T @ X)
+    se = np.sqrt(e @ e / (len(y) - 2) * XtXi[1, 1])
+    S = (X * e[:, None]).T @ (X * e[:, None])
+    se_r = np.sqrt((XtXi @ S @ XtXi)[1, 1])
+    return b, {"first_stage_F": float((beta[1] / se) ** 2), "first_stage_F_robust": float((beta[1] / se_r) ** 2),
+               "instrument_months": int(ok.sum())}
+
+
 def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndarray | None, Yf: np.ndarray | None,
                    targets: pd.DataFrame, K: int = 3, Kf: int = 2, p: int | None = 6, max_lags: int = 6,
                    lag_criterion: str = "aic", horizon: int = 48, impact: float = 0.25, n_boot: int = 500,
-                   seed: int = 0, policy_pos: int = -1, yd_names=None, yf_names=None) -> OpenIRF:
+                   seed: int = 0, policy_pos: int = -1, yd_names=None, yf_names=None,
+                   instrument: np.ndarray | None = None) -> OpenIRF:
+    """Recursive identification by default; with `instrument` (length T, NaN where missing), the
+    policy shock is identified by the external instrument instead. In the bootstrap the instrument
+    is resampled together with the VAR residual of the same month."""
     Zd = np.asarray(Zd, dtype=float)
     T, Nd = Zd.shape
     Zf_ = None if Zf is None else np.asarray(Zf, dtype=float)
@@ -149,7 +174,13 @@ def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndar
     if p is None:
         p, crit = select_lag_block(st.S, max_lags, st.n_foreign, lag_criterion)
     var = fit_block_var(st.S, p, st.n_foreign)
-    irf_S = var.cholesky_irf(horizon, shock=st.shock, impact=impact)
+    proxy_info = {}
+    z_res = None if instrument is None else np.asarray(instrument, float)[p:]
+    if z_res is None:
+        irf_S = var.cholesky_irf(horizon, shock=st.shock, impact=impact)
+    else:
+        b0, proxy_info = proxy_impact(var.resid, z_res, st.shock, impact)
+        irf_S = var.ma_coefficients(horizon) @ b0
     _, Lt, e_t = observation_loadings(tgt, st.S)
     point = irf_S @ Lt.T
     r2, _ = loading_r2(tgt, e_t)
@@ -169,7 +200,8 @@ def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndar
     roots = np.empty(n_boot)
     u = var.resid
     for b in range(n_boot):
-        S_star = simulate_var(var, st.S[:p], u[rng.integers(0, len(u), size=T - p)])
+        draw = rng.integers(0, len(u), size=T - p)
+        S_star = simulate_var(var, st.S[:p], u[draw])
         rows = rng.integers(0, T, size=T)
         e_star = np.where(np.isnan(e_obs[rows]), 0.0, e_obs[rows])
         obs_star = c_obs + S_star @ L_obs.T + e_star
@@ -177,7 +209,10 @@ def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndar
         Zf_b = standardize_cols(obs_star[:, Nd:Nd + Nf]) if Nf else None
         st_b = build_states(Zd_b, slow, S_star[:, yd_cols], Zf_b, S_star[:, yf_cols] if nyf else None, K, Kf, policy_pos)
         var_b = fit_block_var(st_b.S, p, st_b.n_foreign)
-        irf_b = var_b.cholesky_irf(horizon, shock=st_b.shock, impact=impact)
+        if z_res is None:
+            irf_b = var_b.cholesky_irf(horizon, shock=st_b.shock, impact=impact)
+        else:
+            irf_b = var_b.ma_coefficients(horizon) @ proxy_impact(var_b.resid, z_res[draw], st_b.shock, impact)[0]
         _, Lt_b, _ = observation_loadings(obs_star[:, Nd + Nf:], st_b.S)
         draws[b] = irf_b @ Lt_b.T
         sdraws[b] = irf_b
@@ -190,7 +225,8 @@ def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndar
                    point_max_root=var.companion_max_root(),
                    info={"T": T, "N_domestic": Nd, "N_foreign": Nf, "n_slow": int(np.sum(slow)), "K": K, "Kf": Kf,
                          "n_foreign_states": st.n_foreign, "shock_index": st.shock, "policy_shock_share": shock_share,
-                         "foreign_response_max_abs": float(np.abs(irf_S[:, :st.n_foreign]).max()) if st.n_foreign else 0.0},
+                         "foreign_response_max_abs": float(np.abs(irf_S[:, :st.n_foreign]).max()) if st.n_foreign else 0.0,
+                         "identification": "external instrument" if instrument is not None else "recursive", **proxy_info},
                    shock_series=eps)
 
 

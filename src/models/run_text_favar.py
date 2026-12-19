@@ -70,7 +70,8 @@ def sweden_runs(cfg: dict, n_boot: int):
     inputs = sw.load_inputs()
     scfg, ecfg, fcfg, lv, ea = inputs
     frule = sw.foreign_rule(ea, ecfg, scfg["sample"]["start"], scfg["sample"]["end"])
-    spec = {**fcfg["main"], "targets": fcfg["targets"]}
+    spec = sw.selected_main_spec(fcfg)   # main specification chosen by the stability rule (decisions log, 2026-12-19)
+    spec.pop("instrument", None)
     d = sw.prepare(spec, scfg, ecfg, lv, ea, frule)
     idx = d["X"].index
     meas = cfg["measure"]
@@ -182,6 +183,7 @@ def main() -> None:
     cfg = yaml.safe_load(CFG.read_text())
     n_boot = cfg["n_boot"]
     se_irf, se_meta, se_shocks = sweden_runs(cfg, n_boot)
+    se_ind = next(iter(se_meta.values()))["state_names"][-1]
     us_irf, us_meta, us_shocks = us_runs(cfg, n_boot)
     irf = pd.concat([se_irf, us_irf], ignore_index=True)
     irf.round(6).to_csv(RESULTS / "text_favar_irf.csv", index=False)
@@ -192,7 +194,8 @@ def main() -> None:
     print(comp.to_string(index=False))
     for k, v in meta.items():
         print(k, v["p"], v["policy_shock_share"], v["point_max_root"], v["sample"])
-    se_show = [("GVB_2Y", "2-year yield (indicator), pp"), ("GDP_IND", "GDP indicator, %"), ("LFS_UNEMP_RATE", "Unemployment rate, pp"),
+    ind_label = {"POLICY_RATE": "Policy rate", "GVB_2Y": "2-year yield"}.get(se_ind, se_ind)
+    se_show = [(se_ind, f"{ind_label} (indicator), pp"), ("GDP_IND", "GDP indicator, %"), ("LFS_UNEMP_RATE", "Unemployment rate, pp"),
                ("CPIF", "CPIF, %"), ("KIX", "KIX (up = weaker krona), %"), ("HOUSE_PRICE", "House prices, %"),
                ("TEXT_RIKSBANK", "Riksbank speech hawkishness"), ("TEXT_ECB", "ECB speech hawkishness")]
     figure(irf, ["se_no_text", "se_text_before", "se_text_after"], se_show, FIGURES / "text_favar_sweden.png",

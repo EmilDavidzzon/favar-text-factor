@@ -72,3 +72,18 @@ def test_gibbs_favar_runs_on_simulated_data():
     res = gibbs_favar(Z, np.ones(N, bool), y, Z[:, :2], K=K, p=2, n_iter=60, burn=20, thin=2, horizon=6)
     assert res.n_draws == 20 and res.irf_draws.shape == (20, 7, 2)
     assert np.allclose(res.policy_draws[:, 0], 0.25)
+
+
+def test_proxy_identification_recovers_impact():
+    from src.models.open_favar import proxy_impact
+    rng = np.random.default_rng(5)
+    T = 4000
+    eps = rng.standard_normal((T, 3))
+    B = np.array([[1.0, 0.0, 0.0], [0.5, 1.0, 0.0], [0.3, -0.4, 1.0]])   # u = eps @ B.T, shock 3 is policy
+    u = eps @ B.T
+    z = 0.8 * eps[:, 2] + rng.standard_normal(T)
+    z[:500] = np.nan
+    b, info = proxy_impact(u, z, 2, 0.25)
+    assert abs(b[2] - 0.25) < 1e-12
+    assert np.allclose(b[:2], [0.0, 0.0], atol=0.03)          # the policy shock moves only the last variable on impact
+    assert info["first_stage_F"] > 100 and info["instrument_months"] == 3500

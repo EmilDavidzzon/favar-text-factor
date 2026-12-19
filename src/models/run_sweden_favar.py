@@ -103,8 +103,13 @@ def prepare(spec: dict, scfg, ecfg, lv, ea, frule):
     tcode = {s["id"]: s["tcode"] for s in scfg["series"]}
     tg_ids = [t["id"] for t in spec["targets"] if t["id"] != indicator]
     targets = panel.transformed.reindex(idx)[tg_ids]
+    z = None
+    if spec.get("instrument"):
+        from src.fetch.riksbank_events import fetch_events, monthly_instrument
+        z = monthly_instrument(fetch_events(), spec["instrument"]).reindex(idx).to_numpy()
     return dict(indicator=indicator, foreign=fname, start=start, end=end, X=X, Zd=Zd, slow=slow, Y=yser.to_numpy(),
-                Zf=Zf, Yf=Yf, targets=targets, tcode=tcode, n_panel=X.shape[1], n_foreign_panel=0 if Zf is None else Zf.shape[1])
+                Zf=Zf, Yf=Yf, targets=targets, tcode=tcode, n_panel=X.shape[1], n_foreign_panel=0 if Zf is None else Zf.shape[1],
+                instrument=z)
 
 
 def to_levels(arr: np.ndarray, codes: list[int]) -> np.ndarray:
@@ -133,7 +138,8 @@ def run_spec(name: str, spec: dict, inputs, frule, n_boot: int) -> tuple[pd.Data
     out = open_favar_irf(d["Zd"], d["slow"], d["Y"], d["Zf"], d["Yf"], d["targets"], K=spec["K"],
                          Kf=0 if d["Zf"] is None else spec["Kf"], p=spec.get("p"), max_lags=spec.get("max_lags", 6),
                          lag_criterion="aic", horizon=spec["horizon"], impact=spec["impact"], n_boot=n_boot,
-                         seed=spec["seed"], yd_names=[d["indicator"]], yf_names=[d["foreign"]] if d["foreign"] else None)
+                         seed=spec["seed"], yd_names=[d["indicator"]], yf_names=[d["foreign"]] if d["foreign"] else None,
+                         instrument=d["instrument"])
     codes = [d["tcode"][c] for c in out.names]
     pt = to_levels(out.point, codes)
     dr = to_levels(out.draws, codes)
@@ -157,8 +163,19 @@ def run_spec(name: str, spec: dict, inputs, frule, n_boot: int) -> tuple[pd.Data
             "point_max_root": round(out.point_max_root, 4), "draws_max_root_above_1": float(np.mean(out.max_roots >= 1)),
             "foreign_response_max_abs": out.info["foreign_response_max_abs"], "bai_ng_domestic": bn_d, "bai_ng_foreign": bn_f,
             "target_r2": {c: round(float(r), 3) for c, r in zip(out.names, out.target_r2)}, "seconds": round(time.time() - t0, 1),
-            "state_names": out.state_names}
+            "state_names": out.state_names, "identification": out.info.get("identification", "recursive"),
+            **{k: round(out.info[k], 2) if isinstance(out.info[k], float) else out.info[k]
+               for k in ("first_stage_F", "first_stage_F_robust", "instrument_months") if k in out.info}}
+    if meta["identification"] != "recursive":
+        meta["policy_shock_share"] = None   # a Cholesky share has no meaning under external-instrument identification
     return irf, meta
+
+
+def selected_main_spec(fcfg: dict) -> dict:
+    """The main specification chosen by the stability rule (reads sweden_favar_selection.json)."""
+    sel = json.loads((RESULTS / "sweden_favar_selection.json").read_text())["selected"]
+    c = next(x for x in fcfg["main_candidates"] if x["name"] == sel)
+    return {**fcfg["main"], "targets": fcfg["targets"], **{k: v for k, v in c.items() if k not in ("name", "note")}}
 
 
 def external_check(irf: pd.DataFrame) -> pd.DataFrame:
@@ -247,7 +264,6 @@ def robustness_figure(irf: pd.DataFrame, group: list[str], labels: dict, path: P
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
-    ap.add_argument("--only", nargs="*")
     a = ap.parse_args(argv)
     inputs = load_inputs()
     scfg, ecfg, fcfg, lv, ea = inputs
@@ -256,19 +272,50 @@ def main(argv=None) -> None:
     frule = foreign_rule(ea, ecfg, scfg["sample"]["start"], scfg["sample"]["end"])
     frule.to_csv(RESULTS / "sweden_foreign_rule.csv", index=False)
     base = {**fcfg["main"], "targets": fcfg["targets"]}
-    specs = {"main": base}
-    for r in fcfg["robustness"]:
-        specs[r["name"]] = {**base, **{k: v for k, v in r.items() if k != "name"}}
-    if a.only:
-        specs = {k: v for k, v in specs.items() if k in a.only}
     n_boot = 20 if a.quick else base["n_boot"]
     all_irf, metas = [], {}
-    for name, spec in specs.items():
-        irf, meta = run_spec(name, spec, inputs, frule, n_boot)
-        all_irf.append(irf)
-        metas[name] = meta
-        print(f"{name}: p={meta['p']} shock share={meta['policy_shock_share']} max root={meta['point_max_root']} "
-              f"T={meta['T']} N={meta['N_domestic']}+{meta['N_foreign']} {meta['seconds']}s", flush=True)
+
+    def run(name, spec):
+        irf_, meta_ = run_spec(name, spec, inputs, frule, n_boot)
+        all_irf.append(irf_)
+        metas[name] = meta_
+        print(f"{name}: {meta_['indicator']} {meta_['identification']} p={meta_['p']} max root={meta_['point_max_root']} "
+              f"T={meta_['T']} N={meta_['N_domestic']}+{meta_['N_foreign']} {meta_['seconds']}s", flush=True)
+        return irf_, meta_
+
+    # 1. main result: the first candidate whose largest root is below the rule's bound (decisions log, 2026-12-19)
+    bound = fcfg["stability_rule"]["max_root"]
+    selection, chosen = [], None
+    for c in fcfg["main_candidates"]:
+        spec = {**base, **{k: v for k, v in c.items() if k != "name"}}
+        irf_c, meta_c = run(c["name"], spec)
+        ok = meta_c["point_max_root"] < bound
+        selection.append({"candidate": c["name"], "note": c["note"], "indicator": meta_c["indicator"],
+                          "largest_root": meta_c["point_max_root"], "passes": bool(ok),
+                          **{k: meta_c[k] for k in ("first_stage_F", "first_stage_F_robust") if k in meta_c}})
+        if ok:
+            chosen = (c, spec)
+            break
+    if chosen is None:
+        raise SystemExit("no candidate passes the stability rule")
+    c, main_spec = chosen
+    all_irf.append(irf_c.assign(spec="main"))
+    metas["main"] = {**meta_c, "spec": "main", "selected_candidate": c["name"], "note": c["note"]}
+    for sel in selection:
+        sel["role"] = "main" if sel["candidate"] == c["name"] else "fails the rule; reported as robustness"
+    (RESULTS / f"sweden_favar_selection{'_quick' if a.quick else ''}.json").write_text(json.dumps(
+        {"rule": f"largest companion root of the point estimate below {bound}", "candidates": selection,
+         "selected": c["name"], "not_run": [x["name"] for x in fcfg["main_candidates"][len(selection):]]}, indent=2) + "\n")
+
+    # 2. the first main run, kept as a reported robustness result
+    o = fcfg["original"]
+    run(o["name"], {**base, **{k: v for k, v in o.items() if k != "name"}})
+    # 3. robustness runs around the selected main specification
+    for r in fcfg["robustness"]:
+        spec = {**main_spec, **{k: v for k, v in r.items() if k != "name"}}
+        if r.get("fixed_indicator"):
+            spec.pop("instrument", None)
+        run(r["name"], spec)
     irf = pd.concat(all_irf, ignore_index=True)
     suffix = "_quick" if a.quick else ""
     irf.round(6).to_csv(RESULTS / f"sweden_favar_irf{suffix}.csv", index=False)
@@ -277,10 +324,12 @@ def main(argv=None) -> None:
         ext = external_check(irf)
         ext.to_csv(RESULTS / f"sweden_favar_wp445_check{suffix}.csv", index=False)
         grid_figure(irf, "main", fcfg["targets"], metas["main"]["indicator"], metas["main"], FIGURES / f"sweden_favar_main{suffix}.png")
-        labels = {r["name"]: r["name"] for r in fcfg["robustness"]}
+        labels = {k: k for k in metas}
         groups = [(["K5", "p4", "pAIC"], "Sweden, robustness: factors and lags"),
-                  (["policy_rate", "tb12m", "start2005"], "Sweden, robustness: indicator and sample"),
-                  (["foreign_alt", "closed"], "Sweden, robustness: foreign block")]
+                  (["tb12m", "start2005"], "Sweden, robustness: indicator and sample"),
+                  (["foreign_alt", "closed"], "Sweden, robustness: foreign block"),
+                  ([x for x in ["first_main_gvb2y"] + [s_["candidate"] for s_ in selection] if x != c["name"]],
+                   "Sweden: runs that fail the stability rule (largest root of 1 or more; responses not valid)")]
         for i, (g, title) in enumerate(groups, 1):
             if any(x in metas for x in g):
                 robustness_figure(irf, [x for x in g if x in metas], labels, FIGURES / f"sweden_favar_robustness{i}{suffix}.png", title)
