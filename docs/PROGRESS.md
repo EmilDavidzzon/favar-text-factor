@@ -1,11 +1,22 @@
 # Progress of the unattended build
 
-status: DONE
-heartbeat: 2026-12-19T10:21:01Z
-run_id: run-20261219T0944Z
-next_step: Nothing left for the unattended run. Emil's steps are in docs/MORNING.md.
+status: RUNNING
+heartbeat: 2026-12-19T11:52:28Z
+run_id: run-20261219T1152Z
+next_step: G1: try open full texts for the 20 cut-back claims and Sims (1992); restore what checks out.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
+
+## Tasks of the third run (Emil's instruction of 19 December 2026)
+
+| task | state | note |
+|---|---|---|
+| G1 restore citations from full texts | doing | |
+| G2 reframe the Swedish result | todo | |
+| G3 portfolio card | todo | |
+| G4 reader pass on the report | todo | |
+| G5 rewrite guide | todo | |
+| G6 deployment check and handover | todo | |
 
 ## Tasks of the second run (Emil's instruction of 19 December 2026)
 
@@ -106,3 +117,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T10:09:11Z run-20261219T0944Z: F7 done: portfolio card updated; PR opened on the portfolio repository
 - 2026-12-19T10:10:39Z run-20261219T0944Z: Decisions log: citations, report length, drafts and display bug fixes of the second run
 - 2026-12-19T10:21:01Z run-20261219T0944Z: Second run done: F1 to F8 finished; status DONE
+- 2026-12-19T11:52:28Z run-20261219T1152Z: Third run started: status RUNNING, tasks G1 to G6
