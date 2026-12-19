@@ -57,6 +57,11 @@ def finbert_year(c: pd.DataFrame, year: int | str, model) -> pd.DataFrame:
         if len(kept) < len(have):
             have = kept.reset_index(drop=True)
             have.to_csv(path, index=False)
+    # A speech cached with no scored sentence because its text was not English, and English now, had its
+    # text corrected since (decisions log, 2026-12-19, "speeches stored as whole web pages"): score it again.
+    stale = (have.n_sent == 0) & have.speech_id.isin(mine.loc[mine.english.astype(bool), "speech_id"])
+    if stale.any():
+        have = have[~stale].reset_index(drop=True)
     todo = mine[~mine.speech_id.isin(have.speech_id)]
     if todo.empty:
         return have

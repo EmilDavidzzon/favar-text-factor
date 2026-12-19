@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import datetime as dt
 import gzip
-import html
 import io
 import re
 import time
@@ -63,13 +62,8 @@ MAX_PAGES = 300
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _LONG_DATE = re.compile(rf"(\d{{1,2}})\s+({MONTHS})\s+(\d{{4}})")
 _TOTAL = re.compile(r"Displaying\s+\d+\s*-\s*\d+\s+of\s+(\d+)")
-_CHARS = str.maketrans({"\u00a0": " ", "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
-                        "\u201c": '"', "\u201d": '"', "\u201e": '"', "\u2013": "-", "\u2014": "-", "\u2026": "..."})
-
-
-def clean(s: str) -> str:
-    """Unescape HTML entities, map typographic quotes, dashes and no-break spaces to plain ASCII, collapse spaces."""
-    return re.sub(r"\s+", " ", html.unescape(s).translate(_CHARS)).strip()
+_CHARS = bis.CHARS
+clean = bis.clean
 
 
 def _tag_text(block: str, cls: str) -> str:
