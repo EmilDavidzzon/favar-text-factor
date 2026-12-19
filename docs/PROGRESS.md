@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T10:09:11Z
+heartbeat: 2026-12-19T10:10:39Z
 run_id: run-20261219T0944Z
 next_step: F8: independent check by a fresh subagent, then fixes, MORNING.md rewrite, status DONE
 
@@ -104,3 +104,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T10:06:35Z run-20261219T0944Z: F5 done: README and MIT licence for the code
 - 2026-12-19T10:08:03Z run-20261219T0944Z: F6 done: dashboard checked in a browser; labels, event annotations and missing-score cells fixed
 - 2026-12-19T10:09:11Z run-20261219T0944Z: F7 done: portfolio card updated; PR opened on the portfolio repository
+- 2026-12-19T10:10:39Z run-20261219T0944Z: Decisions log: citations, report length, drafts and display bug fixes of the second run
