@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T00:11:26Z
+heartbeat: 2026-12-19T00:21:52Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -15,7 +15,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T1 close Phase 2 | done | panel frozen: 99 series, 308 months, indicator GVB_2Y |
 | T2 references and report skeleton | done | 66 of 68 references verified (Araci 2019: DataCite host blocked; Stock and Watson 2016: no authors in Crossref); intro, literature, background, model written |
 | T3 Sweden FAVAR with the foreign block | done | main and 8 robustness runs; main VAR root 1.016 reported; WP 445 check written |
-| T4 text factor and validation | doing | 5955 speeches after deduplication; dictionary scores done; FinBERT tone running (resumes by year); 150 labels committed |
+| T4 text factor and validation | done | 5955 speeches scored (dictionary, uncertainty, FinBERT tone for all English speeches); labels vs scores: Spearman 0.32 (hawkishness), 0.03 (tone) |
 | T5 FAVAR plus text, US and Sweden | done | Sweden and US, both orderings; shock correlation with no-text model 0.95 (SE) and 0.99 (US) |
 | T6 preregistration and forecast evaluation | done | Sweden 165 and US 323 origins; evaluated once after one logged rerun of the evaluation script |
 | T7 finish the report | doing | replication, data, design, limitations, results and appendix sections written; generator in src/report/generate.py |
@@ -65,3 +65,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T00:00:42Z run-20261218T2103Z: backlog: one-step Bayesian FAVAR by Gibbs sampling
 - 2026-12-19T00:02:55Z run-20261218T2103Z: design section mentions the backlog checks
 - 2026-12-19T00:11:26Z run-20261218T2103Z: FinBERT through 2023
+- 2026-12-19T00:21:52Z run-20261218T2103Z: T4 done: FinBERT tone for all speeches and final validation

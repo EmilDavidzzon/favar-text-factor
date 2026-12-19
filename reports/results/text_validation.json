@@ -21,24 +21,24 @@
     }
   },
   "tone": {
-    "n": 22,
-    "spearman": -0.11,
-    "spearman_p": 0.6268,
+    "n": 150,
+    "spearman": 0.034,
+    "spearman_p": 0.6806,
     "mean_by_label": {
-      "dovish": -0.125,
-      "hawkish": -0.062,
-      "neutral": 0.004
+      "dovish": -0.084,
+      "hawkish": -0.04,
+      "neutral": -0.013
     },
-    "auc_hawkish_vs_dovish": 0.333,
-    "exact_agreement_terciles": 0.318,
+    "auc_hawkish_vs_dovish": 0.536,
+    "exact_agreement_terciles": 0.347,
     "tercile_cut_points": [
-      -0.1007,
-      0.0768
+      -0.1248,
+      0.0743
     ],
     "by_institution_spearman": {
-      "ecb": -0.393,
-      "fed": -0.204,
-      "riksbank": -0.065
+      "ecb": 0.006,
+      "fed": -0.002,
+      "riksbank": 0.135
     }
   },
   "labels": {
