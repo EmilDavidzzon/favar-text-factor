@@ -42,12 +42,12 @@ The proxy FAVAR keeps the factors and the reduced-form VAR (\ref{eq:open}) and r
 
 \subsection{Local projections}
 
-A local projection \citep{jorda2005estimation} estimates the response at each horizon $h$ with its own regression,
+A local projection \citep[WP, abstract]{jorda2005estimation} estimates the response at each horizon $h$ with its own regression,
 \begin{equation}
 y_{t+h} - y_{t-1} = \alpha_h + \beta_h R_t + \gamma_h' W_t + \varepsilon_{t+h},
 \label{eq:lp}
 \end{equation}
-where $R_t$ is the policy indicator and $W_t$ holds the current values of the states ordered before it, six lags of all states and six lags of the series. Nothing is iterated, so the estimates do not depend on the stability of a VAR, at the cost of wider bands. In the instrumental-variable version $z_t$ instruments $R_t$.
+where $R_t$ is the policy indicator and $W_t$ holds the controls listed in Appendix~\ref{app:details}. Nothing is iterated, so the estimates do not depend on the stability of a VAR, at the cost of wider bands. In the instrumental-variable version $z_t$ instruments $R_t$.
 
 \subsection{Speech factors and inference}
 
