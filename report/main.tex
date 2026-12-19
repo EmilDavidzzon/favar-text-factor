@@ -13,13 +13,14 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{adjustbox}
+\setlength{\emergencystretch}{3em}
 
 \graphicspath{{generated/}{../reports/figures/}}
 \newcommand{\placeholder}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{Placeholder for Emil.} #1}}\par}
 \InputIfFileExists{generated/numbers.tex}{}{}
 
 \title{Monetary policy shocks in a data-rich small open economy:\\a factor-augmented VAR for Sweden with a central bank speech factor}
-\author{Author name to be added}
+\author{Emil Fekete Davidsson}
 \date{Draft, \today}
 
 \begin{document}
@@ -43,7 +44,11 @@
 \bibliographystyle{plainnat}
 \bibliography{references}
 
+\section*{Acknowledgements}
+Code, data processing and a first draft of the text were produced with AI assistance (Claude). All decisions are documented in the decisions log (Appendix~\ref{app:decisions}).
+
 \appendix
+\input{sections/appendix_details}
 \input{sections/appendix}
 
 \end{document}

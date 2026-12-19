@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T09:58:56Z
+heartbeat: 2026-12-19T10:05:52Z
 run_id: run-20261219T0944Z
-next_step: F4: write DRAFT interpretation, discussion, conclusion, acknowledgements; author; compile
+next_step: F5: README and MIT licence
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -14,8 +14,8 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | F1 fix the Swedish FAVAR | doing | stability rule, proxy FAVAR, candidates and local projections done in commits 027517f to e4e84ab; downstream check left |
 | F2 validate the text factor | done | policy, market and label tests run; 300 labels; second-pass kappa; human-label template and agreement script |
 | F3 citations | done | 20 snippet-only claims cut back to their titles, 1 checked against the FEDS abstract, Sims (1992) dropped; stock2016 and araci2019 still unverified and uncited; hand-check list at the end of the audit |
-| F4 finish the report | doing |  |
-| F5 README and licence | todo | |
+| F4 finish the report | done | author, acknowledgements, DRAFT interpretation in every results subsection, discussion and conclusion; about 5,370 words of body text outside results and appendices (details moved to a new appendix); wide tables fixed; 56 pages |
+| F5 README and licence | doing |  |
 | F6 dashboard | todo | |
 | F7 portfolio | todo | |
 | F8 final check and handover | todo | |
@@ -100,3 +100,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:52:01Z run-20261219T0944Z: F2: tests of the speech scores (policy, market, 300 labels, second-pass kappa) with report tables
 - 2026-12-19T09:57:56Z run-20261219T0944Z: F3 done: snippet-only claims cut back or verified, audit with hand-check list; MCS table shows excluded models; key-response and LP-check tables
 - 2026-12-19T09:58:56Z run-20261219T0944Z: F3: citation audit regenerated (67 of 69 verified) with the retries and the hand-check list
+- 2026-12-19T10:05:52Z run-20261219T0944Z: F4 done: report finished as a draft (author, AI-assistance statement, DRAFT interpretation, discussion, conclusion, condensed to about 5,400 words, wide tables fixed)

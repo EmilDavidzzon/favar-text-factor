@@ -46,6 +46,11 @@ def tex_escape(s) -> str:
     return s
 
 
+def breakable(s: str) -> str:
+    """Allow line breaks after underscores, slashes and dots in escaped prose (file names, paths)."""
+    return s.replace(r"\_", r"\_\allowbreak{}").replace("/", r"/\allowbreak{}")
+
+
 def table(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str | None = None, fontsize: str = r"\small") -> None:
     cols = list(df.columns)
     colspec = colspec or ("l" * len(cols))
@@ -364,7 +369,7 @@ def longtable(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: s
     lines = [r"{\scriptsize\setlength{\tabcolsep}{3pt}", rf"\begin{{longtable}}{{{colspec}}}", rf"\caption{{{caption}}}\label{{{label}}}\\", r"\toprule", head,
              r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
     for _, r in df.iterrows():
-        lines.append(" & ".join(tex_escape(v) for v in r.to_list()) + r" \\")
+        lines.append(" & ".join(breakable(tex_escape(v)) for v in r.to_list()) + r" \\")
     lines += [r"\bottomrule", r"\end{longtable}", "}"]
     path.write_text("\n".join(lines) + "\n")
 
@@ -383,7 +388,7 @@ def appendix() -> None:
     m["in panel"] = np.where(m.in_panel, "yes", np.where(m.id == "GVB_2Y", "indicator", "no"))
     t = m[["id", "label", "group", "source", "tcode", "SA", "speed", "first_obs", "in panel"]]
     t.columns = ["id", "series", "group", "source", "tcode", "SA", "speed", "first", "in panel"]
-    longtable(t, GEN / "app_series_sweden.tex", "Swedish series. Groups: 1 output, 2 labour, 3 housing, 4 consumption, orders and trade, 5 money and credit, 6 rates and exchange rates, 7 prices, 8 stock market, 9 surveys.", "tab:seseries", "lp{4cm}rp{1.4cm}rp{1.6cm}llp{1.6cm}")
+    longtable(t, GEN / "app_series_sweden.tex", "Swedish series. Groups: 1 output, 2 labour, 3 housing, 4 consumption, orders and trade, 5 money and credit, 6 rates and exchange rates, 7 prices, 8 stock market, 9 surveys.", "tab:seseries", "p{2.9cm}p{3.6cm}rp{1.3cm}rp{1.5cm}llp{1.5cm}")
     e = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())["series"]
     et = pd.DataFrame([{"id": x["id"], "series": x["label"], "source": x["source"], "tcode": x["tcode"], "speed": x["speed"]} for x in e])
     longtable(et, GEN / "app_series_ea.tex", "Euro area series for the foreign block.", "tab:easeries", "lllrl")
@@ -392,7 +397,7 @@ def appendix() -> None:
     log = spec.split("## Decisions log", 1)[1]
     out, in_list, in_sub = [], False, False
     def inline(x):
-        x = tex_escape(x)
+        x = breakable(tex_escape(x))
         x = re.sub(r"`([^`]*)`", r"\\texttt{\1}", x)
         x = re.sub(r"\*\*([^*]*)\*\*", r"\\textbf{\1}", x)
         return x.replace("≥", r"$\\geq$").replace("−", "-").replace("≤", r"$\\leq$")
@@ -434,7 +439,7 @@ def results_log() -> None:
         if old.get("__selected__") and old["__selected__"] != new["__selected__"]:
             lines.append(rf"\item {today}: the stability rule selected a new main Swedish specification: " + tex_escape(f"{new['__selected__']} (was {old['__selected__']})") + ".")
     if changed:
-        lines.append(rf"\item {today}: {len(changed)} result files updated (" + tex_escape(", ".join(Path(c).name for c in changed[:6])) + (", ..." if len(changed) > 6 else "") + ").")
+        lines.append(rf"\item {today}: {len(changed)} result files updated (" + breakable(tex_escape(", ".join(Path(c).name for c in changed[:6]))) + (", ..." if len(changed) > 6 else "") + ").")
     if len(lines) == 1:
         lines.append(rf"\item {today}: no result files changed.")
     lines.append(r"\end{itemize}")

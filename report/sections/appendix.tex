@@ -13,7 +13,7 @@ The decisions log as kept in \texttt{docs/SPEC.md}. Entries made by the unattend
 
 The repository contains the code, configuration, result files and this report's sources; downloaded data are not committed but are fetched again, and every download is listed with its date and checksum in \texttt{data/raw/MANIFEST.csv}. With Python 3.12 and the pinned requirements, the steps are:
 
-\begin{enumerate}
+\begin{enumerate}\sloppy
 \item \texttt{python -m src.fetch.fred\_md}, then \texttt{python -m src.models.run\_us\_bbe} (US replication; the FRED API key is read from the environment variable \texttt{FRED\_API\_KEY}).
 \item \texttt{python -m src.fetch.sweden}, \texttt{python -m src.fetch.euro\_area}, \texttt{python -m src.panel.run\_sweden\_panel} (panels).
 \item \texttt{python -m src.models.run\_sweden\_favar} (Swedish FAVAR and robustness runs).
