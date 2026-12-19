@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T10:08:03Z
+heartbeat: 2026-12-19T10:09:11Z
 run_id: run-20261219T0944Z
-next_step: F7: update docs/portfolio_card.html; try to attach EmilDavidzzon.github.io
+next_step: F8: independent check by a fresh subagent, then fixes, MORNING.md rewrite, status DONE
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -17,8 +17,8 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | F4 finish the report | done | author, acknowledgements, DRAFT interpretation in every results subsection, discussion and conclusion; about 5,370 words of body text outside results and appendices (details moved to a new appendix); wide tables fixed; 56 pages |
 | F5 README and licence | done | README rewritten (summary, headline results, reproduction, sources and terms); MIT licence for the code, data under their sources' terms; logged |
 | F6 dashboard | done | site served locally and checked in headless Chromium: all sections load real data with dates, PDF link 200; fixed Swedish variable labels, event labels, n/a for missing scores, placeholder status.json |
-| F7 portfolio | doing |  |
-| F8 final check and handover | todo | |
+| F7 portfolio | done | card updated with final results; portfolio PR EmilDavidzzon/EmilDavidzzon.github.io#1 opened from claude/favar-text-factor-card, not merged |
+| F8 final check and handover | doing |  |
 
 ## Tasks of the first run
 
@@ -103,3 +103,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T10:05:52Z run-20261219T0944Z: F4 done: report finished as a draft (author, AI-assistance statement, DRAFT interpretation, discussion, conclusion, condensed to about 5,400 words, wide tables fixed)
 - 2026-12-19T10:06:35Z run-20261219T0944Z: F5 done: README and MIT licence for the code
 - 2026-12-19T10:08:03Z run-20261219T0944Z: F6 done: dashboard checked in a browser; labels, event annotations and missing-score cells fixed
+- 2026-12-19T10:09:11Z run-20261219T0944Z: F7 done: portfolio card updated; PR opened on the portfolio repository
