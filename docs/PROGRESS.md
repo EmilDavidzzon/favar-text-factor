@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T09:52:01Z
+heartbeat: 2026-12-19T09:57:56Z
 run_id: run-20261219T0944Z
-next_step: F2: build the second label sample and excerpts (src/text/label_sample.py), label with subagents, then policy and market tests
+next_step: F4: write DRAFT interpretation, discussion, conclusion, acknowledgements; author; compile
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -12,9 +12,9 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | task | state | note |
 |---|---|---|
 | F1 fix the Swedish FAVAR | doing | stability rule, proxy FAVAR, candidates and local projections done in commits 027517f to e4e84ab; downstream check left |
-| F2 validate the text factor | doing | stability rule, proxy FAVAR, candidates (b selected), local projections, reruns of text FAVAR, Gibbs and sub-samples; daily job re-applies the rule |
-| F3 citations | todo | |
-| F4 finish the report | todo | |
+| F2 validate the text factor | done | policy, market and label tests run; 300 labels; second-pass kappa; human-label template and agreement script |
+| F3 citations | done | 20 snippet-only claims cut back to their titles, 1 checked against the FEDS abstract, Sims (1992) dropped; stock2016 and araci2019 still unverified and uncited; hand-check list at the end of the audit |
+| F4 finish the report | doing |  |
 | F5 README and licence | todo | |
 | F6 dashboard | todo | |
 | F7 portfolio | todo | |
@@ -98,3 +98,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:49:46Z run-20261219T0944Z: F2: 150 new labels and the 100-speech second pass committed before any comparison with scores
 - 2026-12-19T09:52:01Z run-20261219T0944Z: F2: policy and market tests run; 300 labels and kappa computed; report tables and text added
 - 2026-12-19T09:52:01Z run-20261219T0944Z: F2: tests of the speech scores (policy, market, 300 labels, second-pass kappa) with report tables
+- 2026-12-19T09:57:56Z run-20261219T0944Z: F3 done: snippet-only claims cut back or verified, audit with hand-check list; MCS table shows excluded models; key-response and LP-check tables

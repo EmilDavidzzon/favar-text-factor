@@ -298,6 +298,9 @@ def main() -> None:
     claims = ROOT / "report" / "refs" / "claims.md"
     if claims.exists():
         L += ["", claims.read_text().strip()]
+    hand = ROOT / "report" / "refs" / "hand_check.md"
+    if hand.exists():
+        L += ["", hand.read_text().strip()]
     AUDIT.write_text("\n".join(L) + "\n")
     n_ok = sum(r[1] == "verified" for r in rows)
     print(f"{n_ok} of {len(rows)} verified")

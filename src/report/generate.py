@@ -165,6 +165,46 @@ def sweden() -> None:
     for i, t in ((1, "factors and lags"), (2, "12-month T-bill as indicator, and the sample from 2005"), (3, "foreign block"),
                  (4, "runs that fail the stability rule (the first main run with the 2-year yield, and the proxy FAVAR); their responses do not die out and are shown only as a diagnosis")):
         figure_file(FIG / f"sweden_favar_robustness{i}.png", f"sweden_favar_robustness{i}.png", f"Sweden, robustness: {t}.", f"serob{i}")
+    irf = pd.read_csv(RES / "sweden_favar_irf.csv")
+    key = [("GDP_IND", 24, "GDP, 24m"), ("GDP_IND", 48, "GDP, 48m"), ("CPIF", 24, "CPIF, 24m"), ("CPIF", 48, "CPIF, 48m"),
+           ("KIX", 0, "KIX, impact"), ("KIX", 12, "KIX, 12m"), ("LFS_UNEMP_RATE", 24, "unempl., 24m")]
+    order = ["main"] + [k for k in meta if k not in ("main", selected)]
+    krows = []
+    for sp in order:
+        r = {"run": sp + (" (stable)" if meta[sp]["point_max_root"] < 1 else " (not stable)")}
+        for sid, h, lab in key:
+            x = irf[(irf.spec == sp) & (irf.series == sid) & (irf.h == h)]
+            if len(x):
+                x = x.iloc[0]
+                r[lab] = f"{x.point:+.2f}" + ("*" if (x.q05 > 0 or x.q95 < 0) else "")
+        krows.append(r)
+    table(pd.DataFrame(krows), GEN / "tab_se_keyresp.tex",
+          "Key Swedish responses to a 25 basis point shock across runs (per cent; unemployment in percentage points; KIX up means a weaker krona). * the 90\\% band excludes zero. Runs that are not stable are shown for the diagnosis only.",
+          "tab:sekeyresp", "lrrrrrrr", r"\scriptsize")
+    stable_runs = [k for k in order if meta[k]["point_max_root"] < 1]
+    mac("seStableRuns", len(stable_runs))
+    mac("seStarCount", sum(str(v).endswith("*") for r in krows if "(stable)" in r["run"] for k, v in r.items() if k != "run"))
+    lpf = RES / "sweden_lp.csv"
+    if lpf.exists():
+        lp = pd.read_csv(lpf)
+        names_lp = {"GDP_IND": "GDP indicator", "IP_BD": "industrial production", "LFS_UNEMP_RATE": "unemployment rate", "CPIF": "CPIF",
+                    "KIX": "KIX", "HOUSE_PRICE": "house prices"}
+        crow = []
+        for sid, lab in names_lp.items():
+            a = lp[(lp.spec == "lp_main") & (lp.series == sid)].set_index("h")
+            b = irf[(irf.spec == "main") & (irf.series == sid)].set_index("h")[["point"]].rename(columns={"point": "v"})
+            j = a.join(b, how="inner").dropna()
+            if len(j):
+                crow.append({"series": lab, "horizons": len(j),
+                             "FAVAR inside LP band": f"{((j.v >= j.lower) & (j.v <= j.upper)).mean():.2f}",
+                             "LP band excludes 0": f"{((j.lower > 0) | (j.upper < 0)).mean():.2f}",
+                             "LP point, 12m": f"{a.point.get(12, float('nan')):+.2f}", "FAVAR, 12m": f"{b.v.get(12, float('nan')):+.2f}",
+                             "LP point, 36m": f"{a.point.get(36, float('nan')):+.2f}", "FAVAR, 36m": f"{b.v.get(36, float('nan')):+.2f}"})
+                tag = {"GDP_IND": "Gdp", "IP_BD": "Ip", "LFS_UNEMP_RATE": "Unemp", "CPIF": "Cpif", "KIX": "Kix", "HOUSE_PRICE": "House"}[sid]
+                mac("lpIn" + tag, f"{100 * ((j.v >= j.lower) & (j.v <= j.upper)).mean():.0f}\\%")
+        table(pd.DataFrame(crow), GEN / "tab_se_lpcheck.tex",
+              "Local projections against the main FAVAR (same recursive identification, 25 basis point shock): share of horizons 0 to 48 at which the FAVAR point estimate lies inside the 90\\% band of the local projection, share at which that band excludes zero, and the two point estimates at 12 and 36 months.",
+              "tab:selpcheck", "lrrrrrrr", r"\scriptsize")
     lpm = RES / "sweden_lp_meta.json"
     if lpm.exists():
         figure_file(FIG / "sweden_lp_main.png", "sweden_lp_main.png", f"Sweden: local projections with the main identification ({ind_label} ordered last) against the main FAVAR.", "selpmain")
@@ -305,7 +345,15 @@ def forecasts() -> None:
         src = RES / f"{name}.csv"
         if src.exists():
             df = pd.read_csv(src)
+            if name == "tab_fc_mcs" and (RES / "forecast_mcs_long.csv").exists():
+                lg = pd.read_csv(RES / "forecast_mcs_long.csv")
+                df = lg.pivot_table(index=["country", "target", "h"], columns="model", values="in_mcs", aggfunc="first")
+                df = df.map(lambda v: "in" if v is True or v == 1 else ("out" if v is False or v == 0 else "")).reset_index()
+                df = df.sort_values(["country", "target", "h"])
+            df = df.fillna("")
             cap = summ["captions"][name].replace("_", r"\_")   # model names in captions
+            if name == "tab_fc_mcs":
+                cap += " Out: excluded from the set; blank: model not run for that country."
             table(df, GEN / f"{name}.tex", cap, "tab:" + name.replace("_", ""), None, r"\scriptsize")
     for k, v in summ.get("macros", {}).items():
         mac(k, v)
