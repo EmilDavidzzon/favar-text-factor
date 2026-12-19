@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
-status: DONE
-heartbeat: 2026-12-19T00:42:54Z
+status: RUNNING
+heartbeat: 2026-12-19T09:20:01Z
 run_id: run-20261218T2103Z
-next_step: Nothing left for the unattended run. Emil: see docs/MORNING.md.
+next_step: Apply the stability rule (docs/SPEC.md, 2026-12-19): proxy FAVAR, candidate selection, local projections, report update.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -75,3 +75,5 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T00:42:20Z run-20261218T2103Z: T10: fixes from the independent check
 - 2026-12-19T00:42:54Z run-20261218T2103Z: T10 done; all tasks and backlog done; status DONE.
 - 2026-12-19T00:42:54Z run-20261218T2103Z: T10 done: handover written, pull request opened, status DONE
+- 2026-12-19T09:20:01Z run-20261218T2103Z: Emil's instruction of 2026-12-19: stability rule and candidate order written to the decisions log before any new run.
+- 2026-12-19T09:20:01Z run-20261218T2103Z: Stability rule and candidate order for the main Swedish result, written before any new run
