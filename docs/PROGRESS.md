@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T12:10:47Z
+heartbeat: 2026-12-19T12:12:46Z
 run_id: run-20261219T1152Z
-next_step: G4: render every page of the report and read it
+next_step: G5: write docs/REWRITE_GUIDE.md
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -14,8 +14,8 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | G1 restore citations from full texts | done | arXiv and RePEc pages reachable, other open versions blocked; Goulet Coulombe et al. (2021) restored from the arXiv full text; the other 19 claims and Sims (1992) left as they were, on the hand-check list with the open versions |
 | G2 reframe the Swedish result | done | abstract, introduction, Swedish results, discussion and conclusion reframed; no number changed; disclosure and DRAFT markers kept; Ravn and Wilkins (2026) not cited because riksdagen.se is blocked, marked slot left |
 | G3 portfolio card | done | card and portfolio PR entry lead with the speech-factor result and the replication, state the forecast null, one clause on Sweden; pushed to the PR branch, not merged |
-| G4 reader pass on the report | doing |  |
-| G5 rewrite guide | todo | |
+| G4 reader pass on the report | done | every page rendered and read: figures redrawn from saved results at readable size with units in titles; forecast tests moved to an appendix with summaries; readable run names; abbreviations defined; references cleaned; orphan heading fixed; body about 5,440 words |
+| G5 rewrite guide | doing |  |
 | G6 deployment check and handover | todo | |
 
 ## Tasks of the second run (Emil's instruction of 19 December 2026)
@@ -121,3 +121,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T12:02:47Z run-20261219T1152Z: G1 and G2: Goulet Coulombe claim restored from the arXiv full text, retries recorded in the audit; Swedish result reframed without changing any number
 - 2026-12-19T12:03:30Z run-20261219T1152Z: G3 done: portfolio card rewritten; forecast claim qualified as not significant
 - 2026-12-19T12:10:47Z run-20261219T1152Z: G4 in progress: figures redrawn from saved results at readable size, readable run names, forecast tests moved to an appendix with summaries, abbreviations defined, references cleaned
+- 2026-12-19T12:12:46Z run-20261219T1152Z: G4 done: reader pass on every page; figures, tables, abbreviations, references and length fixed
