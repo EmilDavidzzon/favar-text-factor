@@ -1,7 +1,13 @@
 # Values read from Bernanke, Boivin and Eliasz, "Measuring the Effects of Monetary Policy:
 # A Factor-Augmented Vector Autoregressive (FAVAR) Approach", Federal Reserve FEDS working
-# paper 2004-03 (first draft April 2002, revised December 2003). The published QJE (2005)
-# version has not been checked against these values.
+# paper 2004-03 (first draft April 2002, revised December 2003).
+#
+# Checked against the published version, QJE 120(1), 2005, 387-422, on 2026-12-19: Table I (p. 414)
+# prints the same R2 values to three decimals; Appendix 1 (pp. 416-420) has the same 120 series,
+# transformation codes and slow-moving asterisks as Appendix B; Figure II (p. 408, "Three Factors and
+# FFR", two-step) shows by eye the same point estimates as Figure 1, in a 5 x 4 grid with other axis
+# ranges, and Figure III (p. 409) those of Figure 3. The report compares with the QJE version;
+# src/models/check_first_step.py traces Figure II from a local copy of the article.
 #
 # Sources inside the paper: Appendix B (data, transformation codes, slow/fast asterisks),
 # Figure 1 (two-step, K = 3, 13 lags), Figure 3 (two-step, K = 5), Table 1 (R2 of the common
@@ -14,7 +20,8 @@
 #   bbe_tcode   BBE's transformation code for that series
 #   sd_tcode    code used to express our response in BBE's standard deviation units: the
 #               code BBE use for the closest series in their panel
-#   bbe_r2      Table 1, R2 of the common component
+#   bbe_r2      Table 1 (working paper) = Table I (QJE): share of the variable's variance explained by
+#               the common factors (F_t, Y_t)
 #   same_transformation   whether our main-spec series and transformation equal BBE's plotted
 #               series, so the R2 is comparable
 #   bbe_layout  "growth": plot the uncumulated response in the BBE-layout figure

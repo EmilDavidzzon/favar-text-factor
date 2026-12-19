@@ -125,7 +125,7 @@ def grid_figure(irfs, variables, band_run, lines, title, subtitle, note, path, l
     n = len(variables)
     nrows = int(np.ceil(n / ncols))
     height = 2.35 * nrows + 1.25
-    fig, axes = plt.subplots(nrows, ncols, figsize=(3.2 * ncols, height))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.6 * ncols, height))
     axes = np.atleast_1d(axes).ravel()
     for ax, v in zip(axes, variables):
         text, low = (notes or {}).get(v, (None, False))
@@ -190,7 +190,10 @@ def price_puzzle_figure(irfs, meta, path):
 
 
 def bbe_layout_figure(irfs, meta, cfg, ref, run, path, title, subtitle):
-    """Our responses in the layout and units of BBE's Figures 1 and 3 (standard deviation units).
+    """Our responses in the layout and units of BBE's QJE Figures II and III (standard deviation units).
+
+    QJE Figures II and III show, by eye, the same estimates as Figures 1 and 3 of the FEDS working paper,
+    which use a 4 x 5 grid; the panel order is the same.
 
     Variables marked `bbe_layout: growth` in the reference file are plotted as uncumulated
     monthly growth, because that is what BBE's panel appears to show (units inferred).
@@ -199,9 +202,9 @@ def bbe_layout_figure(irfs, meta, cfg, ref, run, path, title, subtitle):
     proxies = {v["series"] for v in cfg["irf_variables"] if v.get("proxy")}
     r2 = meta["runs"][run]["r2"]
     low = meta["low_r2"]
-    nrows, ncols = 4, 5
+    nrows, ncols = 5, 4
     height = 2.3 * nrows + 1.25
-    fig, axes = plt.subplots(nrows, ncols, figsize=(3.0 * ncols, height))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.6 * ncols, height))
     for ax, name in zip(axes.ravel(), variables):
         rv = ref["variables"][name]
         note = f"$R^2$ {r2[name]:.2f}, BBE {rv['bbe_r2']:.2f}" + ("  low" if r2[name] < low else "")
@@ -212,13 +215,15 @@ def bbe_layout_figure(irfs, meta, cfg, ref, run, path, title, subtitle):
         if growth:
             note += "\nBBE units inferred"
         _panel(ax, irfs, f"{name}:growth" if growth else name, run, [(run, BLUE, "-")],
-               scale=meta["sd_units"][name], title=panel_title, unit=" ", note=note, low=r2[name] < low)
+               scale=meta["sd_units"][name], title=panel_title, unit="", note=note, low=r2[name] < low)
     for ax in axes[-1]:
         ax.set_xlabel("months after shock")
     top = _header(fig, height, title, subtitle)
-    footnote(fig, "Responses divided by the standard deviation of each series as BBE transform it (their "
-             "footnote 12), so magnitudes compare with their figures. Shaded: 90% bootstrap band, 500 draws. "
-             "R2: ours on [1, factors, funds rate]; BBE: their Table 1.")
+    fig.text(0.01, 0.005, textwrap.fill(
+        "Responses divided by the standard deviation of each series as BBE transform it (BBE report their figures "
+        "in standard deviation units, QJE p. 405), so magnitudes compare with their figures. Shaded: 90% bootstrap "
+        "band, 500 draws. R2: ours on [1, factors, funds rate]; BBE: their Table I (the same values as Table 1 of "
+        "the working paper).", width=int(fig.get_figwidth() * 12)), ha="left", va="bottom", fontsize=10, color=INK2)
     fig.tight_layout(rect=(0, 0.5 / height, 1, top))
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -242,15 +247,16 @@ def make_all(irfs: pd.DataFrame, meta: dict, cfg: dict, ref: dict, outdir: Path)
         outdir / "us_bbe_main.png",
         notes=r2_notes(meta, "main"),
     )
-    for run, fig, out in (("main", "Figure 1", "us_bbe_main_bbe_layout.png"),
-                          ("step_KM", "Figure 1", "us_bbe_step_KM_bbe_layout.png"),
-                          ("K5", "Figure 3", "us_bbe_K5_bbe_layout.png")):
+    for run, fig, out in (("main", "Figure II", "us_bbe_main_bbe_layout.png"),
+                          ("step_KM", "Figure II", "us_bbe_step_KM_bbe_layout.png"),
+                          ("step_K1", "Figure II", "us_bbe_step_K1_bbe_layout.png"),
+                          ("K5", "Figure III", "us_bbe_K5_bbe_layout.png")):
         rr = r[run]
         bbe_layout_figure(
             irfs, meta, cfg, ref, run, outdir / out,
-            f"Run '{run}' in the layout and units of BBE's {fig}",
-            f"Standard deviation units. Two-step, K = {rr['K']}, {_lags(rr['p'])}, first step {STEP_NAMES[rr['first_step']]}, "
-            f"sample {rr['sample'][0][:7]} to {rr['sample'][1][:7]}. BBE: two-step, K = {3 if fig == 'Figure 1' else 5}, "
+            f"Run '{run}' in the layout and units of BBE's {fig} (QJE 2005)",
+            f"SD units. Ours: two-step, K = {rr['K']}, {_lags(rr['p'])}, first step {STEP_NAMES[rr['first_step']]}, "
+            f"{rr['sample'][0][:7]} to {rr['sample'][1][:7]}. BBE: two-step, K = {3 if fig == 'Figure II' else 5}, "
             "13 lags, 1959:01 to 2001:08.",
         )
     key = ["FEDFUNDS", "INDPRO", "CPIAUCSL", "TB3MS", "GS5", "UNRATE", "M2SL", "EXJPUSx", "WPSID62"]

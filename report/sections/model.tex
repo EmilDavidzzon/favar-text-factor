@@ -2,12 +2,12 @@
 
 \subsection{The FAVAR}
 
-The model follows \citet{bernanke2004feds}, whose equation numbers are given in brackets. Let $Y_t$ be an $M\times 1$ vector of observed variables, here the policy indicator and, in the text versions, the speech factor, and let $F_t$ be a $K\times 1$ vector of unobserved factors. Their joint dynamics are a VAR [their (2.1)]:
+The model follows \citet{bernanke2005measuring}, whose equation numbers are given in brackets. Let $Y_t$ be an $M\times 1$ vector of observed variables, here the policy indicator and, in the text versions, the speech factor, and let $F_t$ be a $K\times 1$ vector of unobserved factors. Their joint dynamics are a VAR [their (1), p.~391]:
 \begin{equation}
 \begin{bmatrix} F_t \\ Y_t \end{bmatrix} = \Phi(L) \begin{bmatrix} F_{t-1} \\ Y_{t-1} \end{bmatrix} + v_t, \qquad E[v_t v_t'] = Q.
 \label{eq:transition}
 \end{equation}
-A large panel $X_t$ of $N$ series, $N \gg K+M$, loads on both [their (2.2)]:
+A large panel $X_t$ of $N$ series, $N \gg K+M$, loads on both [their (2), p.~392]:
 \begin{equation}
 X_t = \Lambda^f F_t + \Lambda^y Y_t + e_t,
 \label{eq:observation}
@@ -16,9 +16,9 @@ with weakly correlated idiosyncratic errors $e_t$. The panel enters only through
 
 \subsection{Two-step estimation and identification}
 
-In the first step the common components are estimated by principal components of the standardised panel. \citet{bernanke2004feds} write that they use the first $K+M$ components but do not say how these are reduced to $K$ factors; in the replication (Section~\ref{sec:replication}) the first $K$ components reproduce their published results and the $K+M$ reading does not, so the first $K$ components $\hat C_t$ are used throughout and the $K+M$ version is a robustness run.
+In the first step the common components are estimated by principal components of the standardised panel. BBE take the first $K+M$ components; in the replication (Section~\ref{sec:replication}) the first $K$ components reproduce their published results more closely, so the first $K$ components $\hat C_t$ are used throughout and two $K+M$ readings are robustness runs.
 
-Identification is recursive, with the policy indicator ordered last. Series are classified as slow-moving, meaning largely predetermined within the month (output, employment, prices, wages), or fast-moving (asset prices, interest rates, exchange rates, money, orders and expectations). The factors are assumed not to respond to the policy shock within the month. To impose this in two steps, the slow factors $\hat F^s_t$ are estimated as the first $K$ principal components of the slow-moving series, and the regression [their (3.1)]
+Identification is recursive, with the policy indicator ordered last. Series are classified as slow-moving, meaning largely predetermined within the month (output, employment, prices, wages), or fast-moving (asset prices, interest rates, exchange rates, money, orders and expectations). The factors are assumed not to respond to the policy shock within the month. To impose this in two steps, the slow factors $\hat F^s_t$ are estimated as the first $K$ principal components of the slow-moving series, and the regression [their p.~405]
 \begin{equation}
 \hat C_t = b_{F^s} \hat F^s_t + b_Y Y_t + e_t
 \label{eq:cleaning}
