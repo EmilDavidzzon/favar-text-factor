@@ -277,7 +277,8 @@ def main() -> None:
                         rows.append((key, "not verified", where, "authors not recorded in the literature file; first page text kept in the run log only")); continue
                     if ok:
                         bib.append(bib_manual(e))
-                    rows.append((key, "verified" if ok else "not verified", where, detail + (f". {e['note']}" if e.get("note") else "")))
+                    extra = e.get("note") or e.get("audit_note")
+                    rows.append((key, "verified" if ok else "not verified", where, detail + (f". {extra}" if extra else "")))
             except Exception as ex:  # network or parse failure: record and leave out
                 rows.append((key, "not verified", e.get("url") or e.get("doi") or "Crossref", f"{type(ex).__name__}: {ex}"[:200]))
             print(rows[-1][0], rows[-1][1])

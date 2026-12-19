@@ -16,7 +16,7 @@ Written by the unattended run on the night of 18 to 19 December 2026, following 
 | T7 report | done as a draft: 43 pages, compiles locally; results section generated; discussion and conclusion are placeholders for you | `report/`, `report/report.pdf` |
 | T8 automation | written, not yet run in GitHub Actions | `.github/workflows/daily.yml`, `src/automation/daily.py`, `live/` |
 | T9 dashboard | done, reads committed JSON; checked in a local browser | `site/` |
-| T10 independent check and handover | see the section on the check below | this file |
+| T10 independent check and handover | done: a fresh agent checked numbers, citations, the preregistration and tracked files; its findings were fixed (see below) | this file |
 | Backlog | Swedish sub-samples, US extension with the 1-year yield and the Wu-Xia shadow rate, more tests, a Gibbs-sampling FAVAR, a prose pass on the report | `docs/PROGRESS.md` |
 
 ## Decisions and the rule used
@@ -47,6 +47,17 @@ Rule numbers refer to the decision protocol in `docs/RUNBOOK.md` section 4 (1: r
 | Swedish sub-samples split at 2015-01 | 1 |
 
 Bug fixes after the preregistration, each logged with what moved: duplicate speeches counted once (before any evaluation output); the missing October 2025 US CPI and unemployment month interpolated within each vintage and outcomes computed from end points (one origin rerun); the evaluation script corrected to include the US text pair (no forecast changed); speech factors carried forward to the last complete month (live ledger only).
+
+## The independent check
+
+A fresh agent, which had not seen the work, checked the report and the repository. It recomputed all 48 generated numbers and regenerated every generated table: all matched. It confirmed that the preregistration commit precedes every forecast file, that the preregistration file never changed after it, and that no forbidden file is tracked (no paper PDF or crop, no speech text, no licensed word list, no key). It found, and the run fixed:
+
+- wording errors: the sub-sample split described as "the first month of negative rates" (the first negative month is February 2015, the split is January 2015); a loose date for the 2025 rate cuts; the 2026 tax effect described as a CPIF move rather than a gap between CPIF and CPIF at constant taxes; "published results" where the comparison is with the working paper; a double negative; two small slips about the US data;
+- citations whose wording went beyond what was checked (Apel and Blix Grimaldi on the counting method, Apel et al. 2022, Gertler and Karadi, Cushman and Zha, Bjørnland, and the detail of BBE's method, now cited to the working paper), and four claims missing from the claims table;
+- the US 1997-window pair against AR, computed but not reported; now in two extra tables;
+- a personal note printed in the bibliography, and the Hansen and McMahon entry pointing to the working paper instead of the journal article.
+
+What it could not check without the network: the Riksbank study's amounts and dates, and whether each paper says what its claims row records.
 
 ## What failed or is blocked
 

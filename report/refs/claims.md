@@ -53,3 +53,7 @@ Each claim in the report that rests on a cited source, and what it was checked a
 | croushore2001realtime | real-time vintages; revisions can affect forecasts | Abstract (Crossref, working-paper version) | supported |
 | apel2022much | the question of how much information committees disclose, asked of FOMC minutes and transcripts | Abstract (Crossref) | supported |
 | blinder2008central | survey of theory and evidence on central bank communication | Abstract (Crossref) | supported |
+| bis2026speeches | the bulk download covers 1996 to 2026 and may be used for non-commercial purposes | Text (BIS download page, 18 December 2026) | supported |
+| almerud2024measuring | the Riksbank communicates a published policy rate path together with written statements; the market surprises are used as external instruments in a structural (proxy) VAR | Text (Riksbank WP 445: section 4 and keywords) | supported |
+| bernanke2004feds | priors of the one-step method: inverse gamma (3, 0.001) on the idiosyncratic variances, normal with variance R_ii times the identity on the loadings | Text (FEDS 2004-03, appendix) | supported |
+| riksbank2022asset | the inflation target is 2 per cent | Text (Riksbank Study 2022:2) | supported |

@@ -3,7 +3,7 @@
     python -m src.models.run_subsample
 
 Same specification as the main Swedish run (RUNBOOK section 5), estimated separately on
-2001-02 to 2014-12 and 2015-01 to 2026-09. Split at the first month of negative policy rates.
+2001-02 to 2014-12 and 2015-01 to 2026-09. Split at January 2015; the policy rate went below zero in February 2015.
 Short samples: 6 lags with 7 states leave about 90 to 120 degrees of freedom per equation.
 """
 

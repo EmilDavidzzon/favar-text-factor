@@ -74,7 +74,7 @@
 - {key: potjagailo2017spillover, check: crossref, first: Potjagailo, year: 2017, title: "Spillover effects from Euro area monetary policy across Europe: A factor-augmented VAR approach"}
 - {key: boivin2009euro, check: crossref, first: Boivin, year: 2009, title: "How Has the Euro Changed the Monetary Transmission Mechanism?"}
 
-- {key: hansen2016shocking, check: crossref, first: Hansen, year: 2016, title: "Shocking language: Understanding the macroeconomic effects of central bank communication"}
+- {key: hansen2016shocking, check: crossref, first: Hansen, year: 2016, title: "Shocking language: Understanding the macroeconomic effects of central bank communication", container_hint: "Journal of International Economics"}
 - {key: hansen2018transparency, check: crossref, first: Hansen, year: 2018, title: "Transparency and Deliberation Within the FOMC: A Computational Linguistics Approach"}
 - {key: apel2014informative, check: crossref, doi: 10.1515/roe-2014-0104, first: Apel, year: 2014, title: "How Informative Are Central Bank Minutes?"}
 - {key: apel2022much, check: crossref, doi: 10.1111/jmcb.12885, first: Apel, year: 2022, title: "How Much Information Do Monetary Policy Committees Disclose? Evidence from the FOMC's Minutes and Transcripts"}
@@ -117,4 +117,4 @@
    title: "Measuring the Effects of Monetary Policy: A Factor-Augmented Vector Autoregressive (FAVAR) Approach",
    author: "Bernanke, Ben S. and Boivin, Jean and Eliasz, Piotr", surnames: [Bernanke, Boivin, Eliasz], bibnote: "First draft April 2002, revised December 2003",
    institution: "Board of Governors of the Federal Reserve System", series: "Finance and Economics Discussion Series", number: "2004-03",
-   note: "Checked against the PDF of FEDS 2004-03 supplied by Emil; the PDF is not in the repository"}
+   audit_note: "Checked against the PDF of FEDS 2004-03 supplied by Emil; the PDF is not in the repository"}

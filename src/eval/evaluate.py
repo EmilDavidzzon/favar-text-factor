@@ -115,6 +115,13 @@ def main() -> None:
             d05 = d[d.origin >= "2005-01"]
             r05 = evaluate_country(d05, country, windows=("expanding", "expanding_from_1997"))
             r = {**r_all, "mcs": r05["mcs"], "pair": r05["pair"]}
+            # all US models, including the 1997-window pair, against AR on the common 2005+ sample
+            pd.DataFrame(r05["rmse"]).to_csv(RES / "tab_fc_rmse_us_2005.csv", index=False)
+            pd.DataFrame(r05["tests"]).to_csv(RES / "tab_fc_tests_us_2005.csv", index=False)
+            summary["captions"]["tab_fc_rmse_us_2005"] = ("US, origins from 2005-01: root mean squared error relative to AR for every model, "
+                                                          "including the FAVAR pair estimated on windows from 1997-01 (FAVAR_97, FAVAR_TEXT_97).")
+            summary["captions"]["tab_fc_tests_us_2005"] = ("US, origins from 2005-01: Diebold-Mariano tests with the HLN correction against AR and "
+                                                           "Clark-West tests for nested pairs, including FAVAR_TEXT_97 against FAVAR_97.")
         else:
             r = evaluate_country(d, country)
         tag = country
