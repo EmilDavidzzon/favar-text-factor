@@ -29,3 +29,6 @@ reports/local/
 
 # development runs of the forecast evaluation (inside the first training window only)
 reports/results/forecasts/*_dev/
+# our own report (the only PDFs allowed in the repository)
+!report/report.pdf
+!site/report.pdf
