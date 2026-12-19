@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T12:03:30Z
+heartbeat: 2026-12-19T12:10:47Z
 run_id: run-20261219T1152Z
 next_step: G4: render every page of the report and read it
 
@@ -120,3 +120,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T11:52:28Z run-20261219T1152Z: Third run started: status RUNNING, tasks G1 to G6
 - 2026-12-19T12:02:47Z run-20261219T1152Z: G1 and G2: Goulet Coulombe claim restored from the arXiv full text, retries recorded in the audit; Swedish result reframed without changing any number
 - 2026-12-19T12:03:30Z run-20261219T1152Z: G3 done: portfolio card rewritten; forecast claim qualified as not significant
+- 2026-12-19T12:10:47Z run-20261219T1152Z: G4 in progress: figures redrawn from saved results at readable size, readable run names, forecast tests moved to an appendix with summaries, abbreviations defined, references cleaned

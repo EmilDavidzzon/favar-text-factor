@@ -62,7 +62,7 @@ def side_by_side(paper: Image.Image, ours: Image.Image, left_title: str, right_t
         ax.set_title(title, loc="left", fontsize=11, color=INK, fontweight="bold")
     fig.text(0.01, 0.005, "Left: crop of the paper's figure (red and cyan lines are its 90% bands). Right: this repo. "
              "Both in standard deviation units, 25 bp funds rate shock, 48 months. For comparison only; "
-             "not for publication.", fontsize=9, color=INK2, ha="left", va="bottom")
+             "not for publication.", fontsize=11.5, color=INK2, ha="left", va="bottom")
     fig.patch.set_facecolor(PAPER)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(path, dpi=130)

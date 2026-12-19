@@ -130,12 +130,26 @@ def tex(s: str) -> str:
     return s.replace("&", r"\&").replace("%", r"\%").replace("_", r"\_").replace("#", r"\#")
 
 
+def name_case(x: str) -> str:
+    """Some Crossref records give names in capitals (WU, MUMTAZ); print them in title case."""
+    if not (x.isupper() and len(x) > 1):
+        return x
+    t = x.title()
+    return "Mc" + t[2:].capitalize() if t.startswith("Mc") else t
+
+
+def clean_title(t: str) -> str:
+    """Drop footnote stars, chapter numbers and a space before a colon that some records carry."""
+    t = re.sub(r"^Chapter \d+\s+", "", t.strip())
+    return re.sub(r"\s+:", ":", t).rstrip("*").strip()
+
+
 def bib_from_crossref(key: str, m: dict) -> str:
     authors = " and ".join(
-        f"{tex(a.get('family', ''))}, {tex(a.get('given', ''))}".strip(", ") if a.get("family") else "{" + tex(a.get("name", "")) + "}"
+        f"{tex(name_case(a.get('family', '')))}, {tex(name_case(a.get('given', '')))}".strip(", ") if a.get("family") else "{" + tex(a.get("name", "")) + "}"
         for a in (m.get("author") or []))
     typ = m.get("type")
-    title = tex((m.get("title") or [""])[0])
+    title = tex(clean_title((m.get("title") or [""])[0]))
     cont = tex((m.get("container-title") or [""])[0])
     f = {"author": authors, "title": "{" + title + "}", "year": str(year_of(m))}
     if typ == "journal-article":

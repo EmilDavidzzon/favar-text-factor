@@ -37,8 +37,8 @@ def main() -> None:
     irf = pd.concat([ref] + frames, ignore_index=True)
     irf[irf.spec != "main"].round(6).to_csv(sw.RESULTS / "sweden_favar_subsample_irf.csv", index=False)
     (sw.RESULTS / "sweden_favar_subsample_meta.json").write_text(json.dumps(metas, indent=2) + "\n")
-    sw.robustness_figure(irf, list(SPLITS), {k: k for k in SPLITS}, sw.FIGURES / "sweden_favar_subsample.png",
-                         "Sweden, 2-year yield as indicator: sub-samples before and after 2015 (full-sample line: first main run)")
+    sw.robustness_figure(irf, list(SPLITS), {k: sw.RUN_LABELS.get(k, k) for k in SPLITS}, sw.FIGURES / "sweden_favar_subsample.png",
+                         "Sweden, 2-year yield as indicator: sub-samples before and after 2015", main_label="first run, full sample")
 
 
 if __name__ == "__main__":

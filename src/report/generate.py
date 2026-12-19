@@ -33,6 +33,17 @@ SCORES = REPO / "data" / "scores"
 macros: dict[str, str] = {}
 
 
+RUN_LABELS = {"main": "main", "K5": "5 factors", "p4": "4 lags", "pAIC": "lags by AIC", "tb12m": "12-month T-bill",
+              "start2005": "sample from 2005", "foreign_alt": "3-month Euribor (foreign)", "closed": "no foreign block",
+              "first_main_gvb2y": "first run (2-year yield)", "cand_a_proxy": "proxy FAVAR (a)", "cand_b_policy_rate": "policy rate (b)",
+              "pre2015": "2001-02 to 2014-12", "post2015": "2015-01 to 2026-09",
+              "ext_gs1": "1-year Treasury yield", "ext_wuxia": "Wu-Xia shadow rate",
+              "se_no_text": "Sweden, no speech factor", "se_text_before": "Sweden, speech factor before indicator",
+              "se_text_after": "Sweden, speech factor after indicator", "us_no_text": "US, no speech factor",
+              "us_text_before": "US, speech factor before indicator", "us_text_after": "US, speech factor after indicator"}
+IND_LABELS = {"POLICY_RATE": "policy rate", "GVB_2Y": "2-year yield", "TB_12M": "12-month T-bill"}
+
+
 def mac(name: str, value, fmt: str = "{}") -> None:
     if not name.isalpha():
         raise ValueError(name)
@@ -108,7 +119,7 @@ def us_replication() -> None:
     ext = RES / "us_extension_meta.json"
     if ext.exists():
         em = json.loads(ext.read_text())
-        rows = [{"run": k, "sample": f"{v['sample'][0][:7]} to {v['sample'][1][:7]}", "T": v["T"], "N": v["N"], "lags": v["p"],
+        rows = [{"run": RUN_LABELS.get(k, k), "sample": f"{v['sample'][0][:7]} to {v['sample'][1][:7]}", "T": v["T"], "N": v["N"], "lags": v["p"],
                  "shock share": v["policy_shock_share"], "max root": v["point_max_root"]} for k, v in em.items()]
         table(pd.DataFrame(rows), GEN / "tab_us_ext.tex", "US extension runs: 1-year Treasury yield as indicator over the full sample, and the Wu-Xia shadow rate over its coverage.", "tab:usext", "llrrrrr")
         figure_file(FIG / "us_ext_gs1.png", "us_ext_gs1.png", "US extension: 25 bp shock to the 1-year Treasury yield, 1959:03 to 2026:09.", "usextgs1")
@@ -126,7 +137,8 @@ def sweden() -> None:
     for k, v in meta.items():
         if k == selected:   # same run as "main"
             continue
-        rows.append({"run": k + (f" (= {v['selected_candidate']})" if k == "main" else ""), "indicator": v["indicator"],
+        rows.append({"run": RUN_LABELS.get(k, k) + (f" (= {RUN_LABELS.get(v['selected_candidate'], v['selected_candidate'])})" if k == "main" else ""),
+                     "indicator": IND_LABELS.get(v["indicator"], v["indicator"]),
                      "identification": "instrument" if v.get("identification", "recursive") != "recursive" else "recursive",
                      "sample": f"{v['sample'][0]} to {v['sample'][1]}", "T": v["T"], "N (SE+EA)": f"{v['N_domestic']}+{v['N_foreign']}",
                      "K": v["K"], "lags": v["p"], "max root": f"{v['point_max_root']:.3f}",
@@ -178,7 +190,7 @@ def sweden() -> None:
     order = ["main"] + [k for k in meta if k not in ("main", selected)]
     krows = []
     for sp in order:
-        r = {"run": sp + (" (stable)" if meta[sp]["point_max_root"] < 1 else " (not stable)")}
+        r = {"run": RUN_LABELS.get(sp, sp) + (" (stable)" if meta[sp]["point_max_root"] < 1 else " (not stable)")}
         for sid, h, lab in key:
             x = irf[(irf.spec == sp) & (irf.series == sid) & (irf.h == h)]
             if len(x):
@@ -222,7 +234,7 @@ def sweden() -> None:
         sm = json.loads(sub.read_text())
         if "post2015" in sm:
             mac("seSubPostRoot", f"{sm['post2015']['point_max_root']:.2f}")
-        rows = [{"run": k, "sample": f"{v['sample'][0]} to {v['sample'][1]}", "T": v["T"], "lags": v["p"],
+        rows = [{"run": RUN_LABELS.get(k, k), "sample": f"{v['sample'][0]} to {v['sample'][1]}", "T": v["T"], "lags": v["p"],
                  "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}",
                  "stable": "yes" if v["point_max_root"] < 1 else "no"} for k, v in sm.items()]
         table(pd.DataFrame(rows), GEN / "tab_se_subsample.tex", "The first main specification (2-year yield, 6 lags) estimated on 2001-02 to 2014-12 and 2015-01 to 2026-09; the policy rate went below zero in February 2015.", "tab:sesub", "llrrrrl")
@@ -322,8 +334,8 @@ def text() -> None:
         ax.scatter(g.index[~g.carried_forward], g.hawk[~g.carried_forward], s=4, color=INK2, alpha=0.5, label="months with speeches")
         ax.axhline(0, color=INK2, lw=0.6)
         ax.set_title({"riksbank": "Riksbank", "ecb": "ECB", "fed": "Federal Reserve"}[inst] + f": speech hawkishness ({int(g.n_speeches.sum())} speeches)", loc="left")
-    axes[0].legend(fontsize=7, loc="upper left")
-    fig.text(0.01, 0.005, "Monthly mean of the dictionary score in [-1, 1]; months without speeches carry the last value forward. Source: BIS central bankers' speeches.", fontsize=7.5, color=INK2)
+    axes[0].legend(fontsize=10, loc="upper left")
+    fig.text(0.01, 0.005, "Monthly mean of the dictionary score in [-1, 1]; months without speeches carry the last value forward. Source: BIS central bankers' speeches.", fontsize=10, color=INK2)
     fig.tight_layout(rect=(0, 0.02, 1, 1))
     fig.savefig(FIG / "text_factors.png", dpi=150)
     plt.close(fig)
@@ -332,9 +344,11 @@ def text() -> None:
     if comp.exists():
         c = pd.read_csv(comp)
         c.columns = ["country", "model", "corr. with no-text shock", "months"]
+        c["country"] = c["country"].map({"se": "Sweden", "us": "US"}).fillna(c["country"])
+        c["model"] = c["model"].map(lambda m: RUN_LABELS.get(m, m))
         table(c, GEN / "tab_text_shock.tex", "Correlation of the identified policy shock with and without the speech factors (same sample, same specification otherwise).", "tab:textshock", "llrr")
         tm = json.loads((RES / "text_favar_meta.json").read_text())
-        rows = [{"model": k, "sample": f"{v['sample'][0][:7]} to {v['sample'][1][:7]}", "T": v["T"], "lags": v["p"],
+        rows = [{"model": RUN_LABELS.get(k, k), "sample": f"{v['sample'][0][:7]} to {v['sample'][1][:7]}", "T": v["T"], "lags": v["p"],
                  "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}"} for k, v in tm.items()]
         table(pd.DataFrame(rows), GEN / "tab_text_specs.tex", "FAVAR with and without speech factors: runs and diagnostics.", "tab:textspecs", "llrrrr")
         figure_file(FIG / "text_favar_sweden.png", "text_favar_sweden.png", "Sweden: responses with and without speech factors (main ordering: speech factor before the indicator).", "textse")
@@ -364,6 +378,26 @@ def forecasts() -> None:
             table(df, GEN / f"{name}.tex", cap, "tab:" + name.replace("_", ""), None, r"\scriptsize")
     for k, v in summ.get("macros", {}).items():
         mac(k, v)
+    # compact summaries of the test tables for the results section; the full tables go to the appendix
+    names = {"sweden": "Sweden", "us": "US"}
+    for tag in ("sweden", "us"):
+        src = RES / f"tab_fc_tests_{tag}.csv"
+        if not src.exists():
+            continue
+        t = pd.read_csv(src)
+        dm = t[t.test.str.startswith("DM")].copy()
+        dm["cell"] = [f"{pv:.2f}" + ("+" if st > 0 else "-") for pv, st in zip(dm.p, dm.stat)]
+        piv = dm.pivot_table(index=["target", "h"], columns="model", values="cell", aggfunc="first").reset_index()
+        piv = piv.sort_values(["target", "h"])
+        table(piv.fillna(""), GEN / f"tab_fc_dm_{tag}.tex",
+              f"{names[tag]}: Diebold-Mariano test (with the Harvey-Leybourne-Newbold correction) of each model against the autoregression, two-sided p-values; + the model has the lower mean squared error, - the higher. Full test output in Appendix~\\ref{{app:fctests}}.",
+              f"tab:fcdm{tag}", None, r"\small")
+        cw = t[t.test == "Clark-West"].copy()
+        piv = cw.pivot_table(index=["target", "h"], columns="model", values="p", aggfunc="first").reset_index().sort_values(["target", "h"])
+        piv = piv.map(lambda v: f"{v:.3f}" if isinstance(v, float) else v)
+        table(piv, GEN / f"tab_fc_cw_{tag}.tex",
+              f"{names[tag]}: Clark-West test for nested pairs, one-sided p-values (small values: the larger model forecasts better).",
+              f"tab:fccw{tag}", None, r"\small")
 
 
 def longtable(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str) -> None:

@@ -14,6 +14,8 @@ the mark does not rely on colour alone.
 
 from __future__ import annotations
 
+import textwrap
+
 from pathlib import Path
 
 import matplotlib
@@ -44,8 +46,11 @@ plt.rcParams.update({
     "axes.edgecolor": BASELINE,
     "xtick.color": INK2,
     "ytick.color": INK2,
-    "font.size": 9,
-    "axes.titlesize": 9.5,
+    "font.size": 12,
+    "axes.titlesize": 12,
+    "xtick.labelsize": 11,
+    "ytick.labelsize": 11,
+    "legend.fontsize": 11,
     "axes.titleweight": "bold",
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -72,13 +77,13 @@ def _panel(ax, irfs, series, band_run, lines, title=None, scale=1.0, unit=None, 
     for run, color, ls in lines:
         h = _series(irfs, run, series)
         ax.plot(h["horizon"], h["point"] * scale, color=color, linewidth=2, linestyle=ls, zorder=3)
-    ax.set_title(title or f"{g['label'].iloc[0]}", loc="left", pad=4)
+    name, u = title or g["label"].iloc[0], unit if unit is not None else g["units"].iloc[0]
+    text = f"{name}, {u}" if u else name
+    ax.set_title(text, loc="left", pad=4, fontsize=11 if len(text) <= 26 else 9.5)
     ax.set_xticks([0, 12, 24, 36, 48])
     ax.set_xlim(0, 48)
-    ax.annotate(unit or g["units"].iloc[0], xy=(1.0, 1.0), xycoords="axes fraction", ha="right", va="bottom",
-                fontsize=7.5, color=INK2)
     if note:
-        ax.annotate(note, xy=(0.02, 0.03), xycoords="axes fraction", ha="left", va="bottom", fontsize=7.5,
+        ax.annotate(note, xy=(0.02, 0.03), xycoords="axes fraction", ha="left", va="bottom", fontsize=10,
                     color=INK, fontweight="bold" if low else "normal",
                     bbox=dict(boxstyle="round,pad=0.2", facecolor=PAPER, edgecolor="none", alpha=0.8))
 
@@ -95,6 +100,11 @@ def r2_notes(meta: dict, run: str) -> dict:
     return out
 
 
+def footnote(fig, text: str) -> None:
+    """Footnote at the bottom left, wrapped to the figure width."""
+    fig.text(0.01, 0.005, textwrap.fill(text, width=int(fig.get_figwidth() * 15)), ha="left", va="bottom", fontsize=10, color=INK2)
+
+
 def _lags(p: int) -> str:
     return f"{p} lag" if p == 1 else f"{p} lags"
 
@@ -102,10 +112,10 @@ def _lags(p: int) -> str:
 def _header(fig, height_in, title, subtitle, handles=None, labels=None):
     """Title, subtitle and optional legend in a fixed-height header; returns the top of the plot area."""
     fig.text(0.01, 1 - 0.12 / height_in, title, ha="left", va="top", fontsize=13, fontweight="bold", color=INK)
-    fig.text(0.01, 1 - 0.42 / height_in, subtitle, ha="left", va="top", fontsize=9.5, color=INK2)
+    fig.text(0.01, 1 - 0.42 / height_in, subtitle, ha="left", va="top", fontsize=12, color=INK2)
     header = 0.72
     if handles:
-        fig.legend(handles, labels, loc="upper left", ncol=len(labels), fontsize=8.5,
+        fig.legend(handles, labels, loc="upper left", ncol=len(labels), fontsize=11,
                    bbox_to_anchor=(0.005, 1 - 0.62 / height_in), handlelength=2.6)
         header = 0.98
     return 1 - header / height_in
@@ -129,8 +139,8 @@ def grid_figure(irfs, variables, band_run, lines, title, subtitle, note, path, l
         handles = [plt.Line2D([], [], color=c, linestyle=ls, linewidth=2) for _, c, ls in lines]
         handles.append(plt.Rectangle((0, 0), 1, 1, color=BAND, alpha=0.75))
     top = _header(fig, height, title, subtitle, handles, legend)
-    fig.text(0.01, 0.005, note, ha="left", va="bottom", fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.3 / height, 1, top))
+    footnote(fig, note)
+    fig.tight_layout(rect=(0, 0.5 / height, 1, top))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -164,17 +174,17 @@ def price_puzzle_figure(irfs, meta, path):
         for i in range(len(runs)):
             axes[i, j].set_ylim(lo, hi)
     for i, (_, name, detail) in enumerate(runs):
-        axes[i, 0].set_ylabel(f"{name}\n{detail.split(';')[0].split(', K+M')[0].split(', K PCs')[0]}", color=INK, fontsize=8.5)
+        axes[i, 0].set_ylabel(f"{name}\n{detail.split(';')[0].split(', K+M')[0].split(', K PCs')[0]}", color=INK, fontsize=11)
         axes[i, 2].annotate(detail.split("; ")[-1], xy=(1.02, 0.5), xycoords="axes fraction", rotation=270,
-                            ha="left", va="center", fontsize=7.5, color=INK2)
+                            ha="left", va="center", fontsize=10, color=INK2)
     for j in range(3):
         axes[-1, j].set_xlabel("months after shock")
     top = _header(fig, height, "Price puzzle check: CPI after a 25 bp funds rate shock",
                   "BBE sample 1959:03-2001:08. Rows differ in model, lags and transformations (right margin). "
                   "Funds rate and IP columns share a y-scale; each CPI panel has its own.")
-    fig.text(0.01, 0.005, "Line: point estimate. Shaded: 90% bootstrap band, 500 draws. CPI and IP in percent "
-             "(log level), funds rate in percentage points.", ha="left", va="bottom", fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.3 / height, 0.98, top))
+    footnote(fig, "Line: point estimate. Shaded: 90% bootstrap band, 500 draws. CPI and IP in percent "
+             "(log level), funds rate in percentage points.")
+    fig.tight_layout(rect=(0, 0.5 / height, 0.98, top))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -206,10 +216,10 @@ def bbe_layout_figure(irfs, meta, cfg, ref, run, path, title, subtitle):
     for ax in axes[-1]:
         ax.set_xlabel("months after shock")
     top = _header(fig, height, title, subtitle)
-    fig.text(0.01, 0.005, "Responses divided by the standard deviation of each series as BBE transform it (their "
+    footnote(fig, "Responses divided by the standard deviation of each series as BBE transform it (their "
              "footnote 12), so magnitudes compare with their figures. Shaded: 90% bootstrap band, 500 draws. "
-             "R2: ours on [1, factors, funds rate]; BBE: their Table 1.", ha="left", va="bottom", fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.3 / height, 1, top))
+             "R2: ours on [1, factors, funds rate]; BBE: their Table 1.")
+    fig.tight_layout(rect=(0, 0.5 / height, 1, top))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 

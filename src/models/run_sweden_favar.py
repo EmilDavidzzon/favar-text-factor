@@ -208,8 +208,17 @@ def external_check(irf: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+# readable names for runs and indicators in figures and tables
+RUN_LABELS = {"main": "main", "K5": "5 factors", "p4": "4 lags", "pAIC": "lags by AIC", "tb12m": "12-month T-bill",
+              "start2005": "sample from 2005", "foreign_alt": "3-month Euribor (foreign)", "closed": "no foreign block",
+              "first_main_gvb2y": "first run (2-year yield)", "cand_a_proxy": "proxy FAVAR (a)", "cand_b_policy_rate": "policy rate (b)",
+              "cand_c_gvb2y_pre2015": "2-year yield to 2014-12 (c)", "cand_d_gvb2y_p4": "2-year yield, 4 lags (d)",
+              "pre2015": "2001-02 to 2014-12", "post2015": "2015-01 to 2026-09"}
+INDICATOR_LABELS = {"POLICY_RATE": "policy rate", "GVB_2Y": "2-year government bond yield", "TB_12M": "12-month T-bill"}
+
+
 def grid_figure(irf: pd.DataFrame, spec_name: str, targets: list[dict], indicator: str, meta: dict, path: Path) -> None:
-    items = [{"id": indicator, "label": f"Indicator: {indicator}", "unit": "pp"}] + [t for t in targets if t["id"] != indicator]
+    items = [{"id": indicator, "label": f"Indicator: {INDICATOR_LABELS.get(indicator, indicator)}", "unit": "pp"}] + [t for t in targets if t["id"] != indicator]
     n = len(items)
     ncols = 5
     nrows = int(np.ceil(n / ncols))
@@ -220,45 +229,55 @@ def grid_figure(irf: pd.DataFrame, spec_name: str, targets: list[dict], indicato
         ax.fill_between(x.index, x.q16, x.q84, color=BAND, alpha=0.95, linewidth=0)
         ax.plot(x.index, x.point, color=BLUE, lw=1.6)
         ax.axhline(0, color=INK2, lw=0.7)
-        ax.set_title(t["label"], loc="left")
-        ax.text(1.0, 1.02, t["unit"], transform=ax.transAxes, ha="right", va="bottom", fontsize=7.5, color=INK2)
+        ax.set_title(f"{t['label']}, {t['unit']}", loc="left", fontsize=11)
         ax.set_xticks([0, 12, 24, 36, 48])
     for ax in list(axes.flat)[n:]:
         ax.set_visible(False)
     fig.suptitle(f"Sweden: responses to a 25 bp policy shock ({spec_name}), months on the x-axis", x=0.01, ha="left",
-                 fontweight="bold", color=INK)
-    fig.text(0.01, 0.005, f"Indicator {meta['indicator']}, foreign block {meta['foreign_indicator']} with {meta['Kf']} euro area factors; "
-             f"K = {meta['K']}, {meta['p']} lags, {meta['sample'][0]} to {meta['sample'][1]}. Bands: 68% and 90%, "
-             f"{meta['n_boot']} bootstrap draws with factors re-estimated. Percent: cumulated log responses x 100.",
-             fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.02, 1, 0.97))
+                 fontweight="bold", color=INK, fontsize=13)
+    fig.text(0.01, 0.005, f"Indicator: {INDICATOR_LABELS.get(meta['indicator'], meta['indicator'])}; foreign block: 12-month Euribor"
+             f" and {meta['Kf']} euro area factors; K = {meta['K']}, {meta['p']} lags, {meta['sample'][0]} to {meta['sample'][1]}.\n"
+             f"Bands: 68% and 90%, {meta['n_boot']} bootstrap draws with the factors re-estimated. Per cent: cumulated log responses times 100.",
+             fontsize=10, color=INK2)
+    fig.tight_layout(rect=(0, 0.035, 1, 0.97))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
-def robustness_figure(irf: pd.DataFrame, group: list[str], labels: dict, path: Path, title: str) -> None:
+def robustness_figure(irf: pd.DataFrame, group: list[str], labels: dict, path: Path, title: str, main_label: str = "main") -> None:
     show = [("GDP_IND", "GDP indicator, %"), ("IP_BD", "Industrial production, %"), ("LFS_UNEMP_RATE", "Unemployment rate, pp"),
             ("CPIF", "CPIF, %"), ("KIX", "KIX (up = weaker krona), %"), ("HOUSE_PRICE", "House prices, %")]
     colors = [ORANGE, AQUA, MAGENTA, YELLOW]
     dashes = [(0, (5, 2)), (0, (1.5, 1.5)), (0, (6, 1.5, 1.5, 1.5)), (0, (3, 1))]
-    fig, axes = plt.subplots(2, 3, figsize=(12, 6.2))
+    fig, axes = plt.subplots(2, 3, figsize=(12, 6.8))
+    off_scale = set()
     for ax, (c, lab) in zip(axes.flat, show):
         x = irf[(irf.spec == "main") & (irf.series == c)].set_index("h")
         ax.fill_between(x.index, x.q05, x.q95, color=BAND, alpha=0.7, linewidth=0)
-        ax.plot(x.index, x.point, color=BLUE, lw=1.8, label="main")
+        ax.plot(x.index, x.point, color=BLUE, lw=1.8, label=main_label)
+        lo, hi = float(min(x.q05.min(), x.point.min())), float(max(x.q95.max(), x.point.max()))
+        span = max(hi - lo, 1e-9)
         for i, g in enumerate(group):
             y = irf[(irf.spec == g) & (irf.series == c)].set_index("h")
             if len(y):
                 ax.plot(y.index, y.point, color=colors[i % 4], lw=1.3, linestyle=dashes[i % 4], label=labels.get(g, g))
+                if y.point.max() > hi + 2 * span or y.point.min() < lo - 2 * span:
+                    off_scale.add(labels.get(g, g))
+        if any(True for g in group):
+            ymin = min([lo] + [float(irf[(irf.spec == g) & (irf.series == c)].point.min()) for g in group if labels.get(g, g) not in off_scale])
+            ymax = max([hi] + [float(irf[(irf.spec == g) & (irf.series == c)].point.max()) for g in group if labels.get(g, g) not in off_scale])
+            pad = 0.08 * (ymax - ymin)
+            ax.set_ylim(ymin - pad, ymax + pad)
         ax.axhline(0, color=INK2, lw=0.7)
         ax.set_title(lab, loc="left")
         ax.set_xticks([0, 12, 24, 36, 48])
     h, l = axes.flat[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper right", ncol=len(l), fontsize=8)
-    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", color=INK)
-    fig.text(0.01, 0.005, "Main point estimate with its 90% band; robustness runs as point estimates. Months on the x-axis.",
-             fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.02, 1, 0.93))
+    l = [x + (" (leaves the plotted range)" if x in off_scale else "") for x in l]
+    fig.suptitle(title, x=0.01, y=0.995, ha="left", fontweight="bold", color=INK, fontsize=13)
+    fig.legend(h, l, loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=len(l), fontsize=11)
+    fig.text(0.01, 0.005, "Main point estimate with its 90% band; robustness runs as point estimates. Months on the x-axis."
+             + (" The y-axis is set by the runs that stay in range." if off_scale else ""), fontsize=10, color=INK2)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.89))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -326,7 +345,7 @@ def main(argv=None) -> None:
         ext = external_check(irf)
         ext.to_csv(RESULTS / f"sweden_favar_wp445_check{suffix}.csv", index=False)
         grid_figure(irf, "main", fcfg["targets"], metas["main"]["indicator"], metas["main"], FIGURES / f"sweden_favar_main{suffix}.png")
-        labels = {k: k for k in metas}
+        labels = {k: RUN_LABELS.get(k, k) for k in metas}
         groups = [(["K5", "p4", "pAIC"], "Sweden, robustness: factors and lags"),
                   (["tb12m", "start2005"], "Sweden, robustness: indicator and sample"),
                   (["foreign_alt", "closed"], "Sweden, robustness: foreign block"),

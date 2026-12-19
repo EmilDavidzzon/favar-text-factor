@@ -56,29 +56,35 @@ def run_lp(name, spec, inputs, frule, instrument=None):
                                 "instrument": instrument, "lags": P_LAGS}
 
 
+LP_LABELS = {"lp_main": "local projection", "lp_first_main": "local projection, recursive",
+             "lp_iv_gvb2y": "local projection, instrumented"}
+MAIN_TITLE = "Sweden: local projections against the main FAVAR ({ind} as indicator)"
+GVB_TITLE = "Sweden, 2-year yield as indicator: local projections against the explosive first run"
+
+
 def figure(lp, var, path, specs, var_spec, title):
     show = [("GDP_IND", "GDP indicator, %"), ("IP_BD", "Industrial production, %"), ("LFS_UNEMP_RATE", "Unemployment rate, pp"),
             ("CPIF", "CPIF, %"), ("KIX", "KIX (up = weaker krona), %"), ("HOUSE_PRICE", "House prices, %")]
     colors = [ORANGE, AQUA]
-    fig, axes = plt.subplots(2, 3, figsize=(12, 6.2))
+    fig, axes = plt.subplots(2, 3, figsize=(12, 6.8))
     for ax, (c, lab) in zip(axes.flat, show):
         v = var[(var.spec == var_spec) & (var.series == c)].set_index("h")
         if len(v):
-            ax.plot(v.index, v.point, color=BLUE, lw=1.8, label=f"FAVAR ({var_spec})")
+            ax.plot(v.index, v.point, color=BLUE, lw=1.8, label="FAVAR, " + sw.RUN_LABELS.get(var_spec, var_spec))
         for i, s in enumerate(specs):
             x = lp[(lp.spec == s) & (lp.series == c)].set_index("h")
             if i == 0:
                 ax.fill_between(x.index, x.lower, x.upper, color=BAND, alpha=0.6, linewidth=0)
-            ax.plot(x.index, x.point, color=colors[i], lw=1.4, linestyle=(0, (5, 2)) if i == 0 else (0, (1.5, 1.5)), label=s)
+            ax.plot(x.index, x.point, color=colors[i], lw=1.4, linestyle=(0, (5, 2)) if i == 0 else (0, (1.5, 1.5)), label=LP_LABELS.get(s, s))
         ax.axhline(0, color=INK2, lw=0.7)
         ax.set_title(lab, loc="left")
         ax.set_xticks([0, 12, 24, 36, 48])
     h, l = axes.flat[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper right", ncol=len(l), fontsize=8)
-    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", color=INK)
+    fig.suptitle(title, x=0.01, y=0.995, ha="left", fontweight="bold", color=INK, fontsize=13)
+    fig.legend(h, l, loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=len(l), fontsize=11)
     fig.text(0.01, 0.005, "Local projections with Newey-West 90% band (first local projection listed); FAVAR point estimate. 25 bp shock. Months on the x-axis.",
-             fontsize=7.5, color=INK2)
-    fig.tight_layout(rect=(0, 0.02, 1, 0.93))
+             fontsize=10, color=INK2)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.89))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -102,10 +108,13 @@ def main() -> None:
     lp.round(6).to_csv(sw.RESULTS / "sweden_lp.csv", index=False)
     (sw.RESULTS / "sweden_lp_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     var = pd.read_csv(sw.RESULTS / "sweden_favar_irf.csv")
-    figure(lp, var, sw.FIGURES / "sweden_lp_main.png", ["lp_main"], "main",
-           f"Sweden: local projections against the main FAVAR (indicator {meta['lp_main']['indicator']})")
-    figure(lp, var, sw.FIGURES / "sweden_lp_gvb2y.png", ["lp_first_main", "lp_iv_gvb2y"], "first_main_gvb2y",
-           "Sweden, 2-year yield as indicator: local projections (recursive and with the high-frequency instrument) against the explosive FAVAR")
+    figures(lp, var, meta)
+
+
+def figures(lp, var, meta) -> None:
+    ind = sw.INDICATOR_LABELS.get(meta["lp_main"]["indicator"], meta["lp_main"]["indicator"])
+    figure(lp, var, sw.FIGURES / "sweden_lp_main.png", ["lp_main"], "main", MAIN_TITLE.format(ind=ind))
+    figure(lp, var, sw.FIGURES / "sweden_lp_gvb2y.png", ["lp_first_main", "lp_iv_gvb2y"], "first_main_gvb2y", GVB_TITLE)
 
 
 if __name__ == "__main__":

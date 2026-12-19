@@ -169,10 +169,10 @@ def figure(irf: pd.DataFrame, specs: list[str], show: list[tuple[str, str]], pat
     for ax in list(axes.flat)[n:]:
         ax.set_visible(False)
     h, l = axes.flat[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper right", ncol=len(l), fontsize=8)
+    fig.legend(h, l, loc="upper right", ncol=len(l), fontsize=11)
     fig.suptitle(title, x=0.01, ha="left", fontweight="bold", color=INK)
     fig.text(0.01, 0.005, "Responses to a 25 bp shock to the policy indicator. Band: 90%, model without text. Months on the x-axis.",
-             fontsize=7.5, color=INK2)
+             fontsize=10, color=INK2)
     fig.tight_layout(rect=(0, 0.02, 1, 0.93))
     fig.savefig(path, dpi=150)
     plt.close(fig)

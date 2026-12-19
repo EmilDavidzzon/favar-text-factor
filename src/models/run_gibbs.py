@@ -120,10 +120,10 @@ def figure() -> None:
         ax.set_title(lab, loc="left")
         ax.set_xticks([0, 12, 24, 36, 48])
     h, l = axes.flat[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper right", ncol=2, fontsize=8)
+    fig.legend(h, l, loc="upper right", ncol=2, fontsize=11)
     fig.suptitle("One-step Bayesian FAVAR against the two-step estimates", x=0.01, ha="left", fontweight="bold", color=INK)
     fig.text(0.01, 0.005, "US: BBE sample, K = 3, 13 lags. Sweden: no foreign block, compared with the two-step 'closed' run. 500 kept draws of 2000.",
-             fontsize=7.5, color=INK2)
+             fontsize=10, color=INK2)
     fig.tight_layout(rect=(0, 0.02, 1, 0.93))
     fig.savefig(sw.FIGURES / "gibbs_vs_two_step.png", dpi=150)
     plt.close(fig)

@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llllllll}
+\toprule
+target & h & BVAR & DI & ENET & FAVAR & LGBM & RF \\
+\midrule
+IP & 1 & 0.89- & 0.22+ & 0.23+ & 0.15+ & 0.15+ & 0.14+ \\
+IP & 3 & 0.47- & 0.38+ & 0.30+ & 0.62+ & 0.36+ & 0.31+ \\
+IP & 6 & 0.52+ & 0.80+ & 0.35+ & 0.45- & 0.37+ & 0.30+ \\
+IP & 12 & 0.42+ & 0.96+ & 0.95+ & 0.01- & 0.38+ & 0.22+ \\
+inflation & 1 & 0.99- & 0.96+ & 0.07+ & 0.57+ & 0.47- & 0.36+ \\
+inflation & 3 & 0.84- & 0.34- & 0.34+ & 0.78- & 0.52+ & 0.18+ \\
+inflation & 6 & 0.96+ & 0.39- & 0.69+ & 1.00+ & 0.08+ & 0.03+ \\
+inflation & 12 & 0.79- & 0.33- & 0.92- & 0.82+ & 0.07+ & 0.01+ \\
+unemployment & 1 & 0.11+ & 0.12+ & 0.14+ & 0.11+ & 0.13+ & 0.15+ \\
+unemployment & 3 & 0.28+ & 0.24+ & 0.24+ & 0.28+ & 0.24+ & 0.24+ \\
+unemployment & 6 & 0.27+ & 0.29+ & 0.28+ & 0.31+ & 0.30+ & 0.29+ \\
+unemployment & 12 & 0.26+ & 0.33+ & 0.33+ & 0.40+ & 0.34+ & 0.32+ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{US: Diebold-Mariano test (with the Harvey-Leybourne-Newbold correction) of each model against the autoregression, two-sided p-values; + the model has the lower mean squared error, - the higher. Full test output in Appendix~\ref{app:fctests}.}
+\label{tab:fcdmus}
+\end{table}

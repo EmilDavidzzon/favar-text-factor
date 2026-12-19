@@ -23,7 +23,7 @@ Identification is recursive, with the policy indicator ordered last. Series are 
 \hat C_t = b_{F^s} \hat F^s_t + b_Y Y_t + e_t
 \label{eq:cleaning}
 \end{equation}
-gives $\hat F_t = \hat C_t - \hat b_Y Y_t$. In the second step the VAR (\ref{eq:transition}) is estimated by OLS on $[\hat F_t', Y_t']'$, and the policy shock is the last shock of the Cholesky decomposition of $\hat Q$, scaled to move the indicator by 25 basis points on impact. Loadings for the responses are the OLS coefficients of each series on $[1, \hat F_t', Y_t']$.
+gives $\hat F_t = \hat C_t - \hat b_Y Y_t$. In the second step the VAR (\ref{eq:transition}) is estimated by ordinary least squares (OLS) on $[\hat F_t', Y_t']'$, and the policy shock is the last shock of the Cholesky decomposition of $\hat Q$, scaled to move the indicator by 25 basis points on impact. Loadings for the responses are the OLS coefficients of each series on $[1, \hat F_t', Y_t']$.
 
 \subsection{The open-economy version}
 

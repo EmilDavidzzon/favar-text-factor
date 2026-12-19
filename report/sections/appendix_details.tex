@@ -34,7 +34,7 @@ Accuracy is the root mean squared error relative to the autoregression. Nested p
 
 \subsection{Data handling}
 
-US replication: Several BBE series have no FRED-MD counterpart, among them the NAPM indexes, the real consumption components and the Michigan expectations index; their panels are proxied or left out, and the slow/fast split differs for orders and inventories (fast in BBE, slow here; moving them changes the responses by less than $10^{-5}$). Responses are reported in percent;
+US replication: Several BBE series have no FRED-MD counterpart, among them the NAPM indexes, the real consumption components and the Michigan expectations index; their panels are proxied or left out, and the slow/fast split differs for orders and inventories (fast in BBE, slow here; moving them changes the responses by less than $10^{-5}$). Responses are reported in per cent.
 
 US panel: outliers more than ten interquartile ranges from the median are set to missing, series with more than 5 per cent of the window missing are dropped, and remaining gaps are filled by the EM algorithm with eight factors. Swedish panel: seasonal adjustment by the source is kept where it exists; otherwise STL is applied, and only if a stable-seasonality F-test of the kind used in X-11 rejects at the 0.1 per cent level. CPIF at constant taxes is in the panel next to CPIF, because tax changes in April and July 2026 open the largest monthly gaps since 2001 between the two, 0.76 and 0.56 percentage points (panel report, section 6).
 

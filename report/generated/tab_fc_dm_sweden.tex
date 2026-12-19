@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllllllll}
+\toprule
+target & h & BVAR & DI & ENET & FAVAR & FAVAR\_TEXT & LGBM & RF \\
+\midrule
+IP & 1 & 0.72- & 0.73+ & 0.64+ & 0.66+ & 0.76+ & 0.29- & 0.34- \\
+IP & 3 & 0.20- & 0.81- & 0.63- & 0.23- & 0.18- & 0.15- & 0.25- \\
+IP & 6 & 0.91+ & 0.95- & 0.79- & 0.88- & 0.75- & 0.03- & 0.84+ \\
+IP & 12 & 0.03- & 0.11- & 0.09- & 0.08- & 0.08- & 0.00- & 0.01- \\
+inflation & 1 & 0.14+ & 0.08+ & 0.23+ & 0.06+ & 0.08+ & 0.24+ & 0.10+ \\
+inflation & 3 & 0.16+ & 0.42+ & 0.39+ & 0.03+ & 0.04+ & 0.11+ & 0.05+ \\
+inflation & 6 & 0.28- & 0.46- & 0.75- & 0.36+ & 0.63+ & 0.78+ & 0.69+ \\
+inflation & 12 & 0.79- & 0.98- & 0.85+ & 0.21+ & 0.25+ & 0.13+ & 0.11+ \\
+unemployment & 1 & 0.37+ & 0.53+ & 0.26+ & 0.18+ & 0.21+ & 0.44- & 0.46- \\
+unemployment & 3 & 0.03+ & 0.08+ & 0.09+ & 0.03+ & 0.04+ & 0.04+ & 0.10+ \\
+unemployment & 6 & 0.11+ & 0.48+ & 0.15+ & 0.45+ & 0.56+ & 0.22+ & 0.57+ \\
+unemployment & 12 & 0.07+ & 0.62- & 0.10+ & 0.78+ & 0.82+ & 0.94+ & 0.47+ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Sweden: Diebold-Mariano test (with the Harvey-Leybourne-Newbold correction) of each model against the autoregression, two-sided p-values; + the model has the lower mean squared error, - the higher. Full test output in Appendix~\ref{app:fctests}.}
+\label{tab:fcdmsweden}
+\end{table}
