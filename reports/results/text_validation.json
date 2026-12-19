@@ -32,7 +32,7 @@
     "auc_hawkish_vs_dovish": 0.536,
     "exact_agreement_terciles": 0.347,
     "tercile_cut_points": [
-      -0.1248,
+      -0.1247,
       0.0743
     ],
     "by_institution_spearman": {
@@ -74,7 +74,7 @@
     "auc_hawkish_vs_dovish": 0.625,
     "exact_agreement_terciles": 0.383,
     "tercile_cut_points": [
-      -0.1248,
+      -0.1247,
       0.0743
     ],
     "by_institution_spearman": {
@@ -116,7 +116,7 @@
     "auc_hawkish_vs_dovish": 0.727,
     "exact_agreement_terciles": 0.42,
     "tercile_cut_points": [
-      -0.1248,
+      -0.1247,
       0.0743
     ],
     "by_institution_spearman": {
