@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: DONE
-heartbeat: 2026-12-19T12:28:47Z
+heartbeat: 2026-12-19T12:40:05Z
 run_id: run-20261219T1152Z
 next_step: Nothing left for the unattended run. Emil's steps are in docs/MORNING.md.
 
@@ -126,3 +126,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T12:14:51Z run-20261219T1152Z: G6: Pages redeploys after each daily run; scripts/verify_deploy.sh checks settings, the daily run, its commit and the site
 - 2026-12-19T12:16:09Z run-20261219T1152Z: README headlines in the report's order; independent check of this run running
 - 2026-12-19T12:28:47Z run-20261219T1152Z: Third run done: G1 to G6 finished; status DONE
+- 2026-12-19T12:40:05Z run-20261219T1152Z: Third run, after the network change: Sims (1992) and Bjornland (2009) restored, Ravn and Wilkins (2026) verified and cited; 68 of 70 references verified; status stays DONE

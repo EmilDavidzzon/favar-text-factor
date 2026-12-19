@@ -5,7 +5,7 @@ Written on 19 December 2026 at the end of the third run (tasks G1 to G6 of your 
 ## Your remaining steps, in order
 
 1. **Rewrite the 13 draft paragraphs** with `docs/REWRITE_GUIDE.md` open beside you: it gives each paragraph's file and line, the claim it must make, the macros and tables it rests on, and what it must not claim. Delete each `% DRAFT by Claude, Emil to rewrite` marker as you go, then run `make -C report` and copy `report/report.pdf` to `site/report.pdf`.
-2. **Check the citations by hand** (list at the end of `report/citation_audit.md`). The build could not open any full text except arXiv, so 18 claims are still cut back to their titles (15 of them cited in the report) and Sims (1992) is not cited; the open working papers are named there. Ravn and Wilkins (2026) is not cited because riksdagen.se is blocked for the build; there is a marked slot for it in `report/sections/discussion.tex`.
+2. **Check the citations by hand** (list at the end of `report/citation_audit.md`). 17 claims are still cut back to their titles (14 of them cited in the report), because their full texts could not be opened from the build; the open working papers are named there. Bai and Ng (2002) and Giacomini and White (2006) sit on a server that resets the build's connection.
 3. **Fill the labelling CSV and run the agreement script**: the `label` column of `data/scores/human_labels_template.csv` (100 speeches; definitions in `docs/labelling_instructions.md`), then `.venv/bin/python -m src.text.agreement`.
 4. **Merge PR #2 and close PR #1.** PR #2 contains all of PR #1's commits.
 5. **Set `main` as the default branch** (Settings, General).
@@ -17,7 +17,12 @@ Written on 19 December 2026 at the end of the third run (tasks G1 to G6 of your 
 
 ## What changed in this run
 
-- **G1, citations.** arXiv and RePEc pages were reachable this time; every other host with an open version was not (Cowles Foundation, Boston College, Norges Bank, eScholarship, the Munich archive), and nber.org refused. Goulet Coulombe et al. (2021) is restored from the arXiv full text (abstract and Section 1, p. 1), citing the published article. The other cut-back claims (18 in the claims table, 15 of them cited) and Sims (1992) stay as they were and stay on the hand-check list, with the open versions named. 67 of 69 references verified, as before.
+- **G1, citations.** At first only arXiv and RePEc pages were reachable; Goulet Coulombe et al. (2021) is restored from the arXiv full text (abstract and Section 1, p. 1). After the main work was pushed, you allowed four more hosts. With them:
+  - Sims (1992) is restored from the Cowles Foundation discussion paper, a scan read from the page image.
+  - Bjørnland (2009) is restored from the Norges Bank working paper.
+  - Ravn and Wilkins (2026) is read on riksdagen.se and cited in the Swedish discussion: Table 3, p. 49, on the drawbacks of VARs with timing restrictions, and the executive summary, p. 9, on mixed evidence about QE.
+  - All restored claims cite the published versions; the audit notes which were checked against working papers.
+  - The Boston College server still resets the connection. 17 cut-back claims remain, 14 of them cited, all on the hand-check list.
 - **G2, the Swedish result, reframed without changing any number.** The abstract, introduction, Swedish results, discussion and conclusion now say plainly that no stable specification identifies a policy shock whose effects on output, prices or the krona are significant or robust in sign, in a small open economy with a short sample and years at the lower bound. They connect this to WP 445's high-frequency identification and to the weak first stage of the proxy (F 5.3). The headline results are the speech score predicting rate decisions, the US replication and the preregistered forecast null. The disclosure that the selection was not blind and all draft markers are kept (one new draft paragraph in the introduction, 13 in all). "Does not improve any forecast" now reads "does not significantly improve any forecast": in the US the ratios go down to 0.83, but no test is significant.
 - **G3, portfolio card.** `docs/portfolio_card.html` and the article on the portfolio PR branch lead with the speech result (AUC for hikes against cuts 0.86 ECB, 0.73 Riksbank, 0.62 Fed) and the replication (13 of 14 series within 0.1), state the forecast null, and give Sweden one clause. Pushed to the open PR, not merged.
 - **G4, reader pass.** Every page of the report was rendered and read. Fixed:
@@ -27,7 +32,7 @@ Written on 19 December 2026 at the end of the third run (tasks G1 to G6 of your 
   - Abbreviations are defined at first use: VAR, BBE, ECB, BIS, CPIF, KIX, OLS, AUC, LP and the forecast model codes.
   - The references are cleaned: names in capitals, stray footnote stars, a "Chapter 2" prefix. The fix is also in `verify.py`, for future runs.
   - An orphaned appendix heading, a stray semicolon, and the reproducibility steps (local projections and figure redraw added).
-  - Abstract 188 words. The body is about 5,470 words outside results, tables and appendices. I stopped there rather than cut content the report needs. Two citations used only as illustrations were dropped in the trim (Blinder et al. 2008, Hansen, McMahon and Prat 2018). 61 pages.
+  - Abstract 188 words. The body is about 5,550 words outside results, tables and appendices (after the restored citations). I stopped there rather than cut content the report needs. Two citations used only as illustrations were dropped in the trim (Blinder et al. 2008, Hansen, McMahon and Prat 2018). 62 pages.
 - **G5.** `docs/REWRITE_GUIDE.md`, ordered abstract, conclusion, discussion, introduction, results.
 - **G6, deployment.**
   - The daily workflow commits with the built-in Actions token, and such pushes do not start other workflows, so the site would never have been redeployed after a daily update. `pages.yml` now also runs when a daily-update run succeeds.
@@ -41,8 +46,8 @@ Rule numbers refer to `docs/RUNBOOK.md` section 4. Full text in the decisions lo
 | decision | rule |
 |---|---|
 | One request per open full-text version found on RePEc; restore a claim only with a full-text check and a page or section reference | your instruction (1) |
-| Goulet Coulombe et al. (2021) restored from the arXiv working paper; the other cut-back claims and Sims (1992) left as they were | your instruction (1) |
-| Ravn and Wilkins (2026) not cited: the report could not be read from the build | runbook rule 5 (never invent a citation) |
+| Goulet Coulombe et al. (2021), Sims (1992) and Bjørnland (2009) restored from working-paper full texts; the other cut-back claims left as they were | your instruction (1) |
+| Ravn and Wilkins (2026) cited only after it was read on riksdagen.se, once the host was allowed | runbook rule 5 (cite only what was checked) |
 | Swedish result reframed in the text only, scoped to output, prices and the krona after the check; no number changed | your instruction (1) |
 | "Does not improve" changed to "does not significantly improve" | 1 (runbook rule 5: say what the numbers show) |
 | Figures redrawn from saved results with a larger style; runs far outside the main band no longer set the y-axis | 5 |
@@ -62,7 +67,7 @@ It could not check the Riksbank study itself, the published version of Goulet Co
 
 ## Not verified or still open
 
-- The 19 cut-back claims, Sims (1992), the claims checked only against working-paper versions, and Ravn and Wilkins (2026): see step 2.
+- The 17 cut-back claims and the claims checked only against working-paper versions: see step 2.
 - Every label is a Claude label until step 3.
 - The QJE version of BBE was never read; every comparison is with FEDS 2004-03.
 - The GitHub Actions workflows have still not run; step 9 is the first real check of the automation and of the site.

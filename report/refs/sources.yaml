@@ -47,6 +47,11 @@
    title: "asset purchases", bibtitle: "The {Riksbank}'s asset purchases 2015--2022",
    author: "Andersson, Bj{\\\"o}rn and Beechey {\\\"O}sterholm, Meredith and Gustafsson, Peter", surnames: [Andersson, Beechey, Gustafsson],
    institution: "Sveriges Riksbank", series: "Riksbank Studies", number: "2", note: "21 December 2022"}
+- {key: ravn2026riksbank, check: page, type: techreport, year: 2026, first: Ravn,
+   url: "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/rapport-fran-riksdagen/riksbank-evaluation-2015-2024_hd0wrfr8eng/",
+   title: "Riksbank Evaluation", bibtitle: "Riksbank Evaluation, 2015--2024",
+   author: "Ravn, Morten O. and Wilkins, Carolyn A.", surnames: [Ravn, Wilkins],
+   institution: "Sveriges riksdag, Committee on Finance", series: "Reports from the Riksdag", number: "2025/26:RFR8", note: "12 January 2026"}
 - {key: almerud2024measuring, check: pdf, type: techreport, year: 2024, first: Almerud,
    url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2024/no.-445-measuring-riksbank-monetary-policy-shocks-and-macroeconomic-transmission.pdf",
    title: "Measuring Riksbank Monetary Policy: Shocks and Macroeconomic Transmission",

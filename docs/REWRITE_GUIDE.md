@@ -9,7 +9,7 @@ General limits for every paragraph:
 - The stability rule was added after the first run and the selection was not blind. Do not imply otherwise.
 - All labels are Claude labels. Do not call the label agreement validation by humans, and do not present the two-pass kappa as accuracy.
 - The speech factor gives no significant forecast gain. A ratio below 1 without a significant test is not an improvement.
-- Ravn and Wilkins (2026) is not verified and not in the bibliography. Cite it only after reading it (see the comment in `discussion.tex`).
+- Ravn and Wilkins (2026) is cited for two points only: their Table 3 lists timing assumptions that may not be realistic as a drawback of VARs with timing restrictions, and they call the evidence on the effectiveness of QE mixed. Do not attribute any view on our results to them.
 
 ## 1. Abstract
 
@@ -33,9 +33,8 @@ General limits for every paragraph:
 `report/sections/discussion.tex:5` (Swedish policy shocks)
 
 - Claim: no stable specification identifies a shock with significant or sign-robust effects on output, prices or the krona; why that is plausible (short sample, small open economy, policy rate flat 2015 to 2022); the krona differs most from WP 445; high-frequency identification does not help here.
-- Numbers and citations: `\seProxyF`; `almerud2024measuring`; the krona comparison from `tab:wp445` and `tab:selpcheck`.
+- Numbers and citations: `\seProxyF`; `almerud2024measuring`; `ravn2026riksbank` (Table 3, p. 49; p. 9); the krona comparison from `tab:wp445` and `tab:selpcheck`.
 - Must not claim: why the monthly instrument is weak (not investigated); that WP 445's results are right and ours wrong, or the reverse.
-- Open slot: the `% EMIL:` comment below this paragraph for Ravn and Wilkins (2026).
 
 `report/sections/discussion.tex:10` (the speech factor)
 
