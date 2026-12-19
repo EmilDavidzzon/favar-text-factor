@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-18T23:57:12Z
+heartbeat: 2026-12-19T00:00:42Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -27,7 +27,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 
 | item | state |
 |---|---|
-| Bayesian FAVAR by Gibbs sampling | doing: sampler in src/models/gibbs_favar.py, runner src/models/run_gibbs.py (Sweden closed economy done, US running) |
+| Bayesian FAVAR by Gibbs sampling | done: US BBE sample and Sweden without the foreign block, 500 kept draws each, no explosive draws kept; figure reports/figures/gibbs_vs_two_step.png |
 | US full-sample extension with the 1-year yield | done: GS1 1959:03 to 2026:09 (root 0.983) and Wu-Xia shadow rate 1960:01 to 2022:02 (root 0.977) |
 | Sub-sample stability of the Swedish responses | done (run while the forecasts ran): pre-2015 root 0.969, post-2015 root 1.181 |
 | Second pass on the report | done: prose audit against the writing rules (two fixes); long tables split across pages |
@@ -62,3 +62,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-18T23:50:51Z run-20261218T2103Z: progress table corrected; handover draft
 - 2026-12-18T23:53:54Z run-20261218T2103Z: citation audit refreshed; limitations sentence uses generated numbers
 - 2026-12-18T23:57:12Z run-20261218T2103Z: dashboard data with the evaluation results
+- 2026-12-19T00:00:42Z run-20261218T2103Z: backlog: one-step Bayesian FAVAR by Gibbs sampling

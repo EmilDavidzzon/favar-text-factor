@@ -13,8 +13,9 @@ Sampler:
      root of 1 or more are redrawn up to 50 times, then kept and counted);
   3. factors given everything else by Carter-Kohn: Kalman filter on the companion form, backward
      sampling of the first n states. Y enters the measurement equation with a tiny variance.
-Impulse responses: recursive identification with the policy indicator last, a 25 bp shock, responses
-of X through the loadings; posterior bands from the kept draws.
+Impulse responses: recursive identification with the policy indicator last, a 25 bp shock; responses
+of the target series through OLS loadings on each kept draw's states; bands from the kept draws.
+VAR draws with a companion root of 1 or more are redrawn (a stationarity restriction in the prior).
 """
 
 from __future__ import annotations

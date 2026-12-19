@@ -99,6 +99,7 @@ def us_replication() -> None:
     figure_file(FIG / "us_bbe_main.png", "us_bbe_main.png", "US, 1959:03 to 2001:08: responses to a 25 bp funds rate shock, main specification (K = 3, 13 lags, 90\\% bands, 500 draws).", "usmain")
     figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure 1 of the FEDS 2004-03 working paper (the paper's figure itself is not reproduced here).", "uslayout")
     figure_file(FIG / "us_price_puzzle.png", "us_price_puzzle.png", "US: CPI response across specifications.", "uspp")
+    figure_file(FIG / "gibbs_vs_two_step.png", "gibbs_vs_two_step.png", "One-step Bayesian FAVAR (Gibbs sampling, BBE's prior on the idiosyncratic variances) against the two-step estimates.", "gibbs")
     ext = RES / "us_extension_meta.json"
     if ext.exists():
         em = json.loads(ext.read_text())

@@ -77,6 +77,44 @@ def main() -> None:
         print(name, m, flush=True)
     pd.concat(frames, ignore_index=True).round(6).to_csv(sw.RESULTS / "gibbs_irf.csv", index=False)
     (sw.RESULTS / "gibbs_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    figure()
+
+
+
+def figure() -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from src.models.plots_us_bbe import BAND, BLUE, INK, INK2, ORANGE
+    g = pd.read_csv(sw.RESULTS / "gibbs_irf.csv")
+    us = pd.read_csv(sw.RESULTS / "us_bbe_irfs.csv")
+    se = pd.read_csv(sw.RESULTS / "sweden_favar_irf.csv")
+    panels = [("us_gibbs", "FEDFUNDS", "US: funds rate, pp"), ("us_gibbs", "INDPRO", "US: industrial production, %"),
+              ("us_gibbs", "CPIAUCSL", "US: CPI, %"), ("us_gibbs", "UNRATE", "US: unemployment, pp"),
+              ("se_gibbs_closed", "GVB_2Y", "Sweden: 2-year yield, pp"), ("se_gibbs_closed", "GDP_IND", "Sweden: GDP indicator, %"),
+              ("se_gibbs_closed", "CPIF", "Sweden: CPIF, %"), ("se_gibbs_closed", "LFS_UNEMP_RATE", "Sweden: unemployment, pp")]
+    fig, axes = plt.subplots(2, 4, figsize=(13, 6))
+    for ax, (run, s, lab) in zip(axes.flat, panels):
+        x = g[(g.run == run) & (g.series == s)].set_index("h")
+        ax.fill_between(x.index, x.q05, x.q95, color=BAND, alpha=0.7, linewidth=0)
+        ax.plot(x.index, x["median"], color=BLUE, lw=1.7, label="one-step (Gibbs), median and 90%")
+        if run == "us_gibbs":
+            t = us[(us.run == "main") & (us.series == s)].set_index("horizon")
+            ax.plot(t.index, t.point, color=ORANGE, lw=1.4, linestyle=(0, (5, 2)), label="two-step, point")
+        else:
+            t = se[(se.spec == "closed") & (se.series == s)].set_index("h")
+            ax.plot(t.index, t.point, color=ORANGE, lw=1.4, linestyle=(0, (5, 2)), label="two-step, point")
+        ax.axhline(0, color=INK2, lw=0.7)
+        ax.set_title(lab, loc="left")
+        ax.set_xticks([0, 12, 24, 36, 48])
+    h, l = axes.flat[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper right", ncol=2, fontsize=8)
+    fig.suptitle("One-step Bayesian FAVAR against the two-step estimates", x=0.01, ha="left", fontweight="bold", color=INK)
+    fig.text(0.01, 0.005, "US: BBE sample, K = 3, 13 lags. Sweden: no foreign block, compared with the two-step 'closed' run. 500 kept draws of 2000.",
+             fontsize=7.5, color=INK2)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.93))
+    fig.savefig(sw.FIGURES / "gibbs_vs_two_step.png", dpi=150)
+    plt.close(fig)
 
 
 if __name__ == "__main__":
