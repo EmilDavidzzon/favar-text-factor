@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T12:02:47Z
+heartbeat: 2026-12-19T12:03:30Z
 run_id: run-20261219T1152Z
-next_step: G3: rewrite the portfolio card and push to the portfolio PR branch
+next_step: G4: render every page of the report and read it
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -13,8 +13,8 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 |---|---|---|
 | G1 restore citations from full texts | done | arXiv and RePEc pages reachable, other open versions blocked; Goulet Coulombe et al. (2021) restored from the arXiv full text; the other 19 claims and Sims (1992) left as they were, on the hand-check list with the open versions |
 | G2 reframe the Swedish result | done | abstract, introduction, Swedish results, discussion and conclusion reframed; no number changed; disclosure and DRAFT markers kept; Ravn and Wilkins (2026) not cited because riksdagen.se is blocked, marked slot left |
-| G3 portfolio card | doing |  |
-| G4 reader pass on the report | todo | |
+| G3 portfolio card | done | card and portfolio PR entry lead with the speech-factor result and the replication, state the forecast null, one clause on Sweden; pushed to the PR branch, not merged |
+| G4 reader pass on the report | doing |  |
 | G5 rewrite guide | todo | |
 | G6 deployment check and handover | todo | |
 
@@ -119,3 +119,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T10:21:01Z run-20261219T0944Z: Second run done: F1 to F8 finished; status DONE
 - 2026-12-19T11:52:28Z run-20261219T1152Z: Third run started: status RUNNING, tasks G1 to G6
 - 2026-12-19T12:02:47Z run-20261219T1152Z: G1 and G2: Goulet Coulombe claim restored from the arXiv full text, retries recorded in the audit; Swedish result reframed without changing any number
+- 2026-12-19T12:03:30Z run-20261219T1152Z: G3 done: portfolio card rewritten; forecast claim qualified as not significant
