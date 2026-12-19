@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T09:46:41Z
+heartbeat: 2026-12-19T09:48:38Z
 run_id: run-20261219T0944Z
-next_step: F1: add local projections to the daily workflow and check nothing downstream still uses the first main spec; then F2.
+next_step: F2: build the second label sample and excerpts (src/text/label_sample.py), label with subagents, then policy and market tests
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -12,7 +12,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | task | state | note |
 |---|---|---|
 | F1 fix the Swedish FAVAR | doing | stability rule, proxy FAVAR, candidates and local projections done in commits 027517f to e4e84ab; downstream check left |
-| F2 validate the text factor | todo | |
+| F2 validate the text factor | doing | stability rule, proxy FAVAR, candidates (b selected), local projections, reruns of text FAVAR, Gibbs and sub-samples; daily job re-applies the rule |
 | F3 citations | todo | |
 | F4 finish the report | todo | |
 | F5 README and licence | todo | |
@@ -94,3 +94,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:34:04Z run-20261218T2103Z: Stability rule follow-up: local projections, Gibbs and sub-sample reruns on the new main, report and dashboard updated, MORNING.md summary; LP disagrees with the main FAVAR on CPIF, the krona and GDP (reported, not acted on)
 - 2026-12-19T09:44:50Z run-20261219T0944Z: Second run started: status RUNNING, tasks F1 to F8
 - 2026-12-19T09:46:41Z run-20261219T0944Z: F2 tests written to the decisions log before any test was run; F1: daily job re-applies the stability rule and runs the local projections
+- 2026-12-19T09:48:38Z run-20261219T0944Z: F2: second label sample (150), second-pass sample (100), labelling instructions and human-label template committed; labelling started
