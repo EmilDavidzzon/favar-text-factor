@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
-status: RUNNING
-heartbeat: 2026-12-19T00:42:20Z
+status: DONE
+heartbeat: 2026-12-19T00:42:54Z
 run_id: run-20261218T2103Z
-next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
+next_step: Nothing left for the unattended run. Emil: see docs/MORNING.md.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -21,7 +21,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T7 finish the report | done | report compiles (43 pages); report/report.pdf and site/report.pdf |
 | T8 automation | done | daily, pages and tests workflows; live ledger with append-only test; not yet run in Actions |
 | T9 dashboard | done | site/index.html reads site/data/*.json; checked in a local browser |
-| T10 independent check and handover | doing | independent check done; findings fixed; PR next |
+| T10 independent check and handover | done | independent check done and fixed; docs/MORNING.md; PR #2 opened, not merged; portfolio card in docs/portfolio_card.html |
 
 ## Backlog (after T10)
 
@@ -73,3 +73,5 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T00:26:12Z run-20261218T2103Z: handover draft updated
 - 2026-12-19T00:34:29Z run-20261218T2103Z: T10: independent check running
 - 2026-12-19T00:42:20Z run-20261218T2103Z: T10: fixes from the independent check
+- 2026-12-19T00:42:54Z run-20261218T2103Z: T10 done; all tasks and backlog done; status DONE.
+- 2026-12-19T00:42:54Z run-20261218T2103Z: T10 done: handover written, pull request opened, status DONE

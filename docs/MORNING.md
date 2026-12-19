@@ -95,3 +95,7 @@ What it could not check without the network: the Riksbank study's amounts and da
 6. Actions tab: run "daily-update" once by hand to check it.
 7. Put your name in `report/main.tex` (`\author`) and write the placeholders in the results, discussion and conclusion.
 8. `docs/portfolio_card.html` assumes the Pages address https://emildavidzzon.github.io/favar-text-factor/; change it if yours differs.
+
+## Pull request
+
+https://github.com/EmilDavidzzon/favar-text-factor/pull/2 (from `claude/overnight-build` to `main`, not merged).
