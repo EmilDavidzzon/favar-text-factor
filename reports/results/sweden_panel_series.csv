@@ -1,0 +1,109 @@
+id,label,group,source,sa,tcode,speed,reason,first_obs,last_obs,seasonal_F_before,seasonal_p_before,stl_applied,stl_seasonal_strength,seasonal_F_after,seasonal_p_after,residual_seasonality_flag,missing_in_window,missing_share,in_panel
+IP_BD,"IP: mining, manufacturing and energy",1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.23,0.996,,,0.23,0.996,False,0,0.0,True
+IP_BC,IP: mining and manufacturing,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.28,0.989,,,0.28,0.989,False,0,0.0,True
+IP_B,IP: mining and quarrying,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.94,0.505,,,0.94,0.505,False,0,0.0,True
+IP_C,IP: manufacturing,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.36,0.971,,,0.36,0.971,False,0,0.0,True
+IP_D,"IP: electricity, gas and heating",1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.36,0.971,,,0.36,0.971,False,0,0.0,True
+IP_INS,IP: intermediate goods,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.56,0.863,,,0.56,0.863,False,0,0.0,True
+IP_INV,IP: capital goods,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,1.28,0.236,,,1.28,0.236,False,0,0.0,True
+IP_IVKON,IP: non-durable consumer goods,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.47,0.919,,,0.47,0.919,False,0,0.0,True
+IP_VKON,IP: durable consumer goods,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.61,0.824,,,0.61,0.824,False,0,0.0,True
+IP_ERV,IP: energy-related goods excl. utilities,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.71,0.725,,,0.71,0.725,False,0,0.0,True
+IP_10,IP: food products,1,scb,source,5,slow,volume index; log difference,2000-01,2002-06,0.22,0.992,,,0.22,0.992,False,291,0.945,False
+IP_16,IP: wood products,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,1.39,0.178,,,1.39,0.178,False,0,0.0,True
+IP_17,IP: paper products,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.62,0.813,,,0.62,0.813,False,0,0.0,True
+IP_20,IP: chemicals,1,scb,source,5,slow,volume index; log difference,2000-01,2012-01,0.82,0.618,,,0.82,0.618,False,176,0.571,False
+IP_24,IP: basic metals,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.38,0.965,,,0.38,0.965,False,0,0.0,True
+IP_25,IP: fabricated metal products,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.17,0.999,,,0.17,0.999,False,0,0.0,True
+IP_28,IP: machinery and equipment,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.39,0.96,,,0.39,0.96,False,0,0.0,True
+IP_29,IP: motor vehicles,1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.72,0.723,,,0.72,0.723,False,0,0.0,True
+GDP_IND,"GDP indicator, constant prices",1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.76,0.681,,,0.76,0.681,False,0,0.0,True
+SERV_PROD,"Service production, excl. financial services",1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.93,0.514,,,0.93,0.514,False,0,0.0,True
+SERV_TRADE,"Service production, wholesale and retail trade",1,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.47,0.922,,,0.47,0.922,False,0,0.0,True
+ELEC_SUPPLY,"Electricity supply, total",1,scb,stl,5,slow,"GWh, strongly seasonal; STL then log difference",1974-01,2026-10,166.45,0.0,True,0.948,1.6,0.096,False,0,0.0,True
+ELEC_USE,"Electricity consumption, domestic",1,scb,stl,5,slow,"GWh, strongly seasonal; STL then log difference",1990-01,2026-10,204.53,0.0,True,0.965,1.5,0.13,False,0,0.0,True
+LFS_UNEMP_RATE,Unemployment rate 15-74 (LFS),2,scb,source,1,slow,"rate in levels, as BBE (US main spec)",2001-01,2026-11,0.05,1.0,,,0.05,1.0,False,0,0.0,True
+LFS_EMP,Employed 15-74 (LFS),2,scb,source,5,slow,count; log difference,2001-01,2026-11,0.12,1.0,,,0.12,1.0,False,0,0.0,True
+LFS_UNEMP,Unemployed 15-74 (LFS),2,scb,source,5,slow,count; log difference,2001-01,2026-11,0.05,1.0,,,0.05,1.0,False,0,0.0,True
+LFS_LF,Labour force 15-74 (LFS),2,scb,source,5,slow,count; log difference,2001-01,2026-11,0.09,1.0,,,0.09,1.0,False,0,0.0,True
+LFS_EMP_RATE,Employment rate 15-74 (LFS),2,scb,source,1,slow,"rate in levels, like the unemployment rate",2001-01,2026-11,0.13,1.0,,,0.13,1.0,False,0,0.0,True
+LFS_PART_RATE,Participation rate 15-74 (LFS),2,scb,source,1,slow,"rate in levels, like the unemployment rate",2001-01,2026-11,0.1,1.0,,,0.1,1.0,False,0,0.0,True
+LFS_HOURS,"Hours actually worked per week, total (LFS)",2,scb,stl,5,slow,"millions of hours, not adjusted by SCB; STL then log difference",2005-01,2026-11,304.85,0.0,True,0.955,1.59,0.102,False,48,0.156,False
+WAGES_WORKERS,"Wage index, wage-earners, private sector (LÖI)",2,splice,stl,5,slow,index; log difference. Spliced over 2008 (industry classification change; old index preliminary in 2008); latest months preliminary,1996-01,2026-09,64.08,0.0,True,0.873,1.02,0.429,False,0,0.0,True
+WAGES_SALARIED,"Salary index, salaried employees, private sector (LÖI)",2,splice,stl,5,slow,index; log difference. Spliced over 2008 (industry classification change; old index preliminary in 2008); latest months preliminary,1996-01,2026-09,50.78,0.0,True,0.759,1.39,0.177,False,0,0.0,True
+HOUSE_PRICE,"Average purchase price, one- or two-dwelling buildings",3,scb,stl,5,fast,"price level, not a quality-adjusted index; STL then log difference",1997-01,2026-11,49.16,0.0,True,0.704,1.19,0.293,False,0,0.0,True
+RETAIL,"Retail sales volume, excl. fuel",4,scb,source,5,slow,volume index; log difference. Used as the total: SCB's code 47 has data only from 2023,1991-01,2026-10,0.54,0.879,,,0.54,0.879,False,0,0.0,True
+RETAIL_FOOD,"Retail sales volume, mostly food (excl. Systembolaget)",4,scb,source,5,slow,volume index; log difference. The broader food code has data only from 2023,1991-01,2026-10,0.75,0.686,,,0.75,0.686,False,0,0.0,True
+RETAIL_DUR,"Retail sales volume, mostly durables",4,scb,source,5,slow,volume index; log difference,1991-01,2026-10,0.15,0.999,,,0.15,0.999,False,0,0.0,True
+HH_CONS,"Household consumption indicator, constant prices",4,splice,stl,5,slow,"volume; STL then log difference. Old indicator ends 2026M03; spliced onto the new one (from 2019), both unadjusted because the new one's adjusted variant is empty",2000-01,2026-10,234.57,0.0,True,0.912,1.31,0.215,False,0,0.0,True
+ORDERS_TOT,"Industrial orders, manufacturing, total",4,scb,source,5,fast,volume index; log difference,2000-01,2026-10,0.61,0.818,,,0.61,0.818,False,0,0.0,True
+ORDERS_DOM,"Industrial orders, manufacturing, domestic",4,scb,source,5,fast,volume index; log difference,2000-01,2026-10,1.56,0.111,,,1.56,0.111,False,0,0.0,True
+ORDERS_EXP,"Industrial orders, manufacturing, export",4,scb,source,5,fast,volume index; log difference,2000-01,2026-10,0.43,0.942,,,0.43,0.942,False,0,0.0,True
+ORDERS_INV,"Industrial orders, capital goods, total",4,scb,source,5,fast,volume index; log difference,2000-01,2026-10,0.77,0.674,,,0.77,0.674,False,0,0.0,True
+TURNOVER_DOM,"Industrial turnover, manufacturing, domestic",4,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.65,0.783,,,0.65,0.783,False,0,0.0,True
+TURNOVER_EXP,"Industrial turnover, manufacturing, export",4,scb,source,5,slow,volume index; log difference,2000-01,2026-10,0.44,0.937,,,0.44,0.937,False,0,0.0,True
+EXPORTS,"Exports of goods, SEK million",4,scb,stl,5,slow,"nominal value, not adjusted by SCB; STL then log difference",1975-01,2026-10,84.99,0.0,True,0.759,0.42,0.948,False,0,0.0,True
+IMPORTS,"Imports of goods, SEK million",4,scb,stl,5,slow,"nominal value, not adjusted by SCB; STL then log difference",1975-01,2026-10,75.31,0.0,True,0.703,0.91,0.53,False,0,0.0,True
+CAR_REG,"New registrations, passenger cars",4,scb,stl,5,slow,"count, strongly seasonal; STL then log difference",1975-01,2026-11,74.31,0.0,True,0.691,1.85,0.044,False,0,0.0,True
+LORRY_REG,"New registrations, lorries",4,scb,stl,5,slow,"count, strongly seasonal; STL then log difference",1975-01,2026-11,79.5,0.0,True,0.641,0.41,0.952,False,0,0.0,True
+M1,Money supply M1,5,scb,stl,5,fast,"stock, not adjusted by SCB; STL then log difference",1999-01,2026-10,17.41,0.0,True,0.24,1.04,0.41,False,0,0.0,True
+M2,Money supply M2,5,scb,stl,5,fast,"stock, not adjusted by SCB; STL then log difference",1999-01,2026-10,15.41,0.0,True,0.32,1.83,0.049,False,0,0.0,True
+M3,Money supply M3,5,scb,stl,5,fast,"stock, not adjusted by SCB; STL then log difference",1999-01,2026-10,8.25,0.0,True,0.288,0.81,0.63,False,0,0.0,True
+LOANS_HH,MFI loans to households,5,scb,stl,5,fast,stock; STL then log difference. Starts 2004,2004-01,2026-10,4.57,0.0,True,0.249,0.17,0.999,False,36,0.117,False
+LOANS_NFC,MFI loans to non-financial corporations,5,scb,stl,5,fast,stock; STL then log difference. Starts 2004,2004-01,2026-10,2.78,0.002,False,0.0,2.78,0.002,False,36,0.117,False
+POLICY_RATE,Riksbank policy rate,6,riksbank,none,1,fast,rate in levels,1994-06,2026-11,,,,,,,,0,0.0,True
+TB_1M,"Treasury bill, 1 month",6,riksbank,none,1,fast,rate in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+TB_3M,"Treasury bill, 3 months",6,riksbank,none,1,fast,rate in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+TB_6M,"Treasury bill, 6 months",6,riksbank,none,1,fast,rate in levels,1990-01,2026-11,,,,,,,,1,0.003,True
+GVB_2Y,"Government bond, 2 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,False
+GVB_5Y,"Government bond, 5 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+GVB_7Y,"Government bond, 7 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+GVB_10Y,"Government bond, 10 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+MB_2Y,"Mortgage bond, 2 years",6,riksbank,none,1,fast,yield in levels,1994-01,2026-11,,,,,,,,0,0.0,True
+MB_5Y,"Mortgage bond, 5 years",6,riksbank,none,1,fast,yield in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+SPR_TB3M,Spread: 3-month T-bill minus policy rate,6,derived,none,1,fast,spread in levels,1994-06,2026-11,,,,,,,,0,0.0,True
+SPR_2Y,Spread: 2-year government bond minus policy rate,6,derived,none,1,fast,spread in levels,1994-06,2026-11,,,,,,,,0,0.0,True
+SPR_5Y,Spread: 5-year government bond minus policy rate,6,derived,none,1,fast,spread in levels,1994-06,2026-11,,,,,,,,0,0.0,True
+SPR_10Y,Spread: 10-year government bond minus policy rate,6,derived,none,1,fast,spread in levels,1994-06,2026-11,,,,,,,,0,0.0,True
+SPR_MB5Y,Spread: 5-year mortgage bond minus government bond,6,derived,none,1,fast,spread in levels,1990-01,2026-11,,,,,,,,0,0.0,True
+LEND_RATE_HH,"MFI lending rate, households, new agreements",6,scb,none,1,fast,rate in levels,2005-09,2026-10,,,,,,,,55,0.179,False
+LEND_RATE_NFC,"MFI lending rate, non-financial corporations, new agreements",6,scb,none,1,fast,rate in levels,2005-09,2026-10,,,,,,,,55,0.179,False
+DEP_RATE_HH,"Bank deposit rate, households, outstanding",6,scb,none,1,fast,rate in levels,1989-03,2026-10,,,,,,,,37,0.12,False
+KIX,SEK effective exchange rate (KIX),6,riksbank,none,5,fast,index; log difference (higher = weaker krona),1992-11,2026-11,,,,,,,,0,0.0,True
+FX_EUR,SEK per EUR,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
+FX_USD,SEK per USD,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
+FX_GBP,SEK per GBP,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
+FX_JPY,SEK per 100 JPY,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
+FX_NOK,SEK per 100 NOK,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
+FX_DKK,SEK per 100 DKK,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
+FX_CHF,SEK per CHF,6,riksbank,none,5,fast,exchange rate; log difference,1993-01,2026-11,,,,,,,,0,0.0,True
+CPI,CPI,7,scb,stl,5,slow,price index (shadow index numbers: the fixed index numbers start 2026 in this table); STL then log difference,1980-01,2026-11,7.65,0.0,True,0.169,1.71,0.069,False,0,0.0,True
+CPIF,CPIF (fixed interest rate),7,scb,stl,5,slow,price index (Riksbank target since 2017); STL then log difference,1987-01,2026-11,11.36,0.0,True,0.206,2.0,0.026,False,0,0.0,True
+CPIF_CT,CPIF at constant taxes (CPIF-CT),7,scb,stl,5,slow,price index without tax changes (RUNBOOK section 5); STL then log difference,1987-01,2026-11,16.09,0.0,True,0.286,2.73,0.002,False,0,0.0,True
+CPIF_XE,CPIF excluding energy,7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,19.26,0.0,True,0.299,1.02,0.431,False,0,0.0,True
+HICP,HICP,7,scb,stl,5,slow,price index; STL then log difference,1996-01,2026-11,21.82,0.0,True,0.308,1.24,0.259,False,0,0.0,True
+CPIF_SERV,CPIF services excl. capital stock,7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,8.18,0.0,True,0.298,1.53,0.118,False,0,0.0,True
+CPIF_GOODS,CPIF goods excl. food and energy,7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,156.49,0.0,True,0.848,1.51,0.123,False,0,0.0,True
+CPIF_FOOD,"CPIF food, alcohol and tobacco",7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,6.2,0.0,True,0.057,2.72,0.002,False,0,0.0,True
+CPIF_ENERGY,CPIF energy,7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,2.23,0.012,False,0.196,2.23,0.012,False,0,0.0,True
+CPIF_KS,CPIF capital stock (housing),7,scb,stl,5,slow,price index; STL then log difference,1987-01,2026-11,0.55,0.872,False,0.108,0.55,0.872,False,0,0.0,True
+PPI_HOME,"Home market price index, total",7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,4.18,0.0,True,0.145,1.78,0.056,False,0,0.0,True
+PPI_EXP,"Export price index, total",7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,0.74,0.703,False,0.0,0.74,0.703,False,0,0.0,True
+PPI_IMP,"Import price index, total",7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,0.59,0.84,False,0.0,0.59,0.84,False,0,0.0,True
+PPI,"Producer price index, total",7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,1.14,0.325,False,0.0,1.14,0.325,False,0,0.0,True
+PPI_DOM_SUPPLY,"Price index for domestic supply, total",7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,0.91,0.534,False,0.0,0.91,0.534,False,0,0.0,True
+PPI_ING,PPI intermediate goods,7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,2.77,0.002,False,0.0,2.77,0.002,False,0,0.0,True
+PPI_CAG,PPI capital goods,7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,1.7,0.071,False,0.06,1.7,0.071,False,0,0.0,True
+PPI_COG,PPI consumer goods,7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,1.04,0.412,False,0.0,1.04,0.412,False,0,0.0,True
+PPI_NRG,PPI energy,7,scb,stl,5,slow,price index; STL then log difference,1990-01,2026-10,4.84,0.0,True,0.196,1.43,0.155,False,0,0.0,True
+SHARE_PRICES,"Share prices, all shares, Sweden (OECD, 2015=100)",8,fred,none,5,fast,"price index; log difference, as BBE treat the S&P 500",1950-01,2026-11,,,,,,,,0,0.0,True
+SURV_ESI,Economic sentiment indicator,9,eurostat,source,1,slow,survey index in levels,1990-01,2026-11,0.9,0.545,,,0.9,0.545,False,0,0.0,True
+SURV_IND_CONF,Industrial confidence indicator,9,eurostat,source,1,slow,balance in levels,1996-01,2026-11,0.83,0.613,,,0.83,0.613,False,0,0.0,True
+SURV_SERV_CONF,Services confidence indicator,9,eurostat,source,1,slow,balance in levels,1996-04,2026-11,0.57,0.85,,,0.57,0.85,False,0,0.0,True
+SURV_IND_PROD_PAST,Industry: production over the past 3 months,9,eurostat,source,1,slow,balance in levels,1990-01,2026-11,0.16,0.999,,,0.16,0.999,False,0,0.0,True
+SURV_IND_PROD_EXP,Industry: production expectations,9,eurostat,source,1,fast,balance in levels,1990-01,2026-11,0.38,0.965,,,0.38,0.965,False,0,0.0,True
+SURV_IND_ORDERS,Industry: order-book levels,9,eurostat,source,1,fast,balance in levels,1990-01,2026-11,0.04,1.0,,,0.04,1.0,False,0,0.0,True
+SURV_IND_PRICE_EXP,Industry: selling price expectations,9,eurostat,source,1,fast,balance in levels,1990-01,2026-11,0.04,1.0,,,0.04,1.0,False,0,0.0,True
+SURV_CONS_CONF,Consumer confidence indicator,9,eurostat,source,1,fast,balance in levels,1995-10,2026-11,0.48,0.918,,,0.48,0.918,False,0,0.0,True
+SURV_CONS_UNEMP_EXP,Consumers: unemployment expectations,9,eurostat,source,1,fast,balance in levels,1995-10,2026-11,3.4,0.0,,,3.4,0.0,True,0,0.0,True
+SURV_CONS_PRICE_EXP,Consumers: price expectations,9,eurostat,source,1,fast,balance in levels,1995-10,2026-11,0.95,0.492,,,0.95,0.492,False,0,0.0,True

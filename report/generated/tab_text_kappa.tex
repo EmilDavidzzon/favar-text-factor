@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrr}
+\toprule
+first pass & second pass: dovish & second pass: neutral & second pass: hawkish \\
+\midrule
+dovish & 16 & 0 & 0 \\
+neutral & 0 & 68 & 0 \\
+hawkish & 0 & 1 & 15 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Two Claude passes over the same 100 excerpts. Agreement 0.99, Cohen's kappa 0.98 (linearly weighted 0.98). This measures consistency between two passes of the same kind of labeller, not correctness.}
+\label{tab:textkappa}
+\end{table}

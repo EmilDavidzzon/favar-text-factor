@@ -1,0 +1,32 @@
+{
+  "lp_main": {
+    "indicator": "POLICY_RATE",
+    "sample": [
+      "2001-02",
+      "2026-09"
+    ],
+    "T": 308,
+    "instrument": null,
+    "lags": 6
+  },
+  "lp_first_main": {
+    "indicator": "GVB_2Y",
+    "sample": [
+      "2001-02",
+      "2026-09"
+    ],
+    "T": 308,
+    "instrument": null,
+    "lags": 6
+  },
+  "lp_iv_gvb2y": {
+    "indicator": "GVB_2Y",
+    "sample": [
+      "2001-02",
+      "2026-09"
+    ],
+    "T": 308,
+    "instrument": "2yr",
+    "lags": 6
+  }
+}

@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+score & labels & n & Spearman & p & mean, dovish & mean, neutral & mean, hawkish & AUC hawk vs dove & tercile agreement \\
+\midrule
+dictionary hawkishness & first 150 (first run) & 150 & 0.323 & 0.0001 & -0.271 & 0.088 & 0.258 & 0.812 & 0.453 \\
+dictionary hawkishness & new 150 (second run) & 150 & 0.361 & 0.0 & -0.372 & 0.113 & 0.314 & 0.834 & 0.5 \\
+dictionary hawkishness & all 300 & 300 & 0.347 & 0.0 & -0.316 & 0.101 & 0.286 & 0.833 & 0.477 \\
+FinBERT tone & first 150 (first run) & 150 & 0.034 & 0.6806 & -0.084 & -0.013 & -0.04 & 0.536 & 0.347 \\
+FinBERT tone & new 150 (second run) & 150 & 0.191 & 0.0191 & -0.139 & 0.07 & 0.004 & 0.727 & 0.42 \\
+FinBERT tone & all 300 & 300 & 0.117 & 0.0421 & -0.108 & 0.029 & -0.018 & 0.625 & 0.383 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Agreement of the speech scores with labels made by Claude from text excerpts, not by human annotators. All 300 labels: 39 hawkish, 211 neutral, 50 dovish. Tercile agreement uses the corpus terciles of each score; no threshold was tuned on the labels.}
+\label{tab:textval}
+\end{table}

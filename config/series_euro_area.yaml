@@ -1,0 +1,106 @@
+# Euro area panel for the foreign block of the Swedish FAVAR (Phase 3).
+#
+# RUNBOOK section 5: the foreign block is 2 euro-area factors plus a foreign policy indicator,
+# ordered first and block exogenous. The factors are principal components of this panel. The panel
+# follows the same rules as the Swedish one: FRED-MD style tcodes (rates, balances and the
+# unemployment rate in levels; prices, money, output and asset prices in log differences), source
+# seasonal adjustment where it exists, otherwise STL if the stable-seasonality F-test rejects.
+#
+# Geography: Eurostat's fixed-composition euro area (EA21 since Bulgaria joined in 2026, back-cast by
+# Eurostat) where the dataset has it, otherwise EA20; HICP uses the changing-composition euro area (EA),
+# as the ECB does; ECB series are for the changing-composition euro area (U2).
+#
+# Foreign policy indicator: first candidate with at least 95% coverage of the sample and non-zero
+# monthly changes in at least 80% of the months 2015-02 to 2022-04, in the order: euro-area 1-year
+# yield, 12-month Euribor, 3-month Euribor (RUNBOOK section 5). The test runs in src/models/run_sweden_favar.py.
+
+geo: EA21
+sample:
+  start: "2001-02"
+  end: "2026-09"
+
+panel:
+  max_missing_share: 0.05
+  outlier_n_iqr: 10
+  em_factors: 4
+  stl:
+    period: 12
+    robust: true
+    seasonality_test_alpha: 0.001
+
+foreign_policy:
+  candidates: [EA_YIELD_1Y, EURIBOR_12M, EURIBOR_3M]
+  min_coverage: 0.95
+  min_moving_share: 0.80
+  window: ["2015-02", "2022-04"]
+
+series:
+  # output and labour
+  - {id: EA_IP, label: "EA industrial production, total (B-D)", group: 1, source: eurostat, dataset: sts_inpr_m, geo: EA20, sa: source, tcode: 5, speed: slow,
+     select: {indic_bt: PRD, nace_r2: B-D, s_adj: SCA, unit: I21}, reason: "volume index; log difference"}
+  - {id: EA_IP_C, label: "EA industrial production, manufacturing", group: 1, source: eurostat, dataset: sts_inpr_m, geo: EA20, sa: source, tcode: 5, speed: slow,
+     select: {indic_bt: PRD, nace_r2: C, s_adj: SCA, unit: I21}, reason: "volume index; log difference"}
+  - {id: EA_IP_ING, label: "EA industrial production, intermediate goods", group: 1, source: eurostat, dataset: sts_inpr_m, geo: EA20, sa: source, tcode: 5, speed: slow,
+     select: {indic_bt: PRD, nace_r2: MIG_ING, s_adj: SCA, unit: I21}, reason: "volume index; log difference"}
+  - {id: EA_IP_CAG, label: "EA industrial production, capital goods", group: 1, source: eurostat, dataset: sts_inpr_m, geo: EA20, sa: source, tcode: 5, speed: slow,
+     select: {indic_bt: PRD, nace_r2: MIG_CAG, s_adj: SCA, unit: I21}, reason: "volume index; log difference"}
+  - {id: EA_IP_COG, label: "EA industrial production, consumer goods", group: 1, source: eurostat, dataset: sts_inpr_m, geo: EA20, sa: source, tcode: 5, speed: slow,
+     select: {indic_bt: PRD, nace_r2: MIG_COG, s_adj: SCA, unit: I21}, reason: "volume index; log difference"}
+  - {id: EA_UNEMP, label: "EA unemployment rate", group: 2, source: eurostat, dataset: une_rt_m, geo: EA21, sa: source, tcode: 1, speed: slow,
+     select: {s_adj: SA, age: TOTAL, sex: T, unit: PC_ACT}, reason: "rate in levels"}
+  - {id: EA_RETAIL, label: "EA retail trade volume", group: 4, source: eurostat, dataset: sts_trtu_m, geo: EA20, sa: source, tcode: 5, speed: slow,
+     select: {indic_bt: VOL_SLS, nace_r2: G47, s_adj: SCA, unit: I21}, reason: "volume index; log difference"}
+
+  # prices
+  - {id: EA_HICP, label: "EA HICP, all items", group: 7, source: eurostat, dataset: prc_hicp_minr, geo: EA, sa: stl, tcode: 5, speed: slow,
+     select: {unit: I25, coicop18: TOTAL}, reason: "price index; STL then log difference"}
+  - {id: EA_HICP_CORE, label: "EA HICP excl. energy, food, alcohol and tobacco", group: 7, source: eurostat, dataset: prc_hicp_minr, geo: EA, sa: stl, tcode: 5, speed: slow,
+     select: {unit: I25, coicop18: TOT_X_NRG_FOOD}, reason: "price index; STL then log difference"}
+  - {id: EA_HICP_NRG, label: "EA HICP energy", group: 7, source: eurostat, dataset: prc_hicp_minr, geo: EA, sa: stl, tcode: 5, speed: slow,
+     select: {unit: I25, coicop18: NRG}, reason: "price index; STL then log difference"}
+  - {id: EA_HICP_SERV, label: "EA HICP services", group: 7, source: eurostat, dataset: prc_hicp_minr, geo: EA, sa: stl, tcode: 5, speed: slow,
+     select: {unit: I25, coicop18: SERV}, reason: "price index; STL then log difference"}
+  - {id: EA_HICP_FOOD, label: "EA HICP food, alcohol and tobacco", group: 7, source: eurostat, dataset: prc_hicp_minr, geo: EA, sa: stl, tcode: 5, speed: slow,
+     select: {unit: I25, coicop18: FOOD}, reason: "price index; STL then log difference"}
+  - {id: EA_PPI, label: "EA producer prices, domestic market, industry excl. construction", group: 7, source: eurostat, dataset: sts_inppd_m, geo: EA20, sa: stl, tcode: 5, speed: slow,
+     select: {indic_bt: PRC_PRR_DOM, nace_r2: B-E36, s_adj: NSA, unit: I21}, reason: "price index; STL then log difference"}
+  - {id: EA_PPI_ING, label: "EA producer prices, intermediate goods", group: 7, source: eurostat, dataset: sts_inppd_m, geo: EA20, sa: stl, tcode: 5, speed: slow,
+     select: {indic_bt: PRC_PRR_DOM, nace_r2: MIG_ING, s_adj: NSA, unit: I21}, reason: "price index; STL then log difference"}
+  - {id: EA_PPI_NRG, label: "EA producer prices, energy", group: 7, source: eurostat, dataset: sts_inppd_m, geo: EA20, sa: stl, tcode: 5, speed: slow,
+     select: {indic_bt: PRC_PRR_DOM, nace_r2: MIG_NRG, s_adj: NSA, unit: I21}, reason: "price index; STL then log difference"}
+
+  # surveys
+  - {id: EA_ESI, label: "EA economic sentiment indicator", group: 9, source: eurostat, dataset: ei_bssi_m_r2, geo: EA21, sa: source, tcode: 1, speed: slow,
+     select: {indic: BS-ESI-I, s_adj: SA}, reason: "index in levels"}
+  - {id: EA_ICI, label: "EA industrial confidence", group: 9, source: eurostat, dataset: ei_bssi_m_r2, geo: EA21, sa: source, tcode: 1, speed: slow,
+     select: {indic: BS-ICI-BAL, s_adj: SA}, reason: "balance in levels"}
+  - {id: EA_CCI_CONS, label: "EA consumer confidence", group: 9, source: eurostat, dataset: ei_bssi_m_r2, geo: EA21, sa: source, tcode: 1, speed: fast,
+     select: {indic: BS-CSMCI-BAL, s_adj: SA}, reason: "balance in levels"}
+  - {id: EA_SCI, label: "EA services confidence", group: 9, source: eurostat, dataset: ei_bssi_m_r2, geo: EA21, sa: source, tcode: 1, speed: slow,
+     select: {indic: BS-SCI-BAL, s_adj: SA}, reason: "balance in levels"}
+  - {id: EA_RCI, label: "EA retail confidence", group: 9, source: eurostat, dataset: ei_bssi_m_r2, geo: EA21, sa: source, tcode: 1, speed: slow,
+     select: {indic: BS-RCI-BAL, s_adj: SA}, reason: "balance in levels"}
+  - {id: EA_CONSTR_CONF, label: "EA construction confidence", group: 9, source: eurostat, dataset: ei_bssi_m_r2, geo: EA21, sa: source, tcode: 1, speed: slow,
+     select: {indic: BS-CCI-BAL, s_adj: SA}, reason: "balance in levels"}
+
+  # money, credit and rates (ECB)
+  - {id: EA_M1, label: "EA M1, outstanding amounts", group: 5, source: ecb, series: BSI/M.U2.Y.V.M10.X.1.U2.2300.Z01.E, sa: source, tcode: 5, speed: fast,
+     reason: "stock; log difference"}
+  - {id: EA_M3, label: "EA M3, outstanding amounts", group: 5, source: ecb, series: BSI/M.U2.Y.V.M30.X.1.U2.2300.Z01.E, sa: source, tcode: 5, speed: fast,
+     reason: "stock; log difference"}
+  - {id: EA_LEND_NFC, label: "EA bank lending rate, NFC loans, new business", group: 6, source: ecb, series: MIR/M.U2.B.A2A.A.R.A.2240.EUR.N, sa: none, tcode: 1, speed: fast,
+     reason: "rate in levels"}
+  - {id: EA_DFR, label: "ECB deposit facility rate (monthly average)", group: 6, source: ecb, series: FM/D.U2.EUR.4F.KR.DFR.LEV, sa: none, tcode: 1, speed: fast,
+     reason: "rate in levels"}
+  - {id: EURIBOR_3M, label: "3-month Euribor", group: 6, source: ecb, series: FM/M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA, sa: none, tcode: 1, speed: fast,
+     reason: "rate in levels", role: foreign_policy_candidate}
+  - {id: EURIBOR_12M, label: "12-month Euribor", group: 6, source: ecb, series: FM/M.U2.EUR.RT.MM.EURIBOR1YD_.HSTA, sa: none, tcode: 1, speed: fast,
+     reason: "rate in levels", role: foreign_policy_candidate}
+  - {id: EA_YIELD_1Y, label: "EA 1-year government yield (all issuers, monthly average)", group: 6, source: ecb, series: YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_1Y, sa: none, tcode: 1, speed: fast,
+     reason: "yield in levels; starts 2004-09", role: foreign_policy_candidate}
+  - {id: EA_LTR_10Y, label: "EA 10-year government bond yield (convergence criterion)", group: 6, source: ecb, series: IRS/M.U2.L.L40.CI.0000.EUR.N.Z, sa: none, tcode: 1, speed: fast,
+     reason: "yield in levels"}
+  - {id: EA_USD, label: "US dollar per euro", group: 6, source: ecb, series: EXR/M.USD.EUR.SP00.A, sa: none, tcode: 5, speed: fast,
+     reason: "exchange rate; log difference"}
+  - {id: EA_STOXX, label: "Euro Stoxx broad index", group: 8, source: ecb, series: FM/M.U2.EUR.DS.EI.DJEURST.HSTA, sa: none, tcode: 5, speed: fast,
+     reason: "price index; log difference"}

@@ -1,0 +1,56 @@
+\section{Model}\label{sec:model}
+
+\subsection{The FAVAR}
+
+The model follows \citet{bernanke2004feds}, whose equation numbers are given in brackets. Let $Y_t$ be an $M\times 1$ vector of observed variables, here the policy indicator and, in the text versions, the speech factor, and let $F_t$ be a $K\times 1$ vector of unobserved factors. Their joint dynamics are a VAR [their (2.1)]:
+\begin{equation}
+\begin{bmatrix} F_t \\ Y_t \end{bmatrix} = \Phi(L) \begin{bmatrix} F_{t-1} \\ Y_{t-1} \end{bmatrix} + v_t, \qquad E[v_t v_t'] = Q.
+\label{eq:transition}
+\end{equation}
+A large panel $X_t$ of $N$ series, $N \gg K+M$, loads on both [their (2.2)]:
+\begin{equation}
+X_t = \Lambda^f F_t + \Lambda^y Y_t + e_t,
+\label{eq:observation}
+\end{equation}
+with weakly correlated idiosyncratic errors $e_t$. The panel enters only through the factors, so every series in $X_t$ has an impulse response $\Lambda^f_i \, \partial F_{t+h}/\partial \varepsilon_t + \Lambda^y_i \, \partial Y_{t+h}/\partial \varepsilon_t$.
+
+\subsection{Two-step estimation and identification}
+
+In the first step the common components are estimated by principal components of the standardised panel. \citet{bernanke2004feds} write that they use the first $K+M$ components but do not say how these are reduced to $K$ factors; in the replication (Section~\ref{sec:replication}) the first $K$ components reproduce their published results and the $K+M$ reading does not, so the first $K$ components $\hat C_t$ are used throughout and the $K+M$ version is a robustness run.
+
+Identification is recursive, with the policy indicator ordered last. Series are classified as slow-moving, meaning largely predetermined within the month (output, employment, prices, wages), or fast-moving (asset prices, interest rates, exchange rates, money, orders and expectations). The factors are assumed not to respond to the policy shock within the month. To impose this in two steps, the slow factors $\hat F^s_t$ are estimated as the first $K$ principal components of the slow-moving series, and the regression [their (3.1)]
+\begin{equation}
+\hat C_t = b_{F^s} \hat F^s_t + b_Y Y_t + e_t
+\label{eq:cleaning}
+\end{equation}
+gives $\hat F_t = \hat C_t - \hat b_Y Y_t$. In the second step the VAR (\ref{eq:transition}) is estimated by OLS on $[\hat F_t', Y_t']'$, and the policy shock is the last shock of the Cholesky decomposition of $\hat Q$, scaled to move the indicator by 25 basis points on impact. Loadings for the responses are the OLS coefficients of each series on $[1, \hat F_t', Y_t']$.
+
+\subsection{The open-economy version}
+
+For Sweden the state vector is
+\begin{equation}
+S_t = \begin{bmatrix} F^*_t \\ Y^*_t \\ F_t \\ Y_t \end{bmatrix},
+\qquad
+S_t = c + \sum_{j=1}^{p} \begin{bmatrix} A^{11}_j & 0 \\ A^{21}_j & A^{22}_j \end{bmatrix} S_{t-j} + u_t ,
+\label{eq:open}
+\end{equation}
+where $F^*_t$ are $K^*$ principal components of a euro area panel, $Y^*_t$ is the euro area policy indicator (and, in the text version, the ECB speech factor), and $F_t$ and $Y_t$ are the Swedish factors and observed variables, built as above from the Swedish panel. The zero block imposes block exogeneity in the sense of \citet{cushman1997identifying}: lagged Swedish variables do not enter the euro area equations, so the foreign block does not respond to Swedish shocks at any horizon. The foreign equations are estimated by OLS on their own lags, the Swedish equations by OLS on all lags. The foreign block is ordered first in the Cholesky decomposition and the Swedish policy indicator last, so the Swedish policy shock is orthogonal to every euro area innovation. Observable Swedish series load on the whole state vector, which lets euro area conditions explain part of each series but leaves the domestic shock's effect to run through $F_t$ and $Y_t$.
+
+\subsection{Identification with an external instrument}
+
+The proxy FAVAR keeps the factors and the reduced-form VAR (\ref{eq:open}) and replaces the Cholesky step. If an instrument $z_t$ is correlated with the policy shock and uncorrelated with the other structural shocks, the impact of the policy shock on the reduced-form residuals $u_t$ is proportional to $\mathrm{Cov}(u_t, z_t)$; \citet{gertler2015monetary} use high-frequency surprises around policy announcements in this way. The impact vector is scaled to a 25 basis point rise in the indicator. The instrument is the monthly sum of the surprises in the 2-year swap rate around Riksbank announcements, from the event database published with \citet{almerud2024measuring}; Appendix~\ref{app:details} gives the details. Because the reduced form is unchanged, the proxy FAVAR is stable only if the recursive one is.
+
+\subsection{Local projections}
+
+A local projection \citep{jorda2005estimation} estimates the response at each horizon $h$ with its own regression,
+\begin{equation}
+y_{t+h} - y_{t-1} = \alpha_h + \beta_h R_t + \gamma_h' W_t + \varepsilon_{t+h},
+\label{eq:lp}
+\end{equation}
+where $R_t$ is the policy indicator and $W_t$ holds the current values of the states ordered before it, six lags of all states and six lags of the series. Nothing is iterated, so the estimates do not depend on the stability of a VAR, at the cost of wider bands. In the instrumental-variable version $z_t$ instruments $R_t$.
+
+\subsection{Speech factors and inference}
+
+The speech factors enter as observed variables. In the main ordering each factor comes just before its policy indicator, which assumes that speeches react within the month to the factors and that the indicator can react within the month to speeches; the robustness ordering puts the factor after the indicator. The Riksbank factor is in $Y_t$ and the ECB factor in $Y^*_t$, and the cleaning regression (\ref{eq:cleaning}) removes their contemporaneous effect from the Swedish factors in the same way as the indicator's.
+
+Bands come from a residual bootstrap in which the panels are rebuilt and both steps are run again on every draw, so they include the uncertainty from estimating the factors; Appendix~\ref{app:details} gives the details. The bands are not corrected for small-sample bias; \citet{kilian1998small} proposes small-sample confidence intervals for impulse responses.

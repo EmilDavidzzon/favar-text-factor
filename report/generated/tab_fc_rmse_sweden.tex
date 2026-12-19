@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllllllllll}
+\toprule
+target & h & origins & AR RMSE & BVAR & DI & ENET & FAVAR & FAVAR\_TEXT & LGBM & RF \\
+\midrule
+IP & 1 & 165 & 35.58 & 1.006 & 0.986 & 0.982 & 0.984 & 0.99 & 1.039 & 1.023 \\
+IP & 3 & 164 & 15.262 & 1.038 & 1.01 & 1.024 & 1.053 & 1.06 & 1.067 & 1.035 \\
+IP & 6 & 161 & 9.361 & 0.993 & 1.005 & 1.015 & 1.01 & 1.02 & 1.097 & 0.99 \\
+IP & 12 & 155 & 5.167 & 1.288 & 1.231 & 1.2 & 1.161 & 1.181 & 1.451 & 1.185 \\
+inflation & 1 & 165 & 4.602 & 0.946 & 0.928 & 0.952 & 0.923 & 0.932 & 0.932 & 0.921 \\
+inflation & 3 & 165 & 2.787 & 0.958 & 0.975 & 0.971 & 0.878 & 0.901 & 0.925 & 0.923 \\
+inflation & 6 & 162 & 2.352 & 1.067 & 1.042 & 1.021 & 0.947 & 0.976 & 0.978 & 0.976 \\
+inflation & 12 & 156 & 2.373 & 1.009 & 1.001 & 0.992 & 0.913 & 0.938 & 0.91 & 0.933 \\
+unemployment & 1 & 165 & 0.388 & 0.962 & 0.983 & 0.963 & 0.942 & 0.946 & 1.03 & 1.033 \\
+unemployment & 3 & 165 & 0.482 & 0.865 & 0.879 & 0.899 & 0.832 & 0.846 & 0.877 & 0.904 \\
+unemployment & 6 & 162 & 0.59 & 0.879 & 0.942 & 0.902 & 0.938 & 0.953 & 0.914 & 0.963 \\
+unemployment & 12 & 156 & 0.935 & 0.809 & 1.057 & 0.859 & 0.971 & 0.976 & 0.995 & 0.963 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Sweden: root mean squared error relative to the autoregression (AR RMSE in the target's units), expanding window, origins 2013-01 to 2026-09. Below 1: more accurate than AR.}
+\label{tab:tabfcrmsesweden}
+\end{table}

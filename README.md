@@ -1,0 +1,57 @@
+# favar-text-factor
+
+Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz for the United States and Sweden, extended with monthly factors built from central bank speeches. The US model replicates the working paper version of their FAVAR on current FRED-MD data. The Swedish model has 99 monthly series from 2001 to 2026 and a block-exogenous euro area block. Speeches by the Riksbank, the ECB and the Federal Reserve are scored for hawkishness and tone, tested against policy decisions, yields and labels, and added to the FAVARs, and every model's forecasts are compared in a preregistered out-of-sample exercise. Data, models, report and dashboard are updated by a daily GitHub Actions workflow.
+
+- Report (PDF, draft): [report/report.pdf](report/report.pdf)
+- Dashboard: https://emildavidzzon.github.io/favar-text-factor/ (live once GitHub Pages is switched on for this repository)
+
+## Headline results
+
+As of 19 December 2026. The report has the tables, the bands and the caveats.
+
+- **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR reproduces the working paper: for 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table 1.
+- **Sweden.** The first main run, with the 2-year government bond yield as policy indicator, has an explosive VAR (largest root 1.016). Under a stability rule added after that run, the main result uses the policy rate (largest root 0.981). Its responses are imprecise: no key response of a stable run has a 90 per cent band that excludes zero, and local projections disagree with it on CPIF and the krona.
+- **Speech factor.** The dictionary hawkishness score predicts the direction of the next policy rate change (AUC for hikes against cuts: Riksbank 0.73, ECB 0.86, Fed 0.62). Adding it to the FAVAR leaves the identified shock almost unchanged (correlation 0.97 in Sweden, 0.99 in the US) and does not improve any forecast significantly. All validation labels were made by Claude, not by human annotators.
+- **Forecasts.** In Sweden the FAVAR beats the autoregression for inflation and unemployment at every horizon. In the US the random forest and LightGBM do best for inflation 6 and 12 months ahead. Most differences between models are not significant.
+
+## How to reproduce
+
+Python 3.12; dependencies are pinned in `requirements.txt` (FinBERT also needs `requirements-text.txt` and a CPU build of torch).
+
+```bash
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in order:
+
+```bash
+.venv/bin/python -m src.fetch.fred_md && .venv/bin/python -m src.models.run_us_bbe
+.venv/bin/python -m src.fetch.sweden && .venv/bin/python -m src.fetch.euro_area && .venv/bin/python -m src.panel.run_sweden_panel
+.venv/bin/python -m src.models.run_sweden_favar && .venv/bin/python -m src.models.run_lp
+.venv/bin/python -m src.text.run_text && .venv/bin/python -m src.text.validate && .venv/bin/python -m src.text.validity
+.venv/bin/python -m src.models.run_text_favar
+.venv/bin/python -m src.eval.run_forecasts --country sweden && .venv/bin/python -m src.eval.run_forecasts --country us && .venv/bin/python -m src.eval.evaluate
+.venv/bin/python -m src.report.generate && .venv/bin/python -m src.report.site_data && make -C report
+.venv/bin/python -m pytest -o addopts=""
+```
+
+The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed.
+
+## Data sources and terms
+
+Raw downloads are not committed; `data/raw/MANIFEST.csv` lists each download with its date, address and checksum. The data stay under their sources' terms:
+
+- FRED and FRED-MD, Federal Reserve Bank of St. Louis (US panel, Fed target rate, US 2-year yield, OECD share prices for Sweden)
+- Statistics Sweden (SCB), PxWeb API (Swedish panel)
+- Sveriges Riksbank, SWEA API and the event study database published with Working Paper 445 (rates, exchange rates, high-frequency surprises)
+- Eurostat and the ECB Data Portal (euro area panel, surveys, ECB rates and yields)
+- Federal Reserve Bank of Atlanta (Wu-Xia shadow rate)
+- BIS, central bankers' speeches bulk download; the BIS allows use for non-commercial purposes. The repository keeps scores, metadata and links, not the speech text.
+- FinBERT tone model, `yiyanghkust/finbert-tone` on Hugging Face
+
+Only the BIS terms were checked in this build. Check the other providers' terms before reusing their data.
+
+## Licence
+
+The code is released under the MIT licence ([LICENSE](LICENSE)). Data, speech texts and models from the sources above are not covered by it and remain under their providers' terms.

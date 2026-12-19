@@ -1,0 +1,136 @@
+# Phase 1: Bernanke, Boivin and Eliasz (2005) two-step FAVAR on FRED-MD.
+# Every judgment call is recorded here with a one-line reason.
+
+data:
+  vintage: current            # latest downloaded current FRED-MD file (see data/raw/MANIFEST.csv)
+
+policy:
+  series: FEDFUNDS            # Y_t, enters the VAR in levels (BBE use the funds rate in levels)
+  in_panel: false             # kept out of X so it is not counted twice
+
+samples:
+  bbe:                        # BBE sample is 1959:01-2001:08; tcode 6 series lose two months
+    start: "1959-03"
+    end: "2001-08"
+  pre_zlb:                    # extension on current data that stops before the zero lower bound
+    start: "1959-03"
+    end: "2007-12"
+
+# Transformation sets.
+#   bbe_appendix  main spec (second review, 2026-12-18): BBE's Appendix B code for every FRED-MD series
+#                 that matches one of BBE's series (list and codes in config/bbe_reference.yaml,
+#                 series_map); FRED-MD codes for series BBE do not have.
+#   hybrid        main spec of the first review, now a robustness run: interest rates, bond yields and
+#                 the dividend yield in levels; prices, wages and money in log first differences;
+#                 everything else on FRED-MD codes.
+#   fred_md       the published FRED-MD codes.
+transforms:
+  bbe_appendix:
+    - {codes_from: series_map, reason: "BBE's Appendix B code for each FRED-MD series that matches one of BBE's"}
+  hybrid:
+    - {group: 6, from_tcode: 2, to_tcode: 1,
+       reason: "interest rates and bond yields in levels"}
+    - {group: 7, from_tcode: 6, to_tcode: 5,
+       reason: "prices in log first differences"}
+    - {series: [CES0600000008, CES2000000008, CES3000000008], from_tcode: 6, to_tcode: 5,
+       reason: "wages in log first differences"}
+    - {series: [M1SL, M2SL, BOGMBASE, TOTRESNS], from_tcode: 6, to_tcode: 5,
+       reason: "money and reserves in log first differences"}
+    - {series: ["S&P div yield"], from_tcode: 2, to_tcode: 1,
+       reason: "S&P dividend yield in levels"}
+  fred_md: []
+
+# Estimation runs. K and lags are fixed for the replication; Bai-Ng is reported but not used to
+# choose K. first_step (see src/models/favar.py):
+#   K         K principal components. Main spec since the third review: reproduces BBE's published
+#             Table 1 and Figure 1; the K+M reading below does not.
+#   K+M       K + M principal components (M = 1, the funds rate), purge the funds rate, keep the
+#             K-dimensional subspace with the most variance. Tried first (second review), rejected.
+#   K+M_full  K + M principal components, all K + M purged columns kept in the VAR.
+runs:
+  main:          {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: main}
+  step_KM:       {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K+M,      role: robustness,
+                  note: "main spec of the second review, rejected at the third"}
+  step_K1:       {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: 13,  first_step: K+M_full, role: robustness}
+  K5:            {transforms: bbe_appendix, sample: bbe,     K: 5,      lags: 13,  first_step: K,        role: robustness}
+  bic_lags:      {transforms: bbe_appendix, sample: bbe,     K: 3,      lags: bic, first_step: K,        role: robustness}
+  hybrid:        {transforms: hybrid,       sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: robustness}
+  fred_md:       {transforms: fred_md,      sample: bbe,     K: 3,      lags: 13,  first_step: K,        role: robustness}
+  fred_md_first: {transforms: fred_md,      sample: bbe,     K: bai_ng, lags: bic, first_step: K,        role: robustness,
+                  note: "first Phase 1 run, before the checkpoint"}
+  pre_zlb:       {transforms: bbe_appendix, sample: pre_zlb, K: 3,      lags: 13,  first_step: K,        role: extension}
+
+# Point estimates only (no bootstrap), with the main spec's first step: how the CPI response and the
+# identification diagnostics move with K and lag length under each transformation set. K = 3, 5, 7 is
+# the spec's sensitivity set.
+diagnostic_grid:
+  first_step: K
+  K: [3, 5, 7]
+  lags: [bic, 6, 13]
+
+panel:
+  max_missing_share: 0.05     # keep a series if at most 5% of the window is missing, EM-fill the rest
+  outlier_n_iqr: 10           # McCracken-Ng rule, applied to transformed series in the window
+  em_factors: 8               # factors used by the EM fill (McCracken-Ng use up to 8)
+
+factors:
+  bai_ng_kmax: 12
+  criterion: IC_p2            # McCracken and Ng's choice for FRED-MD; reported, used only by fred_md_first
+
+var:
+  max_lags: 13                # BIC search cap from the spec
+  var3_lags: 13               # lags in the three-variable VAR benchmark
+
+irf:
+  low_r2: 0.2                 # panels whose R2 on [1, factors, funds rate] is below this are marked
+  horizon: 48
+  impact: 0.25                # 25 basis point move in the funds rate on impact
+  n_boot: 500
+  band: 0.90
+  seed: 20261218
+
+# Slow-moving variables are assumed not to respond to the policy shock within the month.
+# Assignment by FRED-MD group:
+#   1 Output and income            slow   real activity
+#   2 Labor market                 slow   employment, hours, earnings
+#   3 Housing                      fast   starts and permits react quickly to mortgage rates
+#   4 Consumption, orders, invent. slow   real spending and orders
+#   5 Money and credit             fast   financial quantities
+#   6 Interest and exchange rates  fast   asset prices
+#   7 Prices                       slow   sticky within the month
+#   8 Stock market                 fast   asset prices
+# Checked against BBE's appendix: housing is fast there too; orders and inventories are fast in BBE
+# (no asterisk) but slow here. Listed as a difference, not changed.
+speed:
+  slow_groups: [1, 2, 4, 7]
+  fast_groups: [3, 5, 6, 8]
+  overrides:
+    UMCSENTx: fast            # consumer expectations; BBE treat expectations as fast
+
+# Variables for the impulse response figure: BBE's 20, mapped to FRED-MD.
+# "proxy" marks a substitute where FRED-MD lacks the series BBE used. Every plotted variable must
+# be in the factor panel unless it has "out_of_panel" with a reason. BBE's series and values for
+# each are in config/bbe_reference.yaml.
+irf_variables:
+  - {series: FEDFUNDS,        label: "Federal funds rate"}
+  - {series: INDPRO,          label: "Industrial production"}
+  - {series: CPIAUCSL,        label: "CPI"}
+  - {series: TB3MS,           label: "3-month T-bill"}
+  - {series: GS5,             label: "5-year Treasury"}
+  - {series: BOGMBASE,        label: "Monetary base"}
+  - {series: M2SL,            label: "M2"}
+  - {series: EXJPUSx,         label: "Yen per dollar"}
+  - {series: WPSID62,         label: "PPI crude materials", proxy: "BBE's commodity price index is most likely the NAPM index (PMCP), not in FRED-MD"}
+  - {series: CUMFNS,          label: "Capacity utilization"}
+  - {series: DPCERA3M086SBEA, label: "Real consumption"}
+  - {series: IPDCONGD,        label: "IP durable consumer goods", proxy: "BBE use durable consumption"}
+  - {series: IPNCONGD,        label: "IP nondurable consumer goods", proxy: "BBE use nondurable consumption"}
+  - {series: UNRATE,          label: "Unemployment rate"}
+  - {series: PAYEMS,          label: "Payroll employment"}
+  - {series: CES3000000008,   label: "Avg hourly earnings, mfg",
+     note: "BBE's LEHM; their figure label does not say whether it shows LEHM or LEHCC (construction)"}
+  - {series: HOUST,           label: "Housing starts"}
+  - {series: AMDMNOx,         label: "New orders, durables", proxy: "BBE's new orders series is not identified; durable goods orders are not in their panel"}
+  - {series: "S&P div yield", label: "S&P dividend yield"}
+  - {series: UMCSENTx,        label: "Consumer sentiment", units: "index pts", proxy: "BBE use the Michigan expectations index (HHSNTN)",
+     out_of_panel: "missing before 1978, so left out of the factor panel; loadings estimated on 1978:02-2001:08"}
