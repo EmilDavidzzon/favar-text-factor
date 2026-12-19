@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T11:52:28Z
+heartbeat: 2026-12-19T12:02:47Z
 run_id: run-20261219T1152Z
-next_step: G1: try open full texts for the 20 cut-back claims and Sims (1992); restore what checks out.
+next_step: G3: rewrite the portfolio card and push to the portfolio PR branch
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -11,9 +11,9 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 
 | task | state | note |
 |---|---|---|
-| G1 restore citations from full texts | doing | |
-| G2 reframe the Swedish result | todo | |
-| G3 portfolio card | todo | |
+| G1 restore citations from full texts | done | arXiv and RePEc pages reachable, other open versions blocked; Goulet Coulombe et al. (2021) restored from the arXiv full text; the other 19 claims and Sims (1992) left as they were, on the hand-check list with the open versions |
+| G2 reframe the Swedish result | done | abstract, introduction, Swedish results, discussion and conclusion reframed; no number changed; disclosure and DRAFT markers kept; Ravn and Wilkins (2026) not cited because riksdagen.se is blocked, marked slot left |
+| G3 portfolio card | doing |  |
 | G4 reader pass on the report | todo | |
 | G5 rewrite guide | todo | |
 | G6 deployment check and handover | todo | |
@@ -118,3 +118,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T10:10:39Z run-20261219T0944Z: Decisions log: citations, report length, drafts and display bug fixes of the second run
 - 2026-12-19T10:21:01Z run-20261219T0944Z: Second run done: F1 to F8 finished; status DONE
 - 2026-12-19T11:52:28Z run-20261219T1152Z: Third run started: status RUNNING, tasks G1 to G6
+- 2026-12-19T12:02:47Z run-20261219T1152Z: G1 and G2: Goulet Coulombe claim restored from the arXiv full text, retries recorded in the audit; Swedish result reframed without changing any number
