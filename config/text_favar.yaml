@@ -1,0 +1,12 @@
+# FAVAR plus speech factors (RUNBOOK task T5). Fixed before any of these responses were computed.
+measure: hawk          # monthly mean dictionary hawkishness; FinBERT tone is financial sentiment, not hawkishness
+n_boot: 500
+seed: 20261218
+bands: [0.05, 0.16, 0.84, 0.95]
+us:
+  start: "1997-01"     # first full year of Fed speeches in the BIS corpus
+  end: "2026-09"       # last month with all FRED-MD series in the current vintage
+  indicator: GS1       # RUNBOOK section 5: 1-year Treasury yield as the US indicator after 2008
+  K: 3
+  p: 6                 # same rule as Sweden: about 350 monthly observations
+  targets: [INDPRO, UNRATE, CPIAUCSL, PAYEMS, FEDFUNDS, "S&P 500", CUMFNS, HOUST, M2SL, GS10, EXJPUSx, CES3000000008]

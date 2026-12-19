@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monetary policy shocks and central bank speeches: US and Sweden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #f2f4f1; --ink: #18202b; --ink2: #59616b; --grid: #dde1dc; --blue: #257de0; --band: #b6d5f8; --orange: #f47230; --aqua: #00b894; --panel: #e9ece8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Schibsted Grotesk", system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+  header, main, footer { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 40px; }
+  h1 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 34px; line-height: 1.15; margin: 0 0 10px; }
+  h2 { font-family: "Newsreader", Georgia, serif; font-weight: 600; font-size: 24px; margin: 44px 0 4px; }
+  p.lede { color: var(--ink2); max-width: 760px; margin: 0 0 14px; }
+  .links a { color: var(--ink); margin-right: 18px; font-weight: 500; }
+  .stamp { color: var(--ink2); font-size: 12.5px; margin: 0 0 12px; }
+  .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  select, button { font: inherit; padding: 5px 8px; border: 1px solid #a9b0a8; background: #fff; color: var(--ink); border-radius: 3px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); padding: 12px 14px 8px; border-radius: 4px; }
+  .card h3 { margin: 0 0 4px; font-size: 14px; }
+  .note { color: var(--ink2); font-size: 12.5px; }
+  svg text { font-family: "Schibsted Grotesk", system-ui, sans-serif; fill: var(--ink2); font-size: 11px; }
+  table { border-collapse: collapse; font-size: 13px; width: 100%; }
+  th, td { text-align: right; padding: 4px 8px; border-bottom: 1px solid var(--grid); }
+  #speeches td:first-child { white-space: nowrap; }
+  th:first-child, td:first-child, th.l, td.l { text-align: left; }
+  td.best { font-weight: 700; }
+  .alert { background: #fbe9e1; border-left: 3px solid var(--orange); padding: 6px 10px; font-size: 13px; display: none; }
+  footer { color: var(--ink2); font-size: 12.5px; padding: 40px 20px 60px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monetary policy shocks and central bank speeches in the US and Sweden</h1>
+  <p class="lede">Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz: a replication on US data, a Swedish model with a euro area block, monthly factors built from central bank speeches, and a preregistered forecast comparison. Results are shown as estimated; interpretation is in the report.</p>
+  <p class="links"><a href="report.pdf">Report (PDF)</a><a href="https://github.com/EmilDavidzzon/favar-text-factor">Code and data on GitHub</a></p>
+  <div class="alert" id="alert"></div>
+</header>
+<main>
+  <section>
+    <h2>Impulse responses</h2>
+    <p class="stamp" id="stamp-irf"></p>
+    <div class="controls"><label>Variable <select id="irf-var"></select></label></div>
+    <div class="grid2">
+      <div class="card"><h3 id="irf-us-title">United States</h3><div id="irf-us"></div><p class="note" id="irf-us-note"></p></div>
+      <div class="card"><h3 id="irf-se-title">Sweden</h3><div id="irf-se"></div><p class="note" id="irf-se-note"></p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Speech hawkishness</h2>
+    <p class="stamp" id="stamp-text"></p>
+    <div class="controls"><label>Central bank <select id="text-inst"><option value="riksbank">Riksbank</option><option value="ecb">ECB</option><option value="fed">Federal Reserve</option></select></label></div>
+    <div class="card"><div id="text-chart"></div><p class="note" id="text-note"></p></div>
+    <h3 style="margin-top:18px">Latest speeches</h3>
+    <p class="note">Tone is n/a when a speech has no sentence that mentions one of the hawkishness concepts.</p>
+    <table id="speeches"><thead><tr><th class="l">Date</th><th class="l">Bank</th><th class="l">Title</th><th>Hawkishness</th><th>Tone</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section>
+    <h2>Forecast leaderboard</h2>
+    <p class="stamp" id="stamp-lb"></p>
+    <div class="controls">
+      <label>Country <select id="lb-country"><option value="sweden">Sweden</option><option value="us">United States</option></select></label>
+    </div>
+    <div class="card"><div id="lb-table"><p class="note">The evaluation has not been run yet.</p></div><p class="note" id="lb-note"></p></div>
+    <p class="note" id="live-note"></p>
+  </section>
+</main>
+<footer>
+  Data: FRED-MD, FRED, Statistics Sweden, Sveriges Riksbank, Eurostat, ECB Data Portal, BIS central bankers' speeches (non-commercial use). Each section shows the date its data were last updated. If an automated update fails, the page keeps the last good data and says so above.
+</footer>
+<script>
+const C = { blue: "#257de0", band: "#b6d5f8", ink2: "#59616b", grid: "#dde1dc", orange: "#f47230", aqua: "#00b894" };
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function niceTicks(lo, hi, n) { const span = hi - lo || 1; const step0 = span / n; const mag = Math.pow(10, Math.floor(Math.log10(step0))); const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10)); return t; }
+
+function lineChart(target, xs, series, opts) {
+  const W = opts.width || 480, H = opts.height || 230, m = { l: 44, r: 10, t: 10, b: 26 };
+  target.innerHTML = "";
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": opts.label || "chart" }, target);
+  const vals = series.flatMap(s => [...(s.y || []), ...(s.lo || []), ...(s.hi || [])]).filter(v => v !== null && isFinite(v));
+  let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals); const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+  const xmin = opts.xmin ?? xs[0], xmax = opts.xmax ?? xs[xs.length - 1];
+  const X = v => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r), Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  for (const t of niceTicks(lo, hi, 4)) { el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: C.grid }, svg); const tx = el("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end" }, svg); tx.textContent = t; }
+  el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: C.ink2, "stroke-width": 0.8 }, svg);
+  for (const t of opts.xticks || []) { const tx = el("text", { x: X(t.v), y: H - 8, "text-anchor": "middle" }, svg); tx.textContent = t.label; }
+  for (const ev of opts.events || []) { const x = X(ev.x); el("line", { x1: x, x2: x, y1: m.t, y2: H - m.b, stroke: C.orange, "stroke-dasharray": "3 3" }, svg); const right = x > W - m.r - 7 * ev.label.length; const t = el("text", { x: right ? x - 3 : x + 3, y: m.t + 10 + (ev.row || 0) * 12, "text-anchor": right ? "end" : "start" }, svg); t.textContent = ev.label; t.setAttribute("fill", C.orange); }
+  for (const s of series) {
+    const xx = s.x || xs;
+    if (s.lo) { let d = ""; xx.forEach((x, i) => d += (i ? "L" : "M") + X(x) + "," + Y(s.hi[i])); for (let i = xx.length - 1; i >= 0; i--) d += "L" + X(xx[i]) + "," + Y(s.lo[i]); el("path", { d: d + "Z", fill: C.band, opacity: 0.8 }, svg); }
+    if (s.y) { let d = "", pen = false; xx.forEach((x, i) => { const v = s.y[i]; if (v === null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + X(x) + "," + Y(v); pen = true; }); el("path", { d, fill: "none", stroke: s.color || C.blue, "stroke-width": s.width || 1.8 }, svg); }
+    if (s.dots) xx.forEach((x, i) => { if (s.dots[i] !== null) el("circle", { cx: X(x), cy: Y(s.dots[i]), r: 1.6, fill: C.ink2, opacity: 0.45 }, svg); });
+  }
+}
+
+async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
+
+(async function () {
+  const [irf, text, lb, upd, status] = await Promise.all(["data/irf.json", "data/text.json", "data/leaderboard.json", "data/updated.json", "data/status.json"].map(getJSON));
+  if (status && status.steps) { const bad = Object.entries(status.steps).filter(([k, v]) => !v.ok); if (bad.length) { const a = document.getElementById("alert"); a.style.display = "block"; a.textContent = "The automated update of " + status.run_at + " failed for: " + bad.map(([k, v]) => k).join(", ") + ". The page shows the last good data."; } }
+  if (upd) { document.getElementById("stamp-irf").textContent = "Data last updated " + upd.irf; document.getElementById("stamp-text").textContent = "Latest speech in the corpus: " + upd.text; document.getElementById("stamp-lb").textContent = "Last updated " + upd.leaderboard; }
+
+  // impulse responses
+  if (irf) {
+    const sel = document.getElementById("irf-var");
+    const groups = [["us", "US"], ["sweden", "Sweden"]];
+    const opts = []; for (const [k, lab] of groups) for (const v of irf[k].variables) opts.push({ k, v, text: `${lab}: ${v.label}` });
+    const pairs = { INDPRO: "IP_BD", CPIAUCSL: "CPIF", UNRATE: "LFS_UNEMP_RATE", FEDFUNDS: "POLICY_RATE", TB3MS: "TB_3M", M2SL: "M3", HOUST: "HOUSE_PRICE", PAYEMS: "LFS_EMP" };
+    const names = [...new Set(opts.map(o => o.v.label))];
+    const usVars = irf.us.variables, seVars = irf.sweden.variables;
+    const seLab = id => (seVars.find(x => x.id === pairs[id]) || {}).label;
+    const choices = usVars.map(v => ({ value: "us:" + v.id, text: seLab(v.id) ? `${v.label} (US) / Sweden: ${seLab(v.id)}` : `${v.label} (US)` })).concat(seVars.filter(v => !Object.values(pairs).includes(v.id)).map(v => ({ value: "se:" + v.id, text: v.label + " (Sweden)" })));
+    for (const c of choices) { const o = document.createElement("option"); o.value = c.value; o.textContent = c.text; sel.appendChild(o); }
+    document.getElementById("irf-us-title").textContent = irf.us.title; document.getElementById("irf-se-title").textContent = irf.sweden.title;
+    document.getElementById("irf-se-note").textContent = irf.sweden.note || "";
+    const draw = () => {
+      const [side, id] = sel.value.split(":");
+      const usV = side === "us" ? usVars.find(v => v.id === id) : null;
+      const seV = side === "se" ? seVars.find(v => v.id === id) : seVars.find(v => v.id === pairs[id]);
+      const xt = [0, 12, 24, 36, 48].map(v => ({ v, label: v }));
+      for (const [box, v, note] of [["irf-us", usV, "irf-us-note"], ["irf-se", seV, null]]) {
+        const t = document.getElementById(box);
+        if (!v) { t.innerHTML = '<p class="note">No matching series.</p>'; continue; }
+        lineChart(t, v.h, [{ y: v.point, lo: v.lo, hi: v.hi }], { xticks: xt, label: v.label });
+        if (note) document.getElementById(note).textContent = `${v.label}, ${v.unit}; 90% band; months after the shock.`;
+      }
+    };
+    sel.addEventListener("change", draw); draw();
+  }
+
+  // speeches
+  if (text) {
+    const s = document.getElementById("text-inst");
+    const draw = () => {
+      const d = text.series[s.value]; const xs = d.month.map(m => +m.slice(0, 4) + (+m.slice(5, 7) - 1) / 12);
+      const ma = d.hawk.map((_, i) => { const w = d.hawk.slice(Math.max(0, i - 5), i + 1).filter(v => v !== null); return w.length ? w.reduce((a, b) => a + b) / w.length : null; });
+      const dots = d.hawk.map((v, i) => d.carried[i] ? null : v);
+      const yrs = []; for (let y = Math.ceil(xs[0] / 4) * 4; y <= xs[xs.length - 1]; y += 4) yrs.push({ v: y, label: y });
+      const ev = text.events.map((e, i) => ({ x: +e.date.slice(0, 4) + (+e.date.slice(5, 7) - 1) / 12, label: e.label, row: i % 4 }));
+      lineChart(document.getElementById("text-chart"), xs, [{ y: ma, dots }], { width: 1000, height: 300, xticks: yrs, events: ev, label: "speech hawkishness" });
+    };
+    s.addEventListener("change", draw); draw();
+    document.getElementById("text-note").textContent = text.note + " Line: 6-month mean. Dots: months with speeches.";
+    const tb = document.querySelector("#speeches tbody");
+    const nm = { riksbank: "Riksbank", ecb: "ECB", fed: "Fed" };
+    for (const r of text.latest) { const tr = document.createElement("tr"); tr.innerHTML = `<td class="l">${r.date}</td><td class="l">${nm[r.institution]}</td><td class="l"><a href="${r.url}">${r.title.replace(/</g, "&lt;")}</a></td><td>${r.hawk ?? "n/a"}</td><td>${r.tone ?? "n/a"}</td>`; tb.appendChild(tr); }
+  }
+
+  // leaderboard
+  if (lb) {
+    const c = document.getElementById("lb-country");
+    const draw = () => {
+      const t = lb.tables["rmse_" + c.value]; const box = document.getElementById("lb-table");
+      if (!t) { box.innerHTML = '<p class="note">The evaluation has not been run yet.</p>'; return; }
+      const mcs = lb.tables["mcs"]; const inMcs = {};
+      if (mcs) { const ci = mcs.columns; for (const r of mcs.rows) if (r[0] === c.value) ci.slice(3).forEach((m, j) => { if (r[3 + j] === "in") inMcs[r[1] + "|" + r[2] + "|" + m] = true; }); }
+      let html = "<table><thead><tr>" + t.columns.map((h, i) => `<th class="${i < 2 ? "l" : ""}">${h}</th>`).join("") + "</tr></thead><tbody>";
+      for (const r of t.rows) {
+        const models = t.columns.slice(4); const vals = r.slice(4).map(Number); const best = Math.min(1, ...vals.filter(isFinite));
+        html += "<tr>" + r.map((v, i) => { const m = t.columns[i]; const star = i >= 3 && inMcs[r[0] + "|" + r[1] + "|" + (i === 3 ? "AR" : m)] ? " *" : ""; const cls = i >= 4 && Number(v) === best ? "best" : ""; return `<td class="${i < 2 ? "l " : ""}${cls}">${v ?? ""}${star}</td>`; }).join("") + "</tr>";
+      }
+      box.innerHTML = html + "</tbody></table>";
+      document.getElementById("lb-note").textContent = "RMSE relative to the autoregression (first numeric column: AR RMSE). Below 1 is better than AR. * marks models in the 90% model confidence set (US: computed on origins from 2005, when the 1997-window text pair starts). Bold: lowest ratio when below 1. The design was preregistered before the evaluation ran.";
+    };
+    c.addEventListener("change", draw); draw();
+    if (lb.live) document.getElementById("live-note").textContent = `Live ledger: ${lb.live.forecasts} forecasts written before their outcomes, ${lb.live.scores} scored so far.`;
+  }
+})();
+</script>
+</body>
+</html>

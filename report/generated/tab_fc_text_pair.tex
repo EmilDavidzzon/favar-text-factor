@@ -1,0 +1,38 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllllll}
+\toprule
+country & target & h & pair & rel RMSE & CW p & origins \\
+\midrule
+sweden & IP & 1 & FAVAR\_TEXT / FAVAR & 1.005 & 0.4736 & 165 \\
+sweden & IP & 3 & FAVAR\_TEXT / FAVAR & 1.007 & 0.7437 & 164 \\
+sweden & IP & 6 & FAVAR\_TEXT / FAVAR & 1.01 & 0.5922 & 161 \\
+sweden & IP & 12 & FAVAR\_TEXT / FAVAR & 1.017 & 0.4662 & 155 \\
+sweden & inflation & 1 & FAVAR\_TEXT / FAVAR & 1.01 & 0.6096 & 165 \\
+sweden & inflation & 3 & FAVAR\_TEXT / FAVAR & 1.026 & 0.9099 & 165 \\
+sweden & inflation & 6 & FAVAR\_TEXT / FAVAR & 1.03 & 0.9045 & 162 \\
+sweden & inflation & 12 & FAVAR\_TEXT / FAVAR & 1.027 & 0.9004 & 156 \\
+sweden & unemployment & 1 & FAVAR\_TEXT / FAVAR & 1.004 & 0.2072 & 165 \\
+sweden & unemployment & 3 & FAVAR\_TEXT / FAVAR & 1.016 & 0.8177 & 165 \\
+sweden & unemployment & 6 & FAVAR\_TEXT / FAVAR & 1.015 & 0.7654 & 162 \\
+sweden & unemployment & 12 & FAVAR\_TEXT / FAVAR & 1.006 & 0.6183 & 156 \\
+us & IP & 1 & FAVAR\_TEXT\_97 / FAVAR\_97 & 1.0 & 0.2804 & 262 \\
+us & IP & 3 & FAVAR\_TEXT\_97 / FAVAR\_97 & 1.001 & 0.4049 & 260 \\
+us & IP & 6 & FAVAR\_TEXT\_97 / FAVAR\_97 & 0.992 & 0.1567 & 257 \\
+us & IP & 12 & FAVAR\_TEXT\_97 / FAVAR\_97 & 0.962 & 0.1107 & 251 \\
+us & inflation & 1 & FAVAR\_TEXT\_97 / FAVAR\_97 & 1.01 & 0.3021 & 262 \\
+us & inflation & 3 & FAVAR\_TEXT\_97 / FAVAR\_97 & 0.99 & 0.1865 & 259 \\
+us & inflation & 6 & FAVAR\_TEXT\_97 / FAVAR\_97 & 0.936 & 0.1105 & 256 \\
+us & inflation & 12 & FAVAR\_TEXT\_97 / FAVAR\_97 & 0.834 & 0.1317 & 250 \\
+us & unemployment & 1 & FAVAR\_TEXT\_97 / FAVAR\_97 & 0.998 & 0.4448 & 262 \\
+us & unemployment & 3 & FAVAR\_TEXT\_97 / FAVAR\_97 & 1.013 & 0.8163 & 259 \\
+us & unemployment & 6 & FAVAR\_TEXT\_97 / FAVAR\_97 & 1.021 & 0.8491 & 256 \\
+us & unemployment & 12 & FAVAR\_TEXT\_97 / FAVAR\_97 & 1.017 & 0.8546 & 250 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{FAVAR with the speech factor against the same FAVAR without it: RMSE ratio and one-sided Clark-West p-value. US pair on windows from 1997-01, origins from 2005-01.}
+\label{tab:tabfctextpair}
+\end{table}

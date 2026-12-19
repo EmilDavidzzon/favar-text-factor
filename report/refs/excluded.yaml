@@ -1,0 +1,7 @@
+- {ref: "Laseen, Linde, Soderstrom (2022), Riksbank Economic Commentary no. 13", reason: "listed in the literature file as a listing check only; not needed for the text, not checked"}
+- {ref: "Laseen, Nessen, Soderstrom (2025), Sveriges Riksbank Economic Review 2025:1", reason: "listing check only in the literature file; not needed for the text, not checked"}
+- {ref: "Kolasa, Laseen, Linde (2025), CEPR Discussion Paper 20223", reason: "the CEPR site is not reachable from the build environment"}
+- {ref: "Sveriges Riksbank (2021), economic commentary on balance sheet policies", reason: "author and number unverified in the literature file"}
+- {ref: "Linde (2003), Riksbank Working Paper 153", reason: "number and title unverified in the literature file"}
+- {ref: "Hansen and Kazinnik; BIS Working Papers 1215 and 1231 (2024); arXiv:2505.09083", reason: "marked unverified in the literature file; not cited"}
+- {ref: "European Commission, BCS user guide", reason: "economy-finance.ec.europa.eu is not reachable from the build environment"}

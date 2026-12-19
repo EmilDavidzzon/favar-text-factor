@@ -1,0 +1,54 @@
+# Preregistered forecast evaluation (RUNBOOK task T6). Written and committed before the evaluation was run.
+# After the commit recorded in reports/results/forecast_preregistration_hash.txt, no choice in this file
+# changes; bug fixes are logged in docs/SPEC.md with what moved.
+status: frozen
+
+targets:
+  # y^h = (1/h) * sum_{k=1..h} x_{t+k}, x = 1200 * monthly log change (IP, prices): average annualised growth
+  # y^h = sum_{k=1..h} x_{t+k},          x = monthly change in the unemployment rate: change over h months
+  us:     {ip: INDPRO, inflation: CPIAUCSL, unemployment: UNRATE}
+  sweden: {ip: IP_BD, inflation: CPIF, unemployment: LFS_UNEMP_RATE}
+horizons: [1, 3, 6, 12]
+
+samples:
+  sweden:
+    data: final vintage downloaded 2026-12-18 (data/processed/sweden_levels.csv)
+    first_window: ["2001-02", "2012-12"]
+    evaluation_from: "2013-01"        # first forecast origin; last origin leaves h months of data
+    publication_lag: "slow series (including the targets) enter with a one-month lag: at origin t the predictors hold slow series through t-1 and fast series through t; targets are measured from t-1"
+    panel_rebuilt_each_origin: "seasonal adjustment (F-test rule and STL), outlier rule, EM fill and standardisation are redone on data up to the origin"
+    end: "2026-09"
+  us:
+    data: FRED-MD real-time vintages; the forecast at vintage v uses only vintage v; truth is the latest vintage
+    first_origin_vintage: "2000-01"
+    window_start: "1960-01"
+    panel: "main-spec transformation codes (BBE appendix codes for matched series), outlier rule and EM fill per vintage; series with more than 5% missing in the window are dropped"
+    text_pair: "FAVAR_TEXT needs the Fed speech factor, which starts in 1996, so in the US it is run only as a pair with FAVAR on windows starting 1997-01 (models FAVAR_97 and FAVAR_TEXT_97), evaluated from the 2005-01 vintage; the 1960 windows have no FAVAR_TEXT"
+  window: expanding (main); rolling with the first window's length (robustness, linear models only)
+
+models:
+  AR:        {type: direct, lags: "1..12 by BIC"}
+  DI:        {type: direct, description: "Stock-Watson diffusion index: target lags 0..6 and k = 1..6 principal components, both by BIC"}
+  FAVAR:     {type: iterated, description: "VAR in [3 principal components, target, policy indicator], lags 1..6 by BIC; target forecast cumulated"}
+  FAVAR_TEXT: {type: iterated, description: "as FAVAR with the own central bank's speech hawkishness factor ordered before the indicator (Riksbank for Sweden, Fed for the US)"}
+  BVAR:      {type: iterated, description: "Minnesota-prior VAR, 6 lags, prior mean zero (data are stationary transformations), own lag l variance (lambda/l)^2, other variables (lambda/l)^2 (s_i/s_j)^2, diffuse intercept; posterior mean",
+              variables: {sweden: [IP_BD, LFS_UNEMP_RATE, CPIF, GVB_2Y, POLICY_RATE, KIX, SHARE_PRICES, SURV_ESI, M3, PPI_HOME, HOUSE_PRICE],
+                          us: [INDPRO, UNRATE, CPIAUCSL, FEDFUNDS, GS1, GS10, "S&P 500", M2SL, PAYEMS, HOUST, WPSFD49207]},
+              grid: {lambda: [0.05, 0.1, 0.2, 0.5, 1.0]}}
+  ENET:      {type: direct, features: "target lags 0..5 and every panel series at t", grid: {alpha: "8 values, log-spaced 1e-2 to 1", l1_ratio: [0.1, 0.5, 0.9, 1.0]}, solver: "max_iter 2000, tol 1e-3"}
+  RF:        {type: direct, features: "target lags 0..5 and 8 principal components at t and t-1", n_estimators: 300, grid: {max_features: [0.33, 1.0], min_samples_leaf: [5, 15]}}
+  LGBM:      {type: direct, features: "as RF", grid: {num_leaves: [4, 8], n_estimators: [100, 300]}, fixed: {learning_rate: 0.05, min_child_samples: 10, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8}}
+policy_indicator: {sweden: GVB_2Y, us: GS1}
+hyperparameters:
+  selection: "time-series cross-validation inside the training window (3 expanding folds, each validated on the h-step targets of the next block, with an h-row gap), mean squared error; the elastic net is fitted along its regularisation path; random-forest folds use 100 trees; the BVAR lambda is chosen by the h-step pseudo out-of-sample MSE at up to 12 origins spread over the second half of the window"
+  frequency: "re-selected every 12 origins and re-fitted every origin; per-origin selection was estimated at over 3 hours of compute (RUNBOOK section 5 rule)"
+seeds: {all: 20261218}
+
+tests:
+  benchmark: AR
+  nested_pairs_expanding: "Clark-West (one-sided) for AR vs DI, AR vs FAVAR, AR vs BVAR, AR vs ENET, FAVAR vs FAVAR_TEXT"
+  non_nested_pairs: "Diebold-Mariano with the Harvey-Leybourne-Newbold correction, every model vs AR"
+  rolling: "Giacomini-White unconditional test, every linear model vs AR, rolling-window robustness"
+  model_confidence_set: "Hansen-Lunde-Nason, squared error, range statistic, block bootstrap with block length h, 10000 draws, 90% set, all models"
+  hac: "Newey-West with h-1 lags for DM, CW and GW"
+reporting: "RMSE relative to AR per target, horizon and country; all p-values; the MCS membership. Nothing is dropped after the results are in."

@@ -1,0 +1,37 @@
+\clearpage
+\section{Series lists}\label{app:series}
+
+\input{generated/app_series_sweden}
+\input{generated/app_series_ea}
+
+\section{Decisions log}\label{app:decisions}
+
+The decisions log as kept in \texttt{docs/SPEC.md}. Entries made by the unattended run name the rule of its decision protocol that settled each choice.
+
+\input{generated/app_decisions}
+
+\section{Full forecast tests}\label{app:fctests}
+
+The complete output of the forecast tests summarised in Section~\ref{sec:results}: every Diebold-Mariano and Clark-West test, the US tests on origins from 2005 that include the pair estimated on windows from 1997, and the rolling-window results with the Giacomini-White test.
+
+\IfFileExists{generated/tab_fc_tests_sweden.tex}{\input{generated/tab_fc_tests_sweden}}{}
+\IfFileExists{generated/tab_fc_tests_us.tex}{\input{generated/tab_fc_tests_us}}{}
+\IfFileExists{generated/tab_fc_tests_us_2005.tex}{\input{generated/tab_fc_tests_us_2005}}{}
+\IfFileExists{generated/tab_fc_rolling.tex}{\input{generated/tab_fc_rolling}}{}
+
+\section{Reproducibility}\label{app:repro}
+
+The repository contains the code, configuration, result files and this report's sources; downloaded data are not committed but are fetched again, and every download is listed with its date and checksum in \texttt{data/raw/MANIFEST.csv}. With Python 3.12 and the pinned requirements, the steps are:
+
+\begin{enumerate}\sloppy
+\item \texttt{python -m src.fetch.fred\_md}, then \texttt{python -m src.models.run\_us\_bbe} (US replication; the FRED API key is read from the environment variable \texttt{FRED\_API\_KEY}).
+\item \texttt{python -m src.fetch.sweden}, \texttt{python -m src.fetch.euro\_area}, \texttt{python -m src.panel.run\_sweden\_panel} (panels).
+\item \texttt{python -m src.models.run\_sweden\_favar} (Swedish FAVAR, stability rule and robustness runs), then \texttt{python -m src.models.run\_lp} (local projections).
+\item \texttt{python -m src.text.run\_text} and \texttt{python -m src.text.validate} (speech scores and validation).
+\item \texttt{python -m src.text.validity} (policy and market tests of the scores); \texttt{python -m src.text.label\_sample} draws the second label sample and writes its excerpts, which are not stored; \texttt{python -m src.text.agreement} compares human labels, once filled in, with the Claude labels.
+\item \texttt{python -m src.models.run\_text\_favar} (FAVAR with speech factors).
+\item \texttt{python -m src.eval.run\_forecasts --country sweden} and \texttt{--country us}, then \texttt{python -m src.eval.evaluate} (forecast comparison).
+\item \texttt{python -m src.report.generate}, \texttt{python -m src.report.rerender} (figures, from the saved results) and \texttt{make} in \texttt{report/}.
+\end{enumerate}
+
+Data revisions after 18 December 2026 will change some numbers; the hashes of the frozen Swedish panel are in \texttt{reports/results/sweden\_panel\_freeze.json}, and the preregistration commit is \texttt{\preregHash}.

@@ -1,0 +1,126 @@
+# Reference list built from docs/LITERATURE.md. Each entry is checked by report/refs/verify.py:
+#   crossref: the DOI (or a bibliographic query) must resolve in the Crossref API to a record whose
+#             title, year and first author match; the bib entry is then built from the Crossref record.
+#   pdf:      the document is downloaded from the issuing institution and its first pages must contain
+#             the title and every author surname; the bib entry is built from the fields given here.
+#   page:     the issuing institution's page must contain the title.
+# Entries that fail are left out of references.bib and listed as not verified in citation_audit.md.
+
+- {key: bernanke2005measuring, check: crossref, doi: 10.1162/0033553053327452, first: Bernanke, year: 2005,
+   title: "Measuring the Effects of Monetary Policy: A Factor-Augmented Vector Autoregressive (FAVAR) Approach"}
+- {key: bernanke2004measuring, check: crossref, doi: 10.3386/w10220, first: Bernanke, year: 2004,
+   title: "Measuring the Effects of Monetary Policy: A Factor-Augmented Vector Autoregressive (FAVAR) Approach",
+   note: "NBER Working Paper 10220; the same paper is Federal Reserve FEDS 2004-03, which our comparison uses (checked against the PDF supplied by Emil)"}
+- {key: bernanke2003monetary, check: crossref, first: Bernanke, year: 2003, title: "Monetary policy in a data-rich environment"}
+- {key: stock2002forecasting, check: crossref, first: Stock, year: 2002, title: "Forecasting Using Principal Components From a Large Number of Predictors"}
+- {key: stock2002macroeconomic, check: crossref, first: Stock, year: 2002, title: "Macroeconomic Forecasting Using Diffusion Indexes"}
+- {key: bai2002determining, check: crossref, first: Bai, year: 2002, title: "Determining the Number of Factors in Approximate Factor Models"}
+- {key: bai2006confidence, check: crossref, first: Bai, year: 2006, title: "Confidence Intervals for Diffusion Index Forecasts and Inference for Factor-Augmented Regressions"}
+- {key: boivin2006more, check: crossref, first: Boivin, year: 2006, title: "Are more data always better for factor analysis?"}
+- {key: mccracken2016fredmd, check: crossref, first: McCracken, year: 2016, title: "FRED-MD: A Monthly Database for Macroeconomic Research"}
+- {key: boivin2009sticky, check: crossref, first: Boivin, year: 2009, title: "Sticky Prices and Monetary Policy: Evidence from Disaggregated US Data"}
+- {key: boivin2009global, check: crossref, first: Boivin, year: 2009, title: "Global Forces and Monetary Policy Effectiveness"}
+- {key: forni2000generalized, check: crossref, first: Forni, year: 2000, title: "The Generalized Dynamic-Factor Model: Identification and Estimation"}
+- {key: forni2005generalized, check: crossref, first: Forni, year: 2005, title: "The Generalized Dynamic Factor Model"}
+- {key: stock2016dynamic, check: crossref, first: Stock, year: 2016, title: "Dynamic Factor Models, Factor-Augmented Vector Autoregressions, and Structural Vector Autoregressions in Macroeconomics"}
+- {key: kilian1998small, check: crossref, first: Kilian, year: 1998, title: "Small-Sample Confidence Intervals for Impulse Response Functions"}
+- {key: koop2010bayesian, check: crossref, first: Koop, year: 2010, title: "Bayesian Multivariate Time Series Methods for Empirical Macroeconomics"}
+- {key: sims1992interpreting, check: crossref, first: Sims, year: 1992, title: "Interpreting the macroeconomic time series facts"}
+- {key: christiano1999monetary, check: crossref, first: Christiano, year: 1999, title: "Monetary policy shocks: What have we learned and to what end?"}
+- {key: hanson2004price, check: crossref, first: Hanson, year: 2004, title: "The price puzzle reconsidered"}
+- {key: castelnuovo2010monetary, check: crossref, first: Castelnuovo, year: 2010, title: "Monetary Policy, Inflation Expectations and The Price Puzzle"}
+
+- {key: gertler2015monetary, check: crossref, first: Gertler, year: 2015, title: "Monetary Policy Surprises, Credit Costs, and Economic Activity"}
+- {key: wu2016measuring, check: crossref, first: Wu, year: 2016, title: "Measuring the Macroeconomic Impact of Monetary Policy at the Zero Lower Bound"}
+- {key: krippner2013measuring, check: crossref, first: Krippner, year: 2013, title: "Measuring the stance of monetary policy in zero lower bound environments"}
+- {key: derezende2018shadow, check: pdf, type: techreport, year: 2018, first: Rezende,
+   url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2018/no.355-a-shadow-rate-without-a-lower-bound-constraint",
+   title: "A Shadow Rate without a Lower Bound Constraint", author: "De Rezende, Rafael B. and Ristiniemi, Annukka",
+   surnames: [Rezende, Ristiniemi], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "355"}
+- {key: derezende2023shadow, check: crossref, first: Rezende, year: 2023, title: "A shadow rate without a lower bound constraint", container_hint: "Journal of Banking"}
+- {key: dicasola2021when, check: pdf, type: techreport, year: 2021, first: Casola,
+   url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2021/no.-404-when-domestic-and-foreign-qe-overlap-evidence-from-sweden.pdf",
+   title: "When Domestic and Foreign QE Overlap: Evidence from Sweden", author: "Di Casola, Paola and Stockhammar, P{\"a}r",
+   surnames: [Casola, Stockhammar], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "404"}
+- {key: riksbank2022asset, check: pdf, type: techreport, year: 2022, first: Riksbank,
+   url: "https://www.riksbank.se/globalassets/media/rapporter/riksbanksstudie/engelska/2022/riksbank-study-the-riksbanks-asset-purchases-20152022.pdf",
+   title: "asset purchases", bibtitle: "The {Riksbank}'s asset purchases 2015--2022",
+   author: "Andersson, Bj{\\\"o}rn and Beechey {\\\"O}sterholm, Meredith and Gustafsson, Peter", surnames: [Andersson, Beechey, Gustafsson],
+   institution: "Sveriges Riksbank", series: "Riksbank Studies", number: "2", note: "21 December 2022"}
+- {key: ravn2026riksbank, check: page, type: techreport, year: 2026, first: Ravn,
+   url: "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/rapport-fran-riksdagen/riksbank-evaluation-2015-2024_hd0wrfr8eng/",
+   title: "Riksbank Evaluation", bibtitle: "Riksbank Evaluation, 2015--2024",
+   author: "Ravn, Morten O. and Wilkins, Carolyn A.", surnames: [Ravn, Wilkins],
+   institution: "Sveriges riksdag, Committee on Finance", series: "Reports from the Riksdag", number: "2025/26:RFR8", note: "12 January 2026"}
+- {key: almerud2024measuring, check: pdf, type: techreport, year: 2024, first: Almerud,
+   url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2024/no.-445-measuring-riksbank-monetary-policy-shocks-and-macroeconomic-transmission.pdf",
+   title: "Measuring Riksbank Monetary Policy: Shocks and Macroeconomic Transmission",
+   author: "Almerud, Jakob and Krygier, Dominika and Lundvall, Henrik and Njie, Mambuna",
+   surnames: [Almerud, Krygier, Lundvall, Njie], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "445"}
+- {key: laseen2020monetary, check: pdf, type: techreport, year: 2020, first: Las,
+   url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2019/no.-396-monetary-policy-surprises-central-bank-information-shocks-and-economic-activity-in-a-small-open-economy.pdf",
+   title: "Monetary Policy Surprises, Central Bank Information Shocks, and Economic Activity in a Small Open Economy",
+   author: "Las{\\'e}en, Stefan", surnames: [Las], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "396"}
+- {key: iversen2016realtime, check: pdf, type: techreport, year: 2016, first: Iversen,
+   url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2016/no.-318-real-time-forecasting-for-monetary-policy-analysis-the-case-of-sveriges-riksbank.pdf",
+   title: "Real-Time Forecasting for Monetary Policy Analysis: The Case of Sveriges Riksbank",
+   author: "Iversen, Jens and Las{\\'e}en, Stefan and Lundvall, Henrik and S{\\\"o}derstr{\\\"o}m, Ulf",
+   surnames: [Iversen, Las, Lundvall, derstr], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "318"}
+- {key: riksbank2019interaction, check: pdf, type: techreport, year: 2019, first: "",
+   url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2019/no.-365-the-interaction-between-fiscal-and-monetary-policies-evidence-from-sweden.pdf",
+   title: "The Interaction between Fiscal and Monetary Policies: Evidence from Sweden", author: "Ankargren, Sebastian and Shahnazarian, Hovick",
+   surnames: [Ankargren, Shahnazarian], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "365"}
+
+- {key: cushman1997identifying, check: crossref, first: Cushman, year: 1997, title: "Identifying monetary policy in a small open economy under flexible exchange rates"}
+- {key: mumtaz2009transmission, check: crossref, doi: 10.1111/j.1538-4616.2008.00199.x, first: Mumtaz, year: 2009, title: "The Transmission of International Shocks: A Factor-Augmented VAR Approach"}
+- {key: bjornland2009monetary, check: crossref, first: Bjørnland, year: 2009, title: "Monetary policy and exchange rate overshooting: Dornbusch was right after all"}
+- {key: villani2009steady, check: crossref, first: Villani, year: 2009, title: "Steady-state priors for vector autoregressions"}
+- {key: adolfson2008evaluating, check: crossref, first: Adolfson, year: 2008, title: "Evaluating an estimated new Keynesian small open economy model"}
+- {key: potjagailo2017spillover, check: crossref, first: Potjagailo, year: 2017, title: "Spillover effects from Euro area monetary policy across Europe: A factor-augmented VAR approach"}
+- {key: boivin2009euro, check: crossref, first: Boivin, year: 2009, title: "How Has the Euro Changed the Monetary Transmission Mechanism?"}
+
+- {key: hansen2016shocking, check: crossref, first: Hansen, year: 2016, title: "Shocking language: Understanding the macroeconomic effects of central bank communication", container_hint: "Journal of International Economics"}
+- {key: hansen2018transparency, check: crossref, first: Hansen, year: 2018, title: "Transparency and Deliberation Within the FOMC: A Computational Linguistics Approach"}
+- {key: apel2014informative, check: crossref, doi: 10.1515/roe-2014-0104, first: Apel, year: 2014, title: "How Informative Are Central Bank Minutes?"}
+- {key: apel2022much, check: crossref, doi: 10.1111/jmcb.12885, first: Apel, year: 2022, title: "How Much Information Do Monetary Policy Committees Disclose? Evidence from the FOMC's Minutes and Transcripts"}
+- {key: shapiro2022taking, check: crossref, doi: 10.1093/restud/rdab094, first: Shapiro, year: 2022, title: "Taking the Fed at its Word: A New Approach to Estimating Central Bank Objectives using Text Analysis"}
+- {key: gentzkow2019text, check: crossref, first: Gentzkow, year: 2019, title: "Text as Data"}
+- {key: loughran2011liability, check: crossref, first: Loughran, year: 2011, title: "When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks"}
+- {key: araci2019finbert, check: datacite, doi: 10.48550/arXiv.1908.10063, first: Araci, year: 2019, title: "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models"}
+- {key: huang2023finbert, check: crossref, first: Huang, year: 2023, title: "FinBERT: A Large Language Model for Extracting Information from Financial Text"}
+- {key: baker2016measuring, check: crossref, first: Baker, year: 2016, title: "Measuring Economic Policy Uncertainty"}
+- {key: gorodnichenko2023voice, check: crossref, doi: 10.1257/aer.20220129, first: Gorodnichenko, year: 2023, title: "The Voice of Monetary Policy"}
+- {key: blinder2008central, check: crossref, doi: 10.1257/jel.46.4.910, first: Blinder, year: 2008, title: "Central Bank Communication and Monetary Policy: A Survey of Theory and Evidence"}
+- {key: bis2026speeches, check: page, type: misc, year: 2026, first: BIS, url: "https://www.bis.org/cbspeeches/download.htm",
+   title: "Central bankers' speeches", author: "{Bank for International Settlements}", surnames: [],
+   howpublished: "Bulk download, \\url{https://www.bis.org/cbspeeches/download.htm}", note: "Accessed 18 December 2026"}
+
+- {key: jorda2005estimation, check: crossref, doi: 10.1257/0002828053828518, first: Jord, year: 2005, title: "Estimation and Inference of Impulse Responses by Local Projections"}
+- {key: diebold1995comparing, check: crossref, first: Diebold, year: 1995, title: "Comparing Predictive Accuracy"}
+- {key: harvey1997testing, check: crossref, first: Harvey, year: 1997, title: "Testing the equality of prediction mean squared errors"}
+- {key: giacomini2006tests, check: crossref, first: Giacomini, year: 2006, title: "Tests of Conditional Predictive Ability"}
+- {key: hansen2011model, check: crossref, doi: 10.3982/ECTA5771, authors_from_doi: 10.2139/ssrn.522382, first: Hansen, year: 2011, title: "The Model Confidence Set"}
+- {key: clark2001tests, check: crossref, first: Clark, year: 2001, title: "Tests of equal forecast accuracy and encompassing for nested models"}
+- {key: clark2007approximately, check: crossref, first: Clark, year: 2007, title: "Approximately normal tests for equal predictive accuracy in nested models"}
+- {key: gouletcoulombe2022how, check: crossref, doi: 10.1002/jae.2910, first: Goulet Coulombe, year: 2022, title: "How is machine learning useful for macroeconomic forecasting?"}
+- {key: gouletcoulombe2021macroeconomic, check: crossref, first: Goulet Coulombe, year: 2021, title: "Macroeconomic data transformations matter"}
+- {key: kotchoni2019macroeconomic, check: crossref, doi: 10.1002/jae.2725, first: Kotchoni, year: 2019, title: "Macroeconomic forecast accuracy in a data-rich environment"}
+- {key: medeiros2021forecasting, check: crossref, first: Medeiros, year: 2021, title: "Forecasting Inflation in a Data-Rich Environment: The Benefits of Machine Learning Methods"}
+- {key: banbura2010large, check: crossref, first: Bańbura, year: 2010, title: "Large Bayesian vector auto regressions"}
+- {key: litterman1986forecasting, check: crossref, first: Litterman, year: 1986, title: "Forecasting with Bayesian Vector Autoregressions: Five Years of Experience"}
+- {key: doan1984forecasting, check: crossref, first: Doan, year: 1984, title: "Forecasting and conditional projection using realistic prior distributions"}
+- {key: croushore2001realtime, check: crossref, first: Croushore, year: 2001, title: "A real-time data set for macroeconomists"}
+
+- {key: scb2017kpif, check: pdf, type: techreport, year: 2017, first: SCB,
+   url: "https://www.scb.se/contentassets/247ec9d912aa457fa9f656428809882e/beskrivning-av-kpif-matten.pdf",
+   title: "KPIF", author: "{Statistiska centralbyr{\\aa}n}", surnames: [], institution: "Statistics Sweden",
+   bibtitle: "Beskrivning av KPIF-m{\\aa}tten"}
+- {key: riksbank2026swea, check: page, type: misc, year: 2026, first: Riksbank, url: "https://api.riksbank.se/swea/v1/Series",
+   title: "", author: "{Sveriges Riksbank}", surnames: [], bibtitle: "SWEA API, version 1",
+   howpublished: "\\url{https://api.riksbank.se/swea/v1/}", note: "Accessed 18 December 2026"}
+- {key: bernanke2004feds, check: localpdf, type: techreport, year: 2004, first: Bernanke,
+   path: "/root/.claude/uploads/297f7207-c8eb-559c-b94b-1273be339dca/24f03710-200403pap.pdf",
+   title: "Measuring the Effects of Monetary Policy: A Factor-Augmented Vector Autoregressive (FAVAR) Approach",
+   author: "Bernanke, Ben S. and Boivin, Jean and Eliasz, Piotr", surnames: [Bernanke, Boivin, Eliasz], bibnote: "First draft April 2002, revised December 2003",
+   institution: "Board of Governors of the Federal Reserve System", series: "Finance and Economics Discussion Series", number: "2004-03",
+   audit_note: "Checked against the PDF of FEDS 2004-03 supplied by Emil; the PDF is not in the repository"}
