@@ -1,10 +1,13 @@
 """Score all speeches and build the monthly text factors (Phase 4).
 
-    python -m src.text.run_text [--no-finbert] [--years 2024 2025]
+    python -m src.text.run_text [--no-finbert] [--no-listing] [--years 2024 2025]
 
 Writes (committed, no speech text):
   data/scores/speech_scores.csv     one row per speech: metadata, dictionary scores, FinBERT tone
-  data/scores/finbert/<year>.csv    FinBERT tone per speech, cached by year so runs can resume
+  data/scores/finbert/<year>.csv    FinBERT tone per speech from the bulk files, cached by year so runs can resume
+  data/scores/finbert/listing.csv   FinBERT tone per speech from the BIS website (published after the newest
+                                    speech in the bulk files); a speech leaves it when it appears in the bulk files
+                                    and is scored again from the bulk text
   data/scores/monthly_factors.csv   per institution and month: mean scores, speech count, carried-forward flag
 """
 
@@ -23,11 +26,11 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "data" / "scores"
 FB = OUT / "finbert"
 MIN_TOKENS = 300
-META_COLS = ["speech_id", "url", "institution", "speech_date", "date_source", "title", "english", "n_tokens"]
+META_COLS = ["speech_id", "url", "institution", "speech_date", "date_source", "source", "title", "english", "n_tokens"]
 
 
-def corpus() -> pd.DataFrame:
-    c = bis.load_corpus()
+def corpus(listing: bool = True) -> pd.DataFrame:
+    c = bis.load_corpus(listing=listing)
     c["speech_date"] = pd.to_datetime(c["speech_date"])
     return c
 
@@ -41,12 +44,20 @@ def dictionary_table(c: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def finbert_year(c: pd.DataFrame, year: int, model) -> pd.DataFrame:
-    """Tone for the speeches of one file year; cached in data/scores/finbert/<year>.csv."""
+def finbert_year(c: pd.DataFrame, year: int | str, model) -> pd.DataFrame:
+    """Tone for the bulk speeches of one file year, cached in data/scores/finbert/<year>.csv, or with
+    year="listing" for the speeches from the website, cached in data/scores/finbert/listing.csv."""
     FB.mkdir(parents=True, exist_ok=True)
     path = FB / f"{year}.csv"
     have = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=["speech_id", "tone", "n_sent"])
-    todo = c[(c.file_year == year) & ~c.speech_id.isin(have.speech_id)]
+    mine = c[c.source == "listing"] if year == "listing" else c[(c.source == "bulk") & (c.file_year == year)]
+    if year == "listing":
+        # speeches that have since appeared in the bulk files are scored from the bulk text instead
+        kept = have[have.speech_id.isin(mine.speech_id)]
+        if len(kept) < len(have):
+            have = kept.reset_index(drop=True)
+            have.to_csv(path, index=False)
+    todo = mine[~mine.speech_id.isin(have.speech_id)]
     if todo.empty:
         return have
     k = score.dictionary()["finbert"]["max_sentences"]
@@ -60,6 +71,15 @@ def finbert_year(c: pd.DataFrame, year: int, model) -> pd.DataFrame:
     out = pd.concat([have, pd.DataFrame(rows)], ignore_index=True)
     out.to_csv(path, index=False)
     return out
+
+
+def finbert_scores() -> pd.DataFrame:
+    """Cached tone with the source it was computed from: <year>.csv from bulk text, listing.csv from the website."""
+    parts = [pd.read_csv(f).assign(source="listing" if f.stem == "listing" else "bulk") for f in sorted(FB.glob("*.csv"))] \
+        if FB.exists() else []
+    if not parts:
+        return pd.DataFrame(columns=["speech_id", "tone", "n_sent", "source"])
+    return pd.concat(parts, ignore_index=True).drop_duplicates(["speech_id", "source"])
 
 
 def monthly(scores: pd.DataFrame, end: str | None = None) -> pd.DataFrame:
@@ -87,9 +107,10 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-finbert", action="store_true")
     ap.add_argument("--years", nargs="*", type=int)
+    ap.add_argument("--no-listing", action="store_true", help="bulk files only, as before the website was added")
     a = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    c = corpus()
+    c = corpus(listing=not a.no_listing)
     d = dictionary_table(c)
     meta = c[[x for x in META_COLS if x != "n_tokens"] + ["file_year"]].merge(d, on="speech_id", how="left")
     p99 = meta.loc[meta.english, "uncert_raw"].quantile(0.99)
@@ -100,9 +121,10 @@ def main(argv=None) -> None:
         for y in years:
             finbert_year(c, y, model)
             print(f"finbert {y} done", flush=True)
-    fb = pd.concat([pd.read_csv(f) for f in sorted(FB.glob("*.csv"))], ignore_index=True) if FB.exists() and any(FB.glob("*.csv")) \
-        else pd.DataFrame(columns=["speech_id", "tone", "n_sent"])
-    meta = meta.merge(fb.drop_duplicates("speech_id"), on="speech_id", how="left")
+        if (c.source == "listing").any() or (FB / "listing.csv").exists():
+            finbert_year(c, "listing", model)
+            print("finbert listing done", flush=True)
+    meta = meta.merge(finbert_scores(), on=["speech_id", "source"], how="left")
     meta["speech_date"] = pd.to_datetime(meta["speech_date"])
     meta.sort_values(["speech_date", "speech_id"]).to_csv(OUT / "speech_scores.csv", index=False, float_format="%.6g")
     monthly(meta).to_csv(OUT / "monthly_factors.csv", index=False, float_format="%.6g")

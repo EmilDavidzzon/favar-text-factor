@@ -66,6 +66,27 @@ def irfs() -> dict:
     return out
 
 
+def collection(s: pd.DataFrame) -> dict:
+    """How the speeches were collected: the newest publication in the BIS bulk files and the count from the website."""
+    from src.text.bis import publication_date
+    src = s["source"] if "source" in s else pd.Series("bulk", index=s.index)
+    pubs = [d for d in map(publication_date, s.loc[src == "bulk", "url"]) if d is not None]
+    return {"bulk_newest_publication": max(pubs).strftime("%Y-%m-%d") if pubs else None,
+            "from_website": int((src == "listing").sum())}
+
+
+def text_note(col: dict) -> str:
+    note = ("Monthly mean of dictionary hawkishness in [-1, 1]; months without speeches carry the last value forward. "
+            "Source: BIS central bankers' speeches, from the BIS yearly bulk files")
+    if col["bulk_newest_publication"]:
+        note += f" (newest speech in them published {col['bulk_newest_publication']})"
+    if col["from_website"]:
+        n = col["from_website"]
+        note += (f" and, for the {n} speech{'es' if n != 1 else ''} published since then, from the BIS website "
+                 "(the text of each speech's PDF, or of its page when there is no PDF), scored with the same frozen pipeline")
+    return note + "."
+
+
 def text() -> dict:
     m = pd.read_csv(SCORES / "monthly_factors.csv", parse_dates=["month"])
     s = pd.read_csv(SCORES / "speech_scores.csv", parse_dates=["speech_date"])
@@ -79,8 +100,9 @@ def text() -> dict:
     sp = [{"date": r.speech_date.strftime("%Y-%m-%d"), "institution": r.institution, "title": r.title, "url": r.url,
            "hawk": clean(round(float(r.hawk), 3)), "tone": clean(round(float(r.tone), 3)) if pd.notna(r.tone) else None}
           for r in latest.itertuples()]
+    col = collection(s)
     return {"series": series, "events": EVENTS, "latest": sp, "last_speech": s.speech_date.max().strftime("%Y-%m-%d"),
-            "note": "Monthly mean of dictionary hawkishness in [-1, 1]; months without speeches carry the last value forward. Source: BIS central bankers' speeches."}
+            "collection": col, "note": text_note(col)}
 
 
 def leaderboard() -> dict:

@@ -1,5 +1,8 @@
 """BIS central bankers' speeches: bulk download, parsing and institution tagging.
 
+Speeches published after the newest one in the bulk files come from the BIS website instead
+(src/text/bis_listing.py, load_corpus(listing=True)).
+
 Source: https://www.bis.org/cbspeeches/download.htm, one zip per year with a CSV
 (url, title, description, date, text, author). Use is allowed for non-commercial purposes.
 The zips are cached under data/raw/bis/<date>/ (gitignored). The speech text is never committed;
@@ -118,22 +121,20 @@ def is_english(text: str) -> bool:
     return len(w) > 50 and sum(x in EN_WORDS for x in w) / len(w) > 0.15
 
 
-def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb", "fed")) -> pd.DataFrame:
-    """All speeches by the kept institutions, with dates, institution, language flag and text."""
-    today = today or dt.date.today()
-    years = years or range(FIRST_YEAR, today.year + 1)
-    out = []
-    for y in years:
-        df = read_year(year_file(y, today))
-        df["institution"] = [institution(d, t) for d, t in zip(df["description"], df["title"])]
-        df = df[df["institution"].isin(keep)].copy()
-        dd = [speech_date(r) for _, r in df.iterrows()]
-        df["speech_date"] = [d for d, _ in dd]
-        df["date_source"] = [s for _, s in dd]
-        df["english"] = [is_english(t) for t in df["text"]]
-        df["file_year"] = y
-        out.append(df)
-    c = pd.concat(out, ignore_index=True)
+def tag(df: pd.DataFrame, keep=("riksbank", "ecb", "fed")) -> pd.DataFrame:
+    """Rows by the kept institutions, with institution, speech date and its source, and the language flag."""
+    df = df.copy()
+    df["institution"] = [institution(d, t) for d, t in zip(df["description"], df["title"])]
+    df = df[df["institution"].isin(keep)].copy()
+    dd = [speech_date(r) for _, r in df.iterrows()]
+    df["speech_date"] = [d for d, _ in dd]
+    df["date_source"] = [s for _, s in dd]
+    df["english"] = [is_english(t) for t in df["text"]]
+    return df
+
+
+def dedupe(c: pd.DataFrame) -> pd.DataFrame:
+    """One row per speech: by URL, then by text within an institution, keeping the first publication."""
     c = c.drop_duplicates("url")
     # The BIS sometimes publishes the same speech twice (a later re-release, or the old and the new URL
     # format in 2026). Identical text from the same institution counts once, at its first publication.
@@ -144,3 +145,35 @@ def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb
     if c["speech_id"].duplicated().any():
         raise ValueError("speech ids are not unique")
     return c.sort_values("speech_date").reset_index(drop=True)
+
+
+def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb", "fed"), listing: bool = False,
+                raw_root: Path = RAW_ROOT) -> pd.DataFrame:
+    """All speeches by the kept institutions, with dates, institution, language flag and text.
+
+    With listing=True, speeches published after the newest one in the bulk files are added from the
+    BIS website (src/text/bis_listing.py). Column `source` says where a row comes from ("bulk" or
+    "listing"); where both have a speech, the bulk row is kept, by URL and by text.
+    """
+    today = today or dt.date.today()
+    years = years or range(FIRST_YEAR, today.year + 1)
+    out, urls = [], []
+    for y in years:
+        df = read_year(year_file(y, today, raw_root=raw_root))
+        urls.append(df[["url"]])
+        df = tag(df, keep)
+        df["file_year"] = y
+        out.append(df)
+    c = pd.concat(out, ignore_index=True)
+    c["source"] = "bulk"
+    if listing:
+        from src.text import bis_listing
+        new = bis_listing.load_new(pd.concat(urls, ignore_index=True), today, keep, raw_root=raw_root)
+        if len(new):
+            new = tag(new.drop(columns="pdf"), keep)
+            # the listing's `date` is the date in the description, which is what the bulk `date` field holds
+            new["date_source"] = new["date_source"].str.replace("date field", "date in the description", regex=False)
+            new["file_year"] = [publication_date(u).year for u in new["url"]]
+            new["source"] = "listing"
+            c = pd.concat([c, new], ignore_index=True)
+    return dedupe(c)
