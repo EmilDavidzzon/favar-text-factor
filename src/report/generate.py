@@ -441,7 +441,7 @@ def appendix() -> None:
         x = breakable(tex_escape(x))
         x = re.sub(r"`([^`]*)`", r"\\texttt{\1}", x)
         x = re.sub(r"\*\*([^*]*)\*\*", r"\\textbf{\1}", x)
-        return x.replace("≥", r"$\\geq$").replace("−", "-").replace("≤", r"$\\leq$")
+        return x.replace("≥", r"$\geq$").replace("−", "-").replace("≤", r"$\leq$").replace("Φ", r"$\Phi$")
     for line in log.splitlines():
         if line.startswith("### "):
             if in_sub: out.append(r"\end{itemize}"); in_sub = False
