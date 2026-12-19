@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T10:05:52Z
+heartbeat: 2026-12-19T10:06:35Z
 run_id: run-20261219T0944Z
-next_step: F5: README and MIT licence
+next_step: F6: serve site/ locally with Playwright and check every section
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -15,8 +15,8 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | F2 validate the text factor | done | policy, market and label tests run; 300 labels; second-pass kappa; human-label template and agreement script |
 | F3 citations | done | 20 snippet-only claims cut back to their titles, 1 checked against the FEDS abstract, Sims (1992) dropped; stock2016 and araci2019 still unverified and uncited; hand-check list at the end of the audit |
 | F4 finish the report | done | author, acknowledgements, DRAFT interpretation in every results subsection, discussion and conclusion; about 5,370 words of body text outside results and appendices (details moved to a new appendix); wide tables fixed; 56 pages |
-| F5 README and licence | doing |  |
-| F6 dashboard | todo | |
+| F5 README and licence | done | README rewritten (summary, headline results, reproduction, sources and terms); MIT licence for the code, data under their sources' terms; logged |
+| F6 dashboard | doing |  |
 | F7 portfolio | todo | |
 | F8 final check and handover | todo | |
 
@@ -101,3 +101,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:57:56Z run-20261219T0944Z: F3 done: snippet-only claims cut back or verified, audit with hand-check list; MCS table shows excluded models; key-response and LP-check tables
 - 2026-12-19T09:58:56Z run-20261219T0944Z: F3: citation audit regenerated (67 of 69 verified) with the retries and the hand-check list
 - 2026-12-19T10:05:52Z run-20261219T0944Z: F4 done: report finished as a draft (author, AI-assistance statement, DRAFT interpretation, discussion, conclusion, condensed to about 5,400 words, wide tables fixed)
+- 2026-12-19T10:06:35Z run-20261219T0944Z: F5 done: README and MIT licence for the code
