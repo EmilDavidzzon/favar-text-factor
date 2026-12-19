@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T12:14:51Z
+heartbeat: 2026-12-19T12:16:09Z
 run_id: run-20261219T1152Z
 next_step: G6: scripts/verify_deploy.sh, workflow check, independent check, MORNING.md
 
@@ -124,3 +124,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T12:12:46Z run-20261219T1152Z: G4 done: reader pass on every page; figures, tables, abbreviations, references and length fixed
 - 2026-12-19T12:13:26Z run-20261219T1152Z: G5 done: rewrite guide for the 13 draft paragraphs
 - 2026-12-19T12:14:51Z run-20261219T1152Z: G6: Pages redeploys after each daily run; scripts/verify_deploy.sh checks settings, the daily run, its commit and the site
+- 2026-12-19T12:16:09Z run-20261219T1152Z: README headlines in the report's order; independent check of this run running

@@ -9,10 +9,10 @@ Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz for the United
 
 As of 19 December 2026. The report has the tables, the bands and the caveats.
 
-- **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR reproduces the working paper: for 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table 1.
-- **Sweden.** The first main run, with the 2-year government bond yield as policy indicator, has an explosive VAR (largest root 1.016). Under a stability rule added after that run, the main result uses the policy rate (largest root 0.981). Its responses are imprecise: no key response of a stable run has a 90 per cent band that excludes zero, and local projections disagree with it on CPIF and the krona.
 - **Speech factor.** The dictionary hawkishness score predicts the direction of the next policy rate change (AUC for hikes against cuts: Riksbank 0.73, ECB 0.86, Fed 0.62). Adding it to the FAVAR leaves the identified shock almost unchanged (correlation 0.97 in Sweden, 0.99 in the US) and does not improve any forecast significantly. All validation labels were made by Claude, not by human annotators.
-- **Forecasts.** In Sweden the FAVAR beats the autoregression for inflation and unemployment at every horizon. In the US the random forest and LightGBM do best for inflation 6 and 12 months ahead. Most differences between models are not significant.
+- **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR reproduces the working paper: for 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table 1.
+- **Forecasts.** In Sweden the FAVAR beats the autoregression for inflation and unemployment at every horizon. In the US the random forest and LightGBM do best for inflation 6 and 12 months ahead. Most differences between models are not significant, and the speech factor improves no forecast significantly.
+- **Sweden.** No stable specification identifies a policy shock whose responses are significant or robust in sign. The first main run, with the 2-year government bond yield as policy indicator, has an explosive VAR (largest root 1.016); under a stability rule added after that run, the main result uses the policy rate (largest root 0.981), and local projections disagree with it on CPIF and the krona. The selection under the rule was not blind; the decisions log says why.
 
 ## How to reproduce
 
