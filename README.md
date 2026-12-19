@@ -36,7 +36,7 @@ The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in 
 .venv/bin/python -m pytest -o addopts=""
 ```
 
-The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online.
+The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online. A check it cannot run (no admin rights, no network) is reported as "could not check", not as a problem.
 
 ## Data sources and terms
 
@@ -47,10 +47,12 @@ Raw downloads are not committed; `data/raw/MANIFEST.csv` lists each download wit
 - Sveriges Riksbank, SWEA API and the event study database published with Working Paper 445 (rates, exchange rates, high-frequency surprises)
 - Eurostat and the ECB Data Portal (euro area panel, surveys, ECB rates and yields)
 - Federal Reserve Bank of Atlanta (Wu-Xia shadow rate)
-- BIS, central bankers' speeches bulk download; the BIS allows use for non-commercial purposes. The repository keeps scores, metadata and links, not the speech text.
+- BIS, central bankers' speeches, from the bulk download files and, for recent speeches, the BIS website; the BIS allows use for non-commercial purposes. The repository keeps scores, metadata and links, not the speech text.
 - FinBERT tone model, `yiyanghkust/finbert-tone` on Hugging Face
 
 Only the BIS terms were checked in this build. Check the other providers' terms before reusing their data.
+
+The BIS refreshes its yearly bulk files of speeches in batches, weeks or months behind its website. On 19 December 2026 the newest speech in them had been published on 30 September. So the daily run also reads the BIS speech listing for anything published after the newest bulk speech. A new speech's text comes from its PDF, or from its web page when there is no PDF, which is what the bulk files hold for speeches in the current URL format. The run sends one request per second with a user agent that names the project, and downloads each speech once. Speeches already in the bulk files are dropped by URL and by text. The rest are scored with the same frozen pipeline, and `data/scores/speech_scores.csv` records where each one came from (`source`: `bulk` or `listing`). When the bulk files catch up, their version replaces the website's.
 
 ## Licence
 

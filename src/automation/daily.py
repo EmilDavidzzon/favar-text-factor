@@ -3,8 +3,9 @@
     python -m src.automation.daily
 
 Steps, each isolated so that one failure keeps the last good data of the others:
-  1. fetch: FRED-MD (current and new vintages), SCB, Riksbank, Eurostat, ECB, BIS speeches
-  2. text: score new speeches with the frozen pipeline, rebuild the monthly factors
+  1. fetch: FRED-MD (current and new vintages), SCB, Riksbank, Eurostat, ECB
+  2. text: BIS speeches (the yearly bulk files, plus the BIS website for speeches published since the
+     newest one in them, src/text/bis_listing.py), scored with the frozen pipeline; rebuild the monthly factors
   3. ledger: live forecasts at a new monthly origin, scores for outcomes that arrived
   4. monthly (only when a new FRED-MD vintage or a new Swedish month arrived): panels and FAVARs
   5. report and site data
