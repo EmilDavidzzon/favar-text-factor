@@ -346,6 +346,7 @@ def text() -> None:
         c.columns = ["country", "model", "corr. with no-text shock", "months"]
         c["country"] = c["country"].map({"se": "Sweden", "us": "US"}).fillna(c["country"])
         c["model"] = c["model"].map(lambda m: RUN_LABELS.get(m, m))
+        c["corr. with no-text shock"] = c["corr. with no-text shock"].map(lambda v: f"{v:.3f}")
         table(c, GEN / "tab_text_shock.tex", "Correlation of the identified policy shock with and without the speech factors (same sample, same specification otherwise).", "tab:textshock", "llrr")
         tm = json.loads((RES / "text_favar_meta.json").read_text())
         rows = [{"model": RUN_LABELS.get(k, k), "sample": f"{v['sample'][0][:7]} to {v['sample'][1][:7]}", "T": v["T"], "lags": v["p"],

@@ -1,11 +1,11 @@
 # Rewrite guide for the draft paragraphs
 
-Thirteen paragraphs in the report were drafted by Claude. Each is marked `% DRAFT by Claude, Emil to rewrite` on the line above it. Rewrite them in your own words, delete the marker, rebuild with `make -C report`, and copy `report/main.pdf` to `report/report.pdf` and `site/report.pdf`.
+Thirteen paragraphs in the report were drafted by Claude. Each is marked `% DRAFT by Claude, Emil to rewrite` on the line above it. Rewrite them in your own words, delete the marker, rebuild with `make -C report` (it writes `report/report.pdf`), and copy `report/report.pdf` to `site/report.pdf`.
 
 Use the macros (from `report/generated/numbers.tex`), not typed numbers, wherever a macro exists: they update when the data do. Numbers without a macro come from the table named. Line numbers are as of 19 December 2026.
 
 General limits for every paragraph:
-- Sweden: do not describe any Swedish response as an effect of monetary policy. No stable run has a key response whose 90% band excludes zero, and signs change across runs.
+- Sweden: do not describe any Swedish response as an effect of monetary policy. No stable run has a significant response of output, prices or the krona, and signs change across runs. Do not widen this to "no significant responses": unemployment on impact, interest rates and share prices are significant in some runs.
 - The stability rule was added after the first run and the selection was not blind. Do not imply otherwise.
 - All labels are Claude labels. Do not call the label agreement validation by humans, and do not present the two-pass kappa as accuracy.
 - The speech factor gives no significant forecast gain. A ratio below 1 without a significant test is not an improvement.
@@ -15,7 +15,7 @@ General limits for every paragraph:
 
 `report/sections/abstract.tex:4` (second half of the abstract; keep it under 200 words in total)
 
-- Claim: the speech score predicts the direction of rate decisions; the US replication works; no significant forecast gain from the speech factor; for Sweden no stable specification identifies a significant, sign-robust shock, and the high-frequency instrument is weak.
+- Claim: the speech score predicts the direction of rate decisions; the US replication works; no significant forecast gain from the speech factor; for Sweden no stable specification identifies a shock with significant or sign-robust effects on output, prices or the krona, and the high-frequency instrument is weak.
 - Numbers: none needed. If you add some, use `\polAucEcb`, `\polAucRb`, `\polAucFed`, `\usMainWithin`/`\usMainComparable`, `\seProxyF`.
 - Must not claim: an effect of Swedish monetary policy; that the speech factor improves forecasts.
 
@@ -23,7 +23,7 @@ General limits for every paragraph:
 
 `report/sections/discussion.tex:18`
 
-- Claim: three results stand (speech score and rate decisions; replication; forecast null), then the Swedish result with the disclosure.
+- Claim: three results stand (speech score and rate decisions; replication; forecast null), then the Swedish result with the disclosure. The 13 of 14 comes from the first-step reading chosen with the published results as tie-break (the other reading gives 10 of 14); say so if you keep the number.
 - Numbers: `\usMainWithin`, `\usMainComparable`. "Weakly for the Federal Reserve" rests on `\polAucFed` and `\polPFed` (not significant).
 - Must not claim: that the rule was decided before the first run; that the local projections confirm the selected run (they disagree on CPIF and the krona).
 - The last sentence (next step: high-frequency surprises with a longer sample or a stronger instrument) is opinion; keep it or replace it with yours.
@@ -32,7 +32,7 @@ General limits for every paragraph:
 
 `report/sections/discussion.tex:5` (Swedish policy shocks)
 
-- Claim: no stable specification identifies a significant, sign-robust shock; why that is plausible (short sample, small open economy, policy rate flat 2015 to 2022); the krona differs most from WP 445; high-frequency identification does not help here.
+- Claim: no stable specification identifies a shock with significant or sign-robust effects on output, prices or the krona; why that is plausible (short sample, small open economy, policy rate flat 2015 to 2022); the krona differs most from WP 445; high-frequency identification does not help here.
 - Numbers and citations: `\seProxyF`; `almerud2024measuring`; the krona comparison from `tab:wp445` and `tab:selpcheck`.
 - Must not claim: why the monthly instrument is weak (not investigated); that WP 445's results are right and ours wrong, or the reverse.
 - Open slot: the `% EMIL:` comment below this paragraph for Ravn and Wilkins (2026).
@@ -61,7 +61,7 @@ General limits for every paragraph:
 
 `report/sections/results.tex:21` (Sweden)
 
-- Claim: no stable run has a significant, sign-robust response; the selected run's responses; the proxy cannot settle it; the comparison with WP 445 (agrees on the krona on impact and the timing of output only).
+- Claim: no stable run has a significant or sign-robust response of output, prices or the krona (unemployment on impact, interest rates and share prices do have significant responses in some runs); the selected run's responses; the proxy cannot settle it; the comparison with WP 445 (agrees on the krona on impact and the timing of output only).
 - Numbers: `\seStableRuns`, `\seMaxRoot`, `\seProxyF`; -0.41, -0.58, -0.30, +0.13 from `tab:sekeyresp`; signs by run from the same table; WP 445 rows from `tab:wp445`.
 
 `report/sections/results.tex:24` (local projections)

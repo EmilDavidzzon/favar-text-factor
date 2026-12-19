@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
-status: RUNNING
-heartbeat: 2026-12-19T12:16:09Z
+status: DONE
+heartbeat: 2026-12-19T12:28:47Z
 run_id: run-20261219T1152Z
-next_step: G6: scripts/verify_deploy.sh, workflow check, independent check, MORNING.md
+next_step: Nothing left for the unattended run. Emil's steps are in docs/MORNING.md.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -16,7 +16,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | G3 portfolio card | done | card and portfolio PR entry lead with the speech-factor result and the replication, state the forecast null, one clause on Sweden; pushed to the PR branch, not merged |
 | G4 reader pass on the report | done | every page rendered and read: figures redrawn from saved results at readable size with units in titles; forecast tests moved to an appendix with summaries; readable run names; abbreviations defined; references cleaned; orphan heading fixed; body about 5,440 words |
 | G5 rewrite guide | done | docs/REWRITE_GUIDE.md: 13 draft paragraphs with file and line, claim, macros and tables, limits |
-| G6 deployment check and handover | doing |  |
+| G6 deployment check and handover | done | pages.yml redeploys after each daily run; scripts/verify_deploy.sh; fresh-subagent check: 1 error (Swedish claim too broad) and minor issues fixed and logged; MORNING.md rewritten |
 
 ## Tasks of the second run (Emil's instruction of 19 December 2026)
 
@@ -125,3 +125,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T12:13:26Z run-20261219T1152Z: G5 done: rewrite guide for the 13 draft paragraphs
 - 2026-12-19T12:14:51Z run-20261219T1152Z: G6: Pages redeploys after each daily run; scripts/verify_deploy.sh checks settings, the daily run, its commit and the site
 - 2026-12-19T12:16:09Z run-20261219T1152Z: README headlines in the report's order; independent check of this run running
+- 2026-12-19T12:28:47Z run-20261219T1152Z: Third run done: G1 to G6 finished; status DONE
