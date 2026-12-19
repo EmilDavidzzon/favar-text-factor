@@ -42,3 +42,18 @@ def test_excerpt_prefers_policy_paragraphs_and_caps_length():
     text = "Welcome to the meeting.\n\n" + "Inflation is high and the policy rate must rise. " * 300 + "\n\nThanks."
     e = excerpt(text)
     assert len(e.split()) <= 1100 and e.startswith("Inflation")
+
+
+def test_wp445_criteria_follow_their_descriptions():
+    from src.models.run_sweden_favar import external_check
+    h = np.arange(49)
+    def rows(series, point):
+        return pd.DataFrame({"spec": "main", "series": series, "h": h, "point": point, "q05": point - 1, "q95": point + 1})
+    gdp = -np.sin(np.pi * h / 60)                    # trough at h = 30: more than two years
+    cpif = np.where(h <= 24, -h / 24, -1 + (h - 24) / 48)   # trough at h = 24
+    kix = -np.ones(49)
+    unemp_late = np.where(h < 16, -0.02, 0.02)       # falls first, rises only later
+    irf = pd.concat([rows("GDP_IND", gdp), rows("CPIF", cpif), rows("KIX", kix), rows("FX_EUR", kix), rows("LFS_UNEMP_RATE", unemp_late)])
+    ext = external_check(irf).set_index("item")
+    assert ext.loc["GDP indicator: timing", "agrees"] and ext.loc["CPIF: timing", "agrees"]
+    assert not ext.loc["Unemployment rate", "agrees"]

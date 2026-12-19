@@ -1,9 +1,9 @@
 # Progress of the unattended build
 
-status: RUNNING
-heartbeat: 2026-12-19T10:10:39Z
+status: DONE
+heartbeat: 2026-12-19T10:21:01Z
 run_id: run-20261219T0944Z
-next_step: F8: independent check by a fresh subagent, then fixes, MORNING.md rewrite, status DONE
+next_step: Nothing left for the unattended run. Emil's steps are in docs/MORNING.md.
 
 Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/SPEC.md, decisions log.
 
@@ -18,7 +18,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | F5 README and licence | done | README rewritten (summary, headline results, reproduction, sources and terms); MIT licence for the code, data under their sources' terms; logged |
 | F6 dashboard | done | site served locally and checked in headless Chromium: all sections load real data with dates, PDF link 200; fixed Swedish variable labels, event labels, n/a for missing scores, placeholder status.json |
 | F7 portfolio | done | card updated with final results; portfolio PR EmilDavidzzon/EmilDavidzzon.github.io#1 opened from claude/favar-text-factor-card, not merged |
-| F8 final check and handover | doing |  |
+| F8 final check and handover | done | fresh subagent check: 4 wrong claims and 9 minor issues fixed and logged; WP 445 criteria fixed; key check clean; MORNING.md rewritten |
 
 ## Tasks of the first run
 
@@ -105,3 +105,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T10:08:03Z run-20261219T0944Z: F6 done: dashboard checked in a browser; labels, event annotations and missing-score cells fixed
 - 2026-12-19T10:09:11Z run-20261219T0944Z: F7 done: portfolio card updated; PR opened on the portfolio repository
 - 2026-12-19T10:10:39Z run-20261219T0944Z: Decisions log: citations, report length, drafts and display bug fixes of the second run
+- 2026-12-19T10:21:01Z run-20261219T0944Z: Second run done: F1 to F8 finished; status DONE

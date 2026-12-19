@@ -192,17 +192,19 @@ def external_check(irf: pd.DataFrame) -> pd.DataFrame:
         rows.append({"item": f"Krona after 12 months ({label})", "wp445": "appreciation persists",
                      "ours": f"{x.point[12]:+.3f}% at h=12; 90% band [{x.q05[12]:+.3f}, {x.q95[12]:+.3f}]",
                      "agrees": bool(x.point[12] < 0), "band_excludes_zero": bool(x.q95[12] < 0 or x.q05[12] > 0)})
-    for c, label, wp in [("GDP_IND", "GDP indicator", "close to zero at first, trough after more than two years"),
-                         ("CPIF", "CPIF", "slow to react, falls until about two years after the shock")]:
+    # trough window as each description says: more than two years for output, about two years (18 to 36 months) for CPIF
+    for c, label, wp, lo, hi in [("GDP_IND", "GDP indicator", "close to zero at first, trough after more than two years", 25, 48),
+                                 ("CPIF", "CPIF", "slow to react, falls until about two years after the shock", 18, 36)]:
         x = s(c)
         trough_h = int(x.point.idxmin())
         rows.append({"item": f"{label}: timing", "wp445": wp,
                      "ours": f"h=0: {x.point[0]:+.3f}%; trough {x.point.min():+.3f}% at h={trough_h}",
-                     "agrees": bool(x.point.min() < 0 and trough_h >= 12), "band_excludes_zero": bool((x.q95 < 0).any())})
+                     "agrees": bool(x.point.min() < 0 and lo <= trough_h <= hi), "band_excludes_zero": bool((x.q95 < 0).any())})
     x = s("LFS_UNEMP_RATE")
     rows.append({"item": "Unemployment rate", "wp445": "rises somewhat in the first months, elevated for about two years",
-                 "ours": f"max {x.point.max():+.3f} pp at h={int(x.point.idxmax())}; h=24: {x.point[24]:+.3f} pp",
-                 "agrees": bool(x.point[:25].max() > 0), "band_excludes_zero": bool((x.q05[:25] > 0).any())})
+                 "ours": f"mean h=1 to 6: {x.point[1:7].mean():+.3f} pp; h=24: {x.point[24]:+.3f} pp; max {x.point.max():+.3f} pp at h={int(x.point.idxmax())}",
+                 # rises in the first months (mean over h = 1..6 above zero) and is still up after two years
+                 "agrees": bool(x.point[1:7].mean() > 0 and x.point[24] > 0), "band_excludes_zero": bool((x.q05[:25] > 0).any())})
     return pd.DataFrame(rows)
 
 

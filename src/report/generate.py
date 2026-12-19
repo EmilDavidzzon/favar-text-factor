@@ -167,7 +167,9 @@ def sweden() -> None:
     pol["passes"] = pol.passes.map({True: "yes", False: "no"})
     table(pol, GEN / "tab_policy_rule.tex", "Policy indicator test (RUNBOOK section 5): coverage of 2001-02 to 2026-09 and share of months with a non-zero change in 2015-02 to 2022-04. The first candidate that passes is the indicator.", "tab:polrule", "lllllll", r"\scriptsize")
     figure_file(FIG / "sweden_favar_main.png", "sweden_favar_main.png", f"Sweden: responses to a 25 bp shock to {ind_label}, main run (selected under the stability rule).", "semain")
-    for i, t in ((1, "factors and lags"), (2, "12-month T-bill as indicator, and the sample from 2005"), (3, "foreign block"),
+    tb = meta.get("tb12m", {}).get("point_max_root")
+    tb_note = f"; the 12-month T-bill run fails the stability rule (largest root {tb:.4f}) and is shown only as a diagnosis" if tb is not None and tb >= 1 else ""
+    for i, t in ((1, "factors and lags"), (2, "12-month T-bill as indicator, and the sample from 2005" + tb_note), (3, "foreign block"),
                  (4, "runs that fail the stability rule (the first main run with the 2-year yield, and the proxy FAVAR); their responses do not die out and are shown only as a diagnosis")):
         figure_file(FIG / f"sweden_favar_robustness{i}.png", f"sweden_favar_robustness{i}.png", f"Sweden, robustness: {t}.", f"serob{i}")
     irf = pd.read_csv(RES / "sweden_favar_irf.csv")
