@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T09:44:50Z
+heartbeat: 2026-12-19T09:46:41Z
 run_id: run-20261219T0944Z
 next_step: F1: add local projections to the daily workflow and check nothing downstream still uses the first main spec; then F2.
 
@@ -93,3 +93,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:25:15Z run-20261218T2103Z: Stability rule applied: candidate (a) fails (root 1.016), (b) policy rate passes (0.981) and is the main result
 - 2026-12-19T09:34:04Z run-20261218T2103Z: Stability rule follow-up: local projections, Gibbs and sub-sample reruns on the new main, report and dashboard updated, MORNING.md summary; LP disagrees with the main FAVAR on CPIF, the krona and GDP (reported, not acted on)
 - 2026-12-19T09:44:50Z run-20261219T0944Z: Second run started: status RUNNING, tasks F1 to F8
+- 2026-12-19T09:46:41Z run-20261219T0944Z: F2 tests written to the decisions log before any test was run; F1: daily job re-applies the stability rule and runs the local projections

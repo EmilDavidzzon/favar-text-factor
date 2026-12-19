@@ -318,6 +318,11 @@ def results_log() -> None:
     if lines and lines[-1] == r"\end{itemize}":
         lines = lines[:-1]
     changed = [k for k in new if old.get(k) != new[k]]
+    sel_file = RES / "sweden_favar_selection.json"
+    if sel_file.exists():
+        new["__selected__"] = json.loads(sel_file.read_text()).get("selected")
+        if old.get("__selected__") and old["__selected__"] != new["__selected__"]:
+            lines.append(rf"\item {today}: the stability rule selected a new main Swedish specification: " + tex_escape(f"{new['__selected__']} (was {old['__selected__']})") + ".")
     if changed:
         lines.append(rf"\item {today}: {len(changed)} result files updated (" + tex_escape(", ".join(Path(c).name for c in changed[:6])) + (", ..." if len(changed) > 6 else "") + ").")
     if len(lines) == 1:

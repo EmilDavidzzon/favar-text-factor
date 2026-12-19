@@ -67,11 +67,12 @@ def monthly() -> None:
     if old.get("marks") == new:
         print("no new monthly data; FAVARs not re-estimated")
         return
-    from src.models import run_sweden_favar, run_text_favar, run_us_bbe
+    from src.models import run_lp, run_sweden_favar, run_text_favar, run_us_bbe
     from src.panel import run_sweden_panel
     run_sweden_panel.main()
     run_us_bbe.main()
-    run_sweden_favar.main([])
+    run_sweden_favar.main([])   # re-applies the stability rule (decisions log, 2026-12-19)
+    run_lp.main()
     run_text_favar.main()
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps({"marks": new, "updated": dt.date.today().isoformat()}, indent=1) + "\n")
