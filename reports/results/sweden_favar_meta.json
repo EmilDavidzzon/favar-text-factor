@@ -58,7 +58,7 @@
       "SURV_ESI": 0.764,
       "SURV_CONS_CONF": 0.231
     },
-    "seconds": 6.9,
+    "seconds": 5.0,
     "state_names": [
       "F*1",
       "F*2",
@@ -132,7 +132,7 @@
       "SURV_ESI": 0.725,
       "SURV_CONS_CONF": 0.226
     },
-    "seconds": 6.1,
+    "seconds": 5.0,
     "state_names": [
       "F*1",
       "F*2",
@@ -203,7 +203,7 @@
       "SURV_ESI": 0.725,
       "SURV_CONS_CONF": 0.226
     },
-    "seconds": 6.1,
+    "seconds": 5.0,
     "state_names": [
       "F*1",
       "F*2",
@@ -275,7 +275,7 @@
       "SURV_ESI": 0.764,
       "SURV_CONS_CONF": 0.231
     },
-    "seconds": 5.9,
+    "seconds": 5.3,
     "state_names": [
       "F*1",
       "F*2",
@@ -346,7 +346,7 @@
       "SURV_ESI": 0.919,
       "SURV_CONS_CONF": 0.706
     },
-    "seconds": 6.1,
+    "seconds": 5.7,
     "state_names": [
       "F*1",
       "F*2",
@@ -419,7 +419,7 @@
       "SURV_ESI": 0.725,
       "SURV_CONS_CONF": 0.226
     },
-    "seconds": 4.9,
+    "seconds": 4.2,
     "state_names": [
       "F*1",
       "F*2",
@@ -497,7 +497,7 @@
       "SURV_ESI": 0.725,
       "SURV_CONS_CONF": 0.226
     },
-    "seconds": 5.3,
+    "seconds": 4.2,
     "state_names": [
       "F*1",
       "F*2",
@@ -569,7 +569,7 @@
       "SURV_ESI": 0.885,
       "SURV_CONS_CONF": 0.607
     },
-    "seconds": 2.4,
+    "seconds": 2.6,
     "state_names": [
       "F*1",
       "F*2",
@@ -640,7 +640,7 @@
       "SURV_ESI": 0.738,
       "SURV_CONS_CONF": 0.449
     },
-    "seconds": 5.5,
+    "seconds": 4.8,
     "state_names": [
       "F*1",
       "F*2",
@@ -711,7 +711,7 @@
       "SURV_ESI": 0.722,
       "SURV_CONS_CONF": 0.23
     },
-    "seconds": 7.1,
+    "seconds": 5.3,
     "state_names": [
       "F*1",
       "F*2",
@@ -778,7 +778,7 @@
       "SURV_ESI": 0.608,
       "SURV_CONS_CONF": 0.182
     },
-    "seconds": 5.7,
+    "seconds": 4.7,
     "state_names": [
       "F1",
       "F2",

@@ -1,6 +1,6 @@
 {
   "data": {
-    "file": "data/raw/fred_md/2026-12-18/2026-11-md.csv",
+    "file": "data/raw/fred_md/2026-12-19/2026-11-md.csv",
     "sha256": "78456359a2be3cf62ccfeb3a9283063fd0865c415a4d8f1b71ab7d70d617f947",
     "policy": "FEDFUNDS"
   },
