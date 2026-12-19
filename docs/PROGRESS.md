@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T00:25:18Z
+heartbeat: 2026-12-19T00:25:40Z
 run_id: run-20261218T2103Z
 next_step: Resume long jobs if not running: FINBERT_THREADS=2 python -m src.text.run_text; FC_JOBS=2 OMP_NUM_THREADS=1 python -m src.eval.run_forecasts --country sweden, then --country us. Then python -m src.text.validate, src.eval.evaluate, src.report.generate, site_data, make -C report; then T10.
 
@@ -18,7 +18,7 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 | T4 text factor and validation | done | 5955 speeches scored (dictionary, uncertainty, FinBERT tone for all English speeches); labels vs scores: Spearman 0.32 (hawkishness), 0.03 (tone) |
 | T5 FAVAR plus text, US and Sweden | done | Sweden and US, both orderings; shock correlation with no-text model 0.95 (SE) and 0.99 (US) |
 | T6 preregistration and forecast evaluation | done | Sweden 165 and US 323 origins; evaluated once after one logged rerun of the evaluation script |
-| T7 finish the report | doing | replication, data, design, limitations, results and appendix sections written; generator in src/report/generate.py |
+| T7 finish the report | done | report compiles (43 pages); report/report.pdf and site/report.pdf |
 | T8 automation | done | daily, pages and tests workflows; live ledger with append-only test; not yet run in Actions |
 | T9 dashboard | done | site/index.html reads site/data/*.json; checked in a local browser |
 | T10 independent check and handover | todo | |
@@ -68,3 +68,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T00:21:52Z run-20261218T2103Z: T4 done: FinBERT tone for all speeches and final validation
 - 2026-12-19T00:25:18Z run-20261218T2103Z: Live ledger: a first attempt wrote 16 Swedish forecasts (inflation and unemployment, h = 1) whose outcomes were already published, because the Swedish targets come out on different dates; it was discarded before any commit, the ledger now skips such target-horizon pairs, and the first committed batch was written.
 - 2026-12-19T00:25:18Z run-20261218T2103Z: live ledger: first forecasts written before their outcomes
+- 2026-12-19T00:25:40Z run-20261218T2103Z: T7 done: report built with final results
