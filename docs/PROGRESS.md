@@ -1,7 +1,7 @@
 # Progress of the unattended build
 
 status: RUNNING
-heartbeat: 2026-12-19T09:57:56Z
+heartbeat: 2026-12-19T09:58:56Z
 run_id: run-20261219T0944Z
 next_step: F4: write DRAFT interpretation, discussion, conclusion, acknowledgements; author; compile
 
@@ -99,3 +99,4 @@ Instructions: docs/RUNBOOK.md. Literature: docs/LITERATURE.md. Decisions: docs/S
 - 2026-12-19T09:52:01Z run-20261219T0944Z: F2: policy and market tests run; 300 labels and kappa computed; report tables and text added
 - 2026-12-19T09:52:01Z run-20261219T0944Z: F2: tests of the speech scores (policy, market, 300 labels, second-pass kappa) with report tables
 - 2026-12-19T09:57:56Z run-20261219T0944Z: F3 done: snippet-only claims cut back or verified, audit with hand-check list; MCS table shows excluded models; key-response and LP-check tables
+- 2026-12-19T09:58:56Z run-20261219T0944Z: F3: citation audit regenerated (67 of 69 verified) with the retries and the hand-check list
