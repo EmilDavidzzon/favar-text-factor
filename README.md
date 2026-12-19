@@ -36,7 +36,7 @@ The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in 
 .venv/bin/python -m pytest -o addopts=""
 ```
 
-The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed.
+The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online.
 
 ## Data sources and terms
 
