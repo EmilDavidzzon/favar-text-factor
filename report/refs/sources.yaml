@@ -6,19 +6,27 @@
 #   page:     the issuing institution's page must contain the title.
 # Entries that fail are left out of references.bib and listed as not verified in citation_audit.md.
 
-- {key: bernanke2005measuring, check: crossref, doi: 10.1162/0033553053327452, first: Bernanke, year: 2005,
+- {key: bernanke2005measuring, author_override: "Bernanke, Ben S. and Boivin, Jean and Eliasz, Piotr",
+   override_reason: "the Crossref record gives initials only (B. S., J., P.); the article prints Ben S. Bernanke, Jean Boivin and Piotr Eliasz, as does the FEDS 2004-03 version checked below (bernanke2004feds). DOI and other fields from Crossref",
+   check: crossref, doi: 10.1162/0033553053327452, first: Bernanke, year: 2005,
    title: "Measuring the Effects of Monetary Policy: A Factor-Augmented Vector Autoregressive (FAVAR) Approach"}
 - {key: bernanke2004measuring, check: crossref, doi: 10.3386/w10220, first: Bernanke, year: 2004,
    title: "Measuring the Effects of Monetary Policy: A Factor-Augmented Vector Autoregressive (FAVAR) Approach",
    note: "NBER Working Paper 10220; the same paper as Federal Reserve FEDS 2004-03. Not cited: the report compares with the QJE article and cites FEDS 2004-03 for its Gibbs appendix"}
 - {key: bernanke2003monetary, wp_version: "NBER Working Paper 8379 (2001)", check: crossref, first: Bernanke, year: 2003, title: "Monetary policy in a data-rich environment"}
-- {key: stock2002forecasting, wp_version: "NBER Working Paper 6702 (``Diffusion Indexes'', 1998)", check: crossref, first: Stock, year: 2002, title: "Forecasting Using Principal Components From a Large Number of Predictors"}
-- {key: stock2002macroeconomic, wp_version: "NBER Working Paper 6702 (``Diffusion Indexes'', 1998)", check: crossref, first: Stock, year: 2002, title: "Macroeconomic Forecasting Using Diffusion Indexes"}
+- {key: stock2002forecasting, author_override: "Stock, James H. and Watson, Mark W.",
+   override_reason: "the Crossref record gives the middle initial without a period (James H Stock, Mark W Watson); the article prints James H. Stock and Mark W. Watson. DOI and other fields from Crossref",
+   wp_version: "NBER Working Paper 6702 (``Diffusion Indexes'', 1998)", check: crossref, first: Stock, year: 2002, title: "Forecasting Using Principal Components From a Large Number of Predictors"}
+- {key: stock2002macroeconomic, author_override: "Stock, James H. and Watson, Mark W.",
+   override_reason: "the Crossref record gives the middle initial without a period (James H Stock, Mark W Watson); the article prints James H. Stock and Mark W. Watson. DOI and other fields from Crossref",
+   wp_version: "NBER Working Paper 6702 (``Diffusion Indexes'', 1998)", check: crossref, first: Stock, year: 2002, title: "Macroeconomic Forecasting Using Diffusion Indexes"}
 - {key: bai2002determining, check: crossref, first: Bai, year: 2002, title: "Determining the Number of Factors in Approximate Factor Models"}
 - {key: bai2006confidence, check: crossref, first: Bai, year: 2006, title: "Confidence Intervals for Diffusion Index Forecasts and Inference for Factor-Augmented Regressions"}
 - {key: boivin2006more, check: crossref, first: Boivin, year: 2006, title: "Are more data always better for factor analysis?"}
 - {key: mccracken2016fredmd, wp_version: "Federal Reserve Bank of St. Louis Working Paper 2015-012B (2015)", check: crossref, first: McCracken, year: 2016, title: "FRED-MD: A Monthly Database for Macroeconomic Research"}
-- {key: boivin2009sticky, wp_version: "NBER Working Paper 12824 (2007)", check: crossref, first: Boivin, year: 2009, title: "Sticky Prices and Monetary Policy: Evidence from Disaggregated US Data"}
+- {key: boivin2009sticky, author_override: "Boivin, Jean and Giannoni, Marc P. and Mihov, Ilian",
+   override_reason: "the Crossref record gives the middle initial without a period (Marc P Giannoni); the article prints Marc P. Giannoni, as does the Crossref record of boivin2009global. DOI and other fields from Crossref",
+   wp_version: "NBER Working Paper 12824 (2007)", check: crossref, first: Boivin, year: 2009, title: "Sticky Prices and Monetary Policy: Evidence from Disaggregated US Data"}
 - {key: boivin2009global, wp_version: "NBER Working Paper 13736 (2008)", check: crossref, first: Boivin, year: 2009, title: "Global Forces and Monetary Policy Effectiveness"}
 - {key: forni2000generalized, check: crossref, first: Forni, year: 2000, title: "The Generalized Dynamic-Factor Model: Identification and Estimation"}
 - {key: forni2005generalized, check: crossref, first: Forni, year: 2005, title: "The Generalized Dynamic Factor Model"}
@@ -40,7 +48,7 @@
 - {key: derezende2023shadow, wp_version: "Sveriges Riksbank Working Paper 355 (2018)", check: crossref, first: Rezende, year: 2023, title: "A shadow rate without a lower bound constraint", container_hint: "Journal of Banking"}
 - {key: dicasola2021when, check: pdf, type: techreport, year: 2021, first: Casola,
    url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2021/no.-404-when-domestic-and-foreign-qe-overlap-evidence-from-sweden.pdf",
-   title: "When Domestic and Foreign QE Overlap: Evidence from Sweden", author: "Di Casola, Paola and Stockhammar, P{\"a}r",
+   title: "When Domestic and Foreign QE Overlap: Evidence from Sweden", author: "Di Casola, Paola and Stockhammar, P{\\\"a}r",
    surnames: [Casola, Stockhammar], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "404"}
 - {key: riksbank2022asset, check: pdf, type: techreport, year: 2022, first: Riksbank,
    url: "https://www.riksbank.se/globalassets/media/rapporter/riksbanksstudie/engelska/2022/riksbank-study-the-riksbanks-asset-purchases-20152022.pdf",
@@ -85,14 +93,18 @@
    override_reason: "the Crossref record gives the second author's family name as Grimaldi and Blix as a given name; the paper and its working paper (Riksbank WP 261) print Marianna Blix Grimaldi, as does the Crossref record of Apel, Blix Grimaldi and Hull (2022). DOI and other fields from Crossref",
    wp_version: "Sveriges Riksbank Working Paper 261 (``The Information Content of Central Bank Minutes'', 2012)", check: crossref, doi: 10.1515/roe-2014-0104, first: Apel, year: 2014, title: "How Informative Are Central Bank Minutes?"}
 - {key: apel2022much, wp_version: "Sveriges Riksbank Working Paper 381 (2019)", check: crossref, doi: 10.1111/jmcb.12885, first: Apel, year: 2022, title: "How Much Information Do Monetary Policy Committees Disclose? Evidence from the FOMC's Minutes and Transcripts"}
-- {key: shapiro2022taking, wp_version: "Federal Reserve Bank of San Francisco Working Paper 2019-02 (revised 2021)", check: crossref, doi: 10.1093/restud/rdab094, first: Shapiro, year: 2022, title: "Taking the Fed at its Word: A New Approach to Estimating Central Bank Objectives using Text Analysis"}
+- {key: shapiro2022taking, author_override: "Shapiro, Adam Hale and Wilson, Daniel J.",
+   override_reason: "the Crossref record gives the middle initial without a period (Daniel J Wilson); the article prints Daniel J. Wilson. DOI and other fields from Crossref",
+   wp_version: "Federal Reserve Bank of San Francisco Working Paper 2019-02 (revised 2021)", check: crossref, doi: 10.1093/restud/rdab094, first: Shapiro, year: 2022, title: "Taking the Fed at its Word: A New Approach to Estimating Central Bank Objectives using Text Analysis"}
 - {key: gentzkow2019text, check: crossref, first: Gentzkow, year: 2019, title: "Text as Data"}
 - {key: loughran2011liability, check: crossref, first: Loughran, year: 2011, title: "When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks"}
 - {key: araci2019finbert, check: datacite, doi: 10.48550/arXiv.1908.10063, first: Araci, year: 2019, title: "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models"}
 - {key: huang2023finbert, check: crossref, first: Huang, year: 2023, title: "FinBERT: A Large Language Model for Extracting Information from Financial Text"}
 - {key: baker2016measuring, check: crossref, first: Baker, year: 2016, title: "Measuring Economic Policy Uncertainty"}
 - {key: gorodnichenko2023voice, wp_version: "NBER Working Paper 28592 (2021)", check: crossref, doi: 10.1257/aer.20220129, first: Gorodnichenko, year: 2023, title: "The Voice of Monetary Policy"}
-- {key: blinder2008central, check: crossref, doi: 10.1257/jel.46.4.910, first: Blinder, year: 2008, title: "Central Bank Communication and Monetary Policy: A Survey of Theory and Evidence"}
+- {key: blinder2008central, author_override: "Blinder, Alan S. and Ehrmann, Michael and Fratzscher, Marcel and De Haan, Jakob and Jansen, David-Jan",
+   override_reason: "the Crossref record gives the middle initial without a period (Alan S Blinder). De Haan is kept as Crossref gives it; whether the article prints De Haan or de Haan was not checked (the entry is not cited). DOI and other fields from Crossref",
+   check: crossref, doi: 10.1257/jel.46.4.910, first: Blinder, year: 2008, title: "Central Bank Communication and Monetary Policy: A Survey of Theory and Evidence"}
 - {key: bis2026speeches, check: page, type: misc, year: 2026, first: BIS, url: "https://www.bis.org/cbspeeches/download.htm",
    title: "Central bankers' speeches", author: "{Bank for International Settlements}", surnames: [],
    howpublished: "Bulk download, \\url{https://www.bis.org/cbspeeches/download.htm}", note: "Accessed 18 December 2026"}
@@ -102,7 +114,9 @@
 - {key: harvey1997testing, check: crossref, first: Harvey, year: 1997, title: "Testing the equality of prediction mean squared errors"}
 - {key: giacomini2006tests, check: crossref, first: Giacomini, year: 2006, title: "Tests of Conditional Predictive Ability"}
 - {key: hansen2011model, wp_version: "Federal Reserve Bank of Atlanta Working Paper 2005-7a (2009)", check: crossref, doi: 10.3982/ECTA5771, authors_from_doi: 10.2139/ssrn.522382, first: Hansen, year: 2011, title: "The Model Confidence Set"}
-- {key: clark2001tests, check: crossref, first: Clark, year: 2001, title: "Tests of equal forecast accuracy and encompassing for nested models"}
+- {key: clark2001tests, author_override: "Clark, Todd E. and McCracken, Michael W.",
+   override_reason: "the Crossref record gives the middle initial without a period (Todd E Clark, Michael W McCracken); the article prints Todd E. Clark and Michael W. McCracken. DOI and other fields from Crossref",
+   check: crossref, first: Clark, year: 2001, title: "Tests of equal forecast accuracy and encompassing for nested models"}
 - {key: clark2007approximately, wp_version: "NBER Technical Working Paper 326 (2006)", check: crossref, first: Clark, year: 2007, title: "Approximately normal tests for equal predictive accuracy in nested models"}
 - {key: gouletcoulombe2022how, wp_version: "arXiv:2008.12477v1 (2020)", check: crossref, doi: 10.1002/jae.2910, first: Goulet Coulombe, year: 2022, title: "How is machine learning useful for macroeconomic forecasting?"}
 - {key: gouletcoulombe2021macroeconomic, wp_version: "arXiv:2008.01714v2 (2021)", check: crossref, first: Goulet Coulombe, year: 2021, title: "Macroeconomic data transformations matter"}
