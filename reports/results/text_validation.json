@@ -9,10 +9,10 @@
       "neutral": 0.088
     },
     "auc_hawkish_vs_dovish": 0.812,
-    "exact_agreement_terciles": 0.453,
+    "exact_agreement_terciles": 0.44,
     "tercile_cut_points": [
-      -0.0769,
-      0.1429
+      -0.0714,
+      0.15
     ],
     "by_institution_spearman": {
       "ecb": 0.426,
@@ -30,10 +30,10 @@
       "neutral": -0.013
     },
     "auc_hawkish_vs_dovish": 0.536,
-    "exact_agreement_terciles": 0.347,
+    "exact_agreement_terciles": 0.353,
     "tercile_cut_points": [
-      -0.1247,
-      0.0743
+      -0.1239,
+      0.0757
     ],
     "by_institution_spearman": {
       "ecb": 0.006,
@@ -51,10 +51,10 @@
       "neutral": 0.101
     },
     "auc_hawkish_vs_dovish": 0.833,
-    "exact_agreement_terciles": 0.477,
+    "exact_agreement_terciles": 0.467,
     "tercile_cut_points": [
-      -0.0769,
-      0.1429
+      -0.0714,
+      0.15
     ],
     "by_institution_spearman": {
       "ecb": 0.48,
@@ -72,10 +72,10 @@
       "neutral": 0.029
     },
     "auc_hawkish_vs_dovish": 0.625,
-    "exact_agreement_terciles": 0.383,
+    "exact_agreement_terciles": 0.387,
     "tercile_cut_points": [
-      -0.1247,
-      0.0743
+      -0.1239,
+      0.0757
     ],
     "by_institution_spearman": {
       "ecb": 0.126,
@@ -93,10 +93,10 @@
       "neutral": 0.113
     },
     "auc_hawkish_vs_dovish": 0.834,
-    "exact_agreement_terciles": 0.5,
+    "exact_agreement_terciles": 0.493,
     "tercile_cut_points": [
-      -0.0769,
-      0.1429
+      -0.0714,
+      0.15
     ],
     "by_institution_spearman": {
       "ecb": 0.544,
@@ -116,8 +116,8 @@
     "auc_hawkish_vs_dovish": 0.727,
     "exact_agreement_terciles": 0.42,
     "tercile_cut_points": [
-      -0.1247,
-      0.0743
+      -0.1239,
+      0.0757
     ],
     "by_institution_spearman": {
       "ecb": 0.27,
