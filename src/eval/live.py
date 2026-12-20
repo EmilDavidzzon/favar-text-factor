@@ -6,6 +6,10 @@ At each new monthly origin the frozen models of config/preregistration.yaml writ
 target and horizon to live/forecasts.csv (append-only), before the outcome is published. When an
 outcome becomes available, live/scores.csv gets one row per forecast. Each ledger row is hashed when
 it is written (live/forecasts.sha256); tests/test_ledger.py fails if an existing row changes.
+
+Units of the forecast column (live/README.md): ip and inflation are average annualised growth over the h months
+ahead in per cent (1200 times the log change, divided by h); unemployment is the change in the rate over the h
+months, in percentage points. None of them is a level.
 """
 
 from __future__ import annotations

@@ -19,7 +19,10 @@
   .links a { color: var(--ink); margin-right: 18px; font-weight: 500; }
   .stamp { color: var(--ink2); font-size: 12.5px; margin: 0 0 12px; }
   .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
-  select, button { font: inherit; padding: 5px 8px; border: 1px solid #a9b0a8; background: #fff; color: var(--ink); border-radius: 3px; }
+  select, button { font: inherit; padding: 5px 8px; border: 1px solid #a9b0a8; background: #fff; color: var(--ink); border-radius: 3px; max-width: 100%; }
+  label { max-width: 100%; }
+  .scroll { overflow-x: auto; }
+  #lb-table td:not(:first-child), #lb-table th:not(:first-child) { white-space: nowrap; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
   .card { background: var(--panel); padding: 12px 14px 8px; border-radius: 4px; }
@@ -60,7 +63,7 @@
     <div class="card"><div id="text-chart"></div><p class="note" id="text-note"></p></div>
     <h3 style="margin-top:18px">Latest speeches</h3>
     <p class="note">Tone is n/a when a speech has no sentence that mentions one of the hawkishness concepts. Speeches come from the BIS yearly bulk files; the BIS refreshes those in batches, so speeches published since the newest one in them are read from the BIS website each day and scored with the same frozen pipeline.</p>
-    <table id="speeches"><thead><tr><th class="l">Date</th><th class="l">Bank</th><th class="l">Title</th><th>Hawkishness</th><th>Tone</th></tr></thead><tbody></tbody></table>
+    <div class="scroll"><table id="speeches"><thead><tr><th class="l">Date</th><th class="l">Bank</th><th class="l">Title</th><th>Hawkishness</th><th>Tone</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <section>
@@ -69,7 +72,8 @@
     <div class="controls">
       <label>Country <select id="lb-country"><option value="sweden">Sweden</option><option value="us">United States</option></select></label>
     </div>
-    <div class="card"><div id="lb-table"><p class="note">The evaluation has not been run yet.</p></div><p class="note" id="lb-note"></p></div>
+    <p class="note" id="lb-units"></p>
+    <div class="card"><div id="lb-table" class="scroll"><p class="note">The evaluation has not been run yet.</p></div><p class="note" id="lb-note"></p></div>
     <p class="note" id="live-note"></p>
   </section>
 </main>
@@ -83,7 +87,7 @@ function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); f
 function niceTicks(lo, hi, n) { const span = hi - lo || 1; const step0 = span / n; const mag = Math.pow(10, Math.floor(Math.log10(step0))); const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0); const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10)); return t; }
 
 function lineChart(target, xs, series, opts) {
-  const W = opts.width || 480, H = opts.height || 230, m = { l: 44, r: 10, t: 10, b: 26 };
+  const W = opts.width || 480, H = opts.height || 230, m = { l: opts.yTitle ? 56 : 44, r: 10, t: 10, b: 26 };
   target.innerHTML = "";
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": opts.label || "chart" }, target);
   const vals = series.flatMap(s => [...(s.y || []), ...(s.lo || []), ...(s.hi || [])]).filter(v => v !== null && isFinite(v));
@@ -92,6 +96,7 @@ function lineChart(target, xs, series, opts) {
   const X = v => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r), Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
   for (const t of niceTicks(lo, hi, 4)) { el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: C.grid }, svg); const tx = el("text", { x: m.l - 6, y: Y(t) + 4, "text-anchor": "end" }, svg); tx.textContent = t; }
   el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: C.ink2, "stroke-width": 0.8 }, svg);
+  if (opts.yTitle) { const yt = el("text", { x: 0, y: 0, "text-anchor": "middle", transform: `translate(11,${(m.t + H - m.b) / 2}) rotate(-90)` }, svg); yt.textContent = opts.yTitle; }
   for (const t of opts.xticks || []) { const tx = el("text", { x: X(t.v), y: H - 8, "text-anchor": "middle" }, svg); tx.textContent = t.label; }
   for (const ev of opts.events || []) { const x = X(ev.x); el("line", { x1: x, x2: x, y1: m.t, y2: H - m.b, stroke: C.orange, "stroke-dasharray": "3 3" }, svg); const right = x > W - m.r - 7 * ev.label.length; const t = el("text", { x: right ? x - 3 : x + 3, y: m.t + 10 + (ev.row || 0) * 12, "text-anchor": right ? "end" : "start" }, svg); t.textContent = ev.label; t.setAttribute("fill", C.orange); }
   for (const s of series) {
@@ -121,17 +126,17 @@ async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }
     const choices = usVars.map(v => ({ value: "us:" + v.id, text: seLab(v.id) ? `${v.label} (US) / Sweden: ${seLab(v.id)}` : `${v.label} (US)` })).concat(seVars.filter(v => !Object.values(pairs).includes(v.id)).map(v => ({ value: "se:" + v.id, text: v.label + " (Sweden)" })));
     for (const c of choices) { const o = document.createElement("option"); o.value = c.value; o.textContent = c.text; sel.appendChild(o); }
     document.getElementById("irf-us-title").textContent = irf.us.title; document.getElementById("irf-se-title").textContent = irf.sweden.title;
-    document.getElementById("irf-se-note").textContent = irf.sweden.note || "";
+    const unitName = u => ({ "%": "per cent", "pp": "percentage points", "index": "index points", "index pts": "index points", "balance": "balance" })[u] || u;
     const draw = () => {
       const [side, id] = sel.value.split(":");
       const usV = side === "us" ? usVars.find(v => v.id === id) : null;
       const seV = side === "se" ? seVars.find(v => v.id === id) : seVars.find(v => v.id === pairs[id]);
       const xt = [0, 12, 24, 36, 48].map(v => ({ v, label: v }));
-      for (const [box, v, note] of [["irf-us", usV, "irf-us-note"], ["irf-se", seV, null]]) {
+      for (const [box, v, note, extra] of [["irf-us", usV, "irf-us-note", ""], ["irf-se", seV, "irf-se-note", irf.sweden.note || ""]]) {
         const t = document.getElementById(box);
-        if (!v) { t.innerHTML = '<p class="note">No matching series.</p>'; continue; }
-        lineChart(t, v.h, [{ y: v.point, lo: v.lo, hi: v.hi }], { xticks: xt, label: v.label });
-        if (note) document.getElementById(note).textContent = `${v.label}, ${v.unit}; 90% band; months after the shock.`;
+        if (!v) { t.innerHTML = '<p class="note">No matching series.</p>'; document.getElementById(note).textContent = extra; continue; }
+        lineChart(t, v.h, [{ y: v.point, lo: v.lo, hi: v.hi }], { xticks: xt, label: v.label + ", " + unitName(v.unit), yTitle: unitName(v.unit) });
+        document.getElementById(note).textContent = `${v.label}: response in ${unitName(v.unit)}; 90% band; months after the shock.` + (extra ? " " + extra : "");
       }
     };
     sel.addEventListener("change", draw); draw();
@@ -146,7 +151,7 @@ async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }
       const dots = d.hawk.map((v, i) => d.carried[i] ? null : v);
       const yrs = []; for (let y = Math.ceil(xs[0] / 4) * 4; y <= xs[xs.length - 1]; y += 4) yrs.push({ v: y, label: y });
       const ev = text.events.map((e, i) => ({ x: +e.date.slice(0, 4) + (+e.date.slice(5, 7) - 1) / 12, label: e.label, row: i % 4 }));
-      lineChart(document.getElementById("text-chart"), xs, [{ y: ma, dots }], { width: 1000, height: 300, xticks: yrs, events: ev, label: "speech hawkishness" });
+      lineChart(document.getElementById("text-chart"), xs, [{ y: ma, dots }], { width: 1000, height: 300, xticks: yrs, events: ev, label: "speech hawkishness, score from -1 to 1", yTitle: "hawkishness score (-1 to 1)" });
     };
     s.addEventListener("change", draw); draw();
     document.getElementById("text-note").textContent = text.note + " Line: 6-month mean. Dots: months with speeches.";
@@ -158,21 +163,29 @@ async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }
   // leaderboard
   if (lb) {
     const c = document.getElementById("lb-country");
+    const U = (lb.units && lb.units.targets) || {};
+    const esc = x => String(x).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    if (lb.units) document.getElementById("lb-units").textContent = "What is forecast: " + Object.entries(U).map(([k, u]) => `${u.short}: ${u.long}`).join(". ") + ".";
     const draw = () => {
       const t = lb.tables["rmse_" + c.value]; const box = document.getElementById("lb-table");
       if (!t) { box.innerHTML = '<p class="note">The evaluation has not been run yet.</p>'; return; }
       const mcs = lb.tables["mcs"]; const inMcs = {};
       if (mcs) { const ci = mcs.columns; for (const r of mcs.rows) if (r[0] === c.value) ci.slice(3).forEach((m, j) => { if (r[3 + j] === "in") inMcs[r[1] + "|" + r[2] + "|" + m] = true; }); }
-      let html = "<table><thead><tr>" + t.columns.map((h, i) => `<th class="${i < 2 ? "l" : ""}">${h}</th>`).join("") + "</tr></thead><tbody>";
+      const head = h => h === "AR RMSE" ? `<span title="Root mean squared error of the autoregression, in the target's units (per cent for IP growth and inflation, percentage points for unemployment)">AR RMSE (target units)</span>` : h === "target" ? "target (unit)" : h;
+      let html = "<table><thead><tr>" + t.columns.map((h, i) => `<th class="${i < 2 ? "l" : ""}">${head(h)}</th>`).join("") + "</tr></thead><tbody>";
       for (const r of t.rows) {
         const models = t.columns.slice(4); const vals = r.slice(4).map(Number); const best = Math.min(1, ...vals.filter(isFinite));
-        html += "<tr>" + r.map((v, i) => { const m = t.columns[i]; const star = i >= 3 && inMcs[r[0] + "|" + r[1] + "|" + (i === 3 ? "AR" : m)] ? " *" : ""; const cls = i >= 4 && Number(v) === best ? "best" : ""; return `<td class="${i < 2 ? "l " : ""}${cls}">${v ?? ""}${star}</td>`; }).join("") + "</tr>";
+        const u = U[r[0]];
+        html += "<tr>" + r.map((v, i) => { const m = t.columns[i]; const star = i >= 3 && inMcs[r[0] + "|" + r[1] + "|" + (i === 3 ? "AR" : m)] ? " *" : ""; const cls = i >= 4 && Number(v) === best ? "best" : "";
+          const tip = u && i === 0 ? ` title="${esc(u.long.replace("the h months ahead", r[1] === 1 ? "the next month" : `the next ${r[1]} months`))}"` : u && i === 3 ? ` title="AR RMSE in ${esc(u.unit)}"` : "";
+          const shown = u && i === 0 ? u.short : (v ?? "");
+          return `<td class="${i < 2 ? "l " : ""}${cls}"${tip}>${shown}${star}</td>`; }).join("") + "</tr>";
       }
       box.innerHTML = html + "</tbody></table>";
-      document.getElementById("lb-note").textContent = "RMSE relative to the autoregression (first numeric column: AR RMSE). Below 1 is better than AR. * marks models in the 90% model confidence set (US: computed on origins from 2005, when the 1997-window text pair starts). Bold: lowest ratio when below 1. The design was preregistered before the evaluation ran.";
+      document.getElementById("lb-note").textContent = "RMSE relative to the autoregression. The AR RMSE column is in the target's units; the model columns are ratios to it, so below 1 is better than AR. * marks models in the 90% model confidence set (US: computed on origins from 2005, when the 1997-window text pair starts). Bold: lowest ratio when below 1. The design was preregistered before the evaluation ran.";
     };
     c.addEventListener("change", draw); draw();
-    if (lb.live) document.getElementById("live-note").textContent = `Live ledger: ${lb.live.forecasts} forecasts written before their outcomes, ${lb.live.scores} scored so far.`;
+    if (lb.live) document.getElementById("live-note").textContent = `Live ledger: ${lb.live.forecasts} forecasts written before their outcomes, ${lb.live.scores} scored so far. Each forecast in live/forecasts.csv is in the units above, not a level: a Swedish IP forecast of 26.94 at h = 1 is annualised monthly growth of industrial production in per cent, and an unemployment forecast is a change in percentage points.`;
   }
 })();
 </script>

@@ -24,6 +24,7 @@ import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 
 from src.models.plots_us_bbe import AQUA, BLUE, INK, INK2, ORANGE  # noqa: E402
+from src.report import target_units  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "reports" / "results"
@@ -378,6 +379,13 @@ def forecasts() -> None:
                 df = df.sort_values(["country", "target", "h"])
             df = df.fillna("")
             cap = summ["captions"][name].replace("_", r"\_")   # model names in captions
+            if name.startswith("tab_fc_rmse"):
+                # units of the targets (src/report/target_units.py); the result files are not changed
+                if "(AR RMSE in the target's units)" in cap:
+                    cap = cap.replace("(AR RMSE in the target's units)", "(AR RMSE in the target's units; the other columns are ratios to it)")
+                else:
+                    cap += " AR RMSE is in the target's units; the other columns are ratios to it."
+                cap += " " + target_units.caption_note()
             if name == "tab_fc_mcs":
                 cap += " Out: excluded from the set; blank: model not run for that country."
             table(df, GEN / f"{name}.tex", cap, "tab:" + name.replace("_", ""), None, r"\scriptsize")
