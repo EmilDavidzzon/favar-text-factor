@@ -21,9 +21,27 @@ After the environment allowed www.riksdagen.se, cowles.yale.edu, fmwww.bc.edu an
 - Ravn and Wilkins (2026) is verified on riksdagen.se (Reports from the Riksdag 2025/26:RFR8) and cited in the Swedish discussion, with Table 3 (p. 49) and the executive summary (p. 9).
 - fmwww.bc.edu resets the connection, so Bai and Ng (2002) and Giacomini and White (2006) are still unchecked.
 
-## Still to check by hand (Emil)
+## Fourth run, 19 December 2026: full texts for every citation
 
-1. The claims cut back to their titles (all but Goulet Coulombe et al. 2021, restored in the third run). If you want a specific result back in the text, read the paper and restore it, with a page reference: Stock and Watson (2002, JBES), the 215-series forecast comparison; Bai and Ng (2006), the root-T condition behind treating estimated factors as data; Potjagailo (2017), the two-block design and the fourteen countries; Hanson (2004), the 1959 to 1979 finding; Kilian (1998), bias correction; Hansen and McMahon (2016), the FAVAR with FOMC text and the role of forward guidance; Harvey, Leybourne and Newbold (1997), the small-sample correction; Giacomini and White (2006), the unconditional test.
-2. Claims checked against a working-paper version, not the published article: Goulet Coulombe et al. (2021; arXiv 2008.01714v2), Sims (1992; Cowles Foundation Discussion Paper 1011), Bjørnland (2009; Norges Bank Working Paper 2009/09), Bernanke, Boivin and Eliasz (2005; FEDS 2004-03), Castelnuovo and Surico (2010), Krippner (2013), De Rezende and Ristiniemi (2023), Clark and McCracken (2001), Clark and West (2007), Hansen, Lunde and Nason (2011), Medeiros et al. (2021), Croushore and Stark (2001).
-3. The runbook's note on BBE: the FEDS working paper prefers 5 factors and the QJE version 3, and their Tables 1 and I report different R-squared measures. The FEDS text was read; the QJE text was not, so the QJE half of the note is unchecked and is not in the report.
-4. `stock2016dynamic` and `araci2019finbert`, if you want to cite either.
+The task was to check every citation against a full text, the published version or an open working paper, and to say which.
+
+- **Published versions read (supplied by Emil, not in the repository):** Bernanke, Boivin and Eliasz (2005, QJE), Bai and Ng (2002), Bai and Ng (2006), Giacomini and White (2006), Boivin, Giannoni and Mojon (2009, NBER Macroeconomics Annual 2008). Their claims are restored or narrowed with page references. The US replication is now compared with the QJE version; see the decisions log for what differs from the working paper (nothing in the R2 values or the data appendix; the text on the price puzzle and on the preferred number of factors).
+- **Working-paper versions read:** 28 references, each named in its row of the claims table and in the note of its bibliography entry. Found on NBER, arXiv, EconStor, RePEc-linked central bank series, the Riksbank, Norges Bank, the Cowles Foundation, the St. Louis Fed, the ECB, LSE Research Online, FRASER, an author's university page, and, after the environment allowed them on Emil's approval card, the San Francisco Fed, the Central Bank of Chile and UC Davis. No shadow library was used.
+- **Hosts requested once (allowed on the approval card):** repec.dss.ucdavis.edu, econwpa.ub.uni-muenchen.de, www.frbsf.org, www.bcentral.cl, papers.ssrn.com, bm.hkust.edu.hk, www.rbnz.govt.nz, www.philadelphiafed.org, www.kansascityfed.org, fedinprint.org. Four of them still did not deliver: www.rbnz.govt.nz and papers.ssrn.com answer 403 themselves, and www.kansascityfed.org and fedinprint.org give empty replies.
+- **Bibliography:** every entry still cites the published version; entries whose claims were checked against a working paper now carry a note naming it (`wp_version` in `sources.yaml`). FEDS 2004-03 is now checked against the PDF on federalreserve.gov instead of a local copy.
+
+## Not checked against a full text (Emil)
+
+Eight references, whose claims stay cut back to what the abstract or title supports, and one checked only in an earlier run:
+
+1. Krippner (2013): the RBNZ and CAMA working papers are on hosts that refuse the build. Abstract only.
+2. Croushore and Stark (2001): the Philadelphia Fed's file of WP 99-4 stops at p. 7, before the section on forecasts. Abstract only.
+3. Clark and McCracken (2001): Kansas City Fed RWP 99-11 gives empty replies; fmwww.bc.edu resets the connection. Abstract only.
+4. Mumtaz and Surico (2009): no open version found. Abstract only.
+5. Loughran and McDonald (2011): SSRN refuses the build (403); no other legal open copy found. Abstract only.
+6. Huang, Wang and Yang (2023): no open version found; the HKUST page links only to Wiley. Abstract only.
+7. Kilian (1998): no open version found. Title only.
+8. Harvey, Leybourne and Newbold (1997): no open version found. Title only.
+9. Cushman and Zha (1997): read in the first run against Atlanta Fed WP 95-7; that file can no longer be reached (Atlanta Fed page 404; FRASER and Fed in Print do not answer), so the claim has no page reference.
+
+Also open: Stock and Watson (2002, JBES), whose earlier, more specific claim (215 series; small VARs) is only in the published abstract; the JBES article on scholar.harvard.edu refuses the build. The report now uses the narrower claim that the working paper supports. `stock2016dynamic` and `araci2019finbert` remain out of the references and uncited.

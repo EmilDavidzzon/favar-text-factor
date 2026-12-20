@@ -144,8 +144,9 @@ def clean_title(t: str) -> str:
     return re.sub(r"\s+:", ":", t).rstrip("*").strip()
 
 
-def bib_from_crossref(key: str, m: dict) -> str:
-    authors = " and ".join(
+def bib_from_crossref(key: str, m: dict, wp_version: str = "", author_override: str = "") -> str:
+    # author_override: where the Crossref record splits a name wrongly, the name as the paper prints it
+    authors = author_override or " and ".join(
         f"{tex(name_case(a.get('family', '')))}, {tex(name_case(a.get('given', '')))}".strip(", ") if a.get("family") else "{" + tex(a.get("name", "")) + "}"
         for a in (m.get("author") or []))
     typ = m.get("type")
@@ -175,6 +176,9 @@ def bib_from_crossref(key: str, m: dict) -> str:
     if m.get("article-number") and "pages" not in f:
         f["pages"] = str(m["article-number"])
     f["doi"] = m.get("DOI", "")
+    if wp_version:
+        # the claims citing this entry were checked against an open working-paper version; say which
+        f["note"] = f"Claims checked against {wp_version}"
     body = ",\n".join(f"  {k} = {{{v}}}" for k, v in f.items() if v)
     return f"@{kind}{{{key},\n{body}\n}}\n"
 
@@ -237,7 +241,9 @@ def check_doc(e: dict, tmp: Path) -> tuple[bool, str, str]:
     for s in e.get("surnames", []):
         if s.lower() not in tw:
             missing.append(f"author {s}")
-    if e.get("number") and e["check"] == "pdf" and e["number"].lower() not in txt.lower():
+    # number_in_url: the document does not print its series number, but the issuer's address for it holds it
+    num_ok = e.get("number_in_url") and e["number_in_url"] in url
+    if e.get("number") and e["check"] == "pdf" and not num_ok and e["number"].lower() not in txt.lower():
         missing.append(f"number {e['number']}")
     return (not missing), where, ("title and authors found" if not missing else "not found: " + ", ".join(missing))
 
@@ -266,8 +272,10 @@ def main() -> None:
                     probs = check_match(e, m)
                     if probs:
                         rows.append((key, "not verified", where, "; ".join(probs))); continue
-                    bib.append(bib_from_crossref(key, m))
+                    bib.append(bib_from_crossref(key, m, e.get("wp_version", ""), e.get("author_override", "")))
                     detail = f"{first_family(m)} ({year_of(m)}), {(m.get('container-title') or [''])[0]}"
+                    if e.get("author_override"):
+                        detail += f". Author field overridden: {e['override_reason']}"
                     if e.get("note"):
                         detail += f". {e['note']}"
                     rows.append((key, "verified", where, detail))

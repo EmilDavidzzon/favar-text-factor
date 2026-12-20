@@ -13,6 +13,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from src.report import target_units
+
 REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "reports" / "results"
 OUT = REPO / "site" / "data"
@@ -123,6 +125,7 @@ def leaderboard() -> dict:
     sc = REPO / "live" / "scores.csv"
     if sc.exists():
         out["live"]["scores"] = int(len(pd.read_csv(sc)))
+    out["units"] = target_units.for_site()
     out["prereg"] = (RES / "forecast_preregistration_hash.txt").read_text() if (RES / "forecast_preregistration_hash.txt").exists() else ""
     return out
 

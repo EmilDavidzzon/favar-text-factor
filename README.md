@@ -1,6 +1,6 @@
 # favar-text-factor
 
-Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz for the United States and Sweden, extended with monthly factors built from central bank speeches. The US model replicates the working paper version of their FAVAR on current FRED-MD data. The Swedish model has 99 monthly series from 2001 to 2026 and a block-exogenous euro area block. Speeches by the Riksbank, the ECB and the Federal Reserve are scored for hawkishness and tone, tested against policy decisions, yields and labels, and added to the FAVARs, and every model's forecasts are compared in a preregistered out-of-sample exercise. Data, models, report and dashboard are updated by a daily GitHub Actions workflow.
+Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz for the United States and Sweden, extended with monthly factors built from central bank speeches. The US model replicates their FAVAR (QJE 2005) on current FRED-MD data. The Swedish model has 99 monthly series from 2001 to 2026 and a block-exogenous euro area block. Speeches by the Riksbank, the ECB and the Federal Reserve are scored for hawkishness and tone, tested against policy decisions, yields and labels, and added to the FAVARs, and every model's forecasts are compared in a preregistered out-of-sample exercise. Data, models, report and dashboard are updated by a daily GitHub Actions workflow.
 
 - Report (PDF, draft): [report/report.pdf](report/report.pdf)
 - Dashboard: https://emildavidzzon.github.io/favar-text-factor/ (live once GitHub Pages is switched on for this repository)
@@ -10,9 +10,23 @@ Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz for the United
 As of 19 December 2026. The report has the tables, the bands and the caveats.
 
 - **Speech factor.** The dictionary hawkishness score predicts the direction of the next policy rate change (AUC for hikes against cuts: Riksbank 0.73, ECB 0.86, Fed 0.62). Adding it to the FAVAR leaves the identified shock almost unchanged (correlation 0.97 in Sweden, 0.99 in the US) and does not improve any forecast significantly. All validation labels were made by Claude, not by human annotators.
-- **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR reproduces the working paper: for 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table 1.
+- **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR reproduces the published results: for 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table I (the working paper's Table 1 has the same values).
 - **Forecasts.** In Sweden the FAVAR beats the autoregression for inflation and unemployment at every horizon. In the US the random forest and LightGBM do best for inflation 6 and 12 months ahead. Most differences between models are not significant, and the speech factor improves no forecast significantly.
 - **Sweden.** No stable specification identifies a policy shock whose effects on output, prices or the krona are significant or robust in sign. The first main run, with the 2-year government bond yield as policy indicator, has an explosive VAR (largest root 1.016); under a stability rule added after that run, the main result uses the policy rate (largest root 0.981), and local projections disagree with it on CPIF and the krona. The selection under the rule was not blind; the decisions log says why.
+
+## Forecast targets and units
+
+Every forecast, in the report, on the dashboard and in the live ledger, is a transformed rate, not a level:
+
+| target | series (US / Sweden) | what is forecast | unit |
+|---|---|---|---|
+| `ip` | INDPRO / IP_BD | industrial production, average annualised growth over the h months ahead: 1200 times the log change, divided by h | per cent |
+| `inflation` | CPIAUCSL / CPIF | CPI inflation, average annualised rate over the h months ahead, same formula | per cent |
+| `unemployment` | UNRATE / LFS_UNEMP_RATE | change in the unemployment rate over the h months ahead | percentage points |
+
+At h = 1 the growth targets are annualised monthly rates. A Swedish IP forecast of 26.94 at h = 1 therefore means growth of about 2.2 per cent from one month to the next, annualised; it is not an index level. The RMSE of the autoregression in the result tables is in the same units; the other models' columns are ratios to it.
+
+The live ledger (`live/forecasts.csv`) holds the frozen models' forecasts for each new monthly origin, written before the outcome is published; [live/README.md](live/README.md) describes its columns.
 
 ## How to reproduce
 

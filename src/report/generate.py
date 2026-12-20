@@ -21,8 +21,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+import yaml  # noqa: E402
 
 from src.models.plots_us_bbe import AQUA, BLUE, INK, INK2, ORANGE  # noqa: E402
+from src.report import target_units  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "reports" / "results"
@@ -95,12 +97,15 @@ def us_replication() -> None:
     mac("usShockShare", round(100 * m["policy_shock_share"]), "{}\\%")
     mac("usBaiNg", meta["panels"]["bbe/bbe_appendix"]["bai_ng"]["IC_p2"])
     mac("usMaxRoot", m["point_max_root"])
-    for run, pre in (("main", "usMain"), ("step_KM", "usKM")):
-        g = r2[(r2.run == run) & r2.same_transformation_as_bbe & r2.bbe_r2.notna() & (r2.series != "FEDFUNDS")]
-        gap = (g.r2 - g.bbe_r2).abs()
-        mac(pre + "Comparable", len(g)); mac(pre + "Within", int((gap <= 0.1).sum())); mac(pre + "Gap", round(gap.mean(), 3))
-        cpi = r2[(r2.run == run) & (r2.series == "CPIAUCSL")]
-        mac(pre + "CpiR", round(float(cpi.r2.iloc[0]), 2))
+    # R2 against BBE's Table I (QJE; the same values as Table 1 of the working paper), from the run metadata so
+    # that every first-step reading is covered: K (main), K+M reduced to K (step_KM), K+M all kept (step_K1).
+    ref = yaml.safe_load((REPO / "config" / "bbe_reference.yaml").read_text())["variables"]
+    comp = [k for k, v in ref.items() if v["same_transformation"] and k != "FEDFUNDS"]
+    for run, pre in (("main", "usMain"), ("step_KM", "usKM"), ("step_K1", "usKMFull")):
+        rr = meta["runs"][run]["r2"]
+        gap = pd.Series({k: abs(rr[k] - ref[k]["bbe_r2"]) for k in comp})
+        mac(pre + "Comparable", len(gap)); mac(pre + "Within", int((gap <= 0.1).sum())); mac(pre + "Gap", round(gap.mean(), 3))
+        mac(pre + "CpiR", round(float(rr["CPIAUCSL"]), 2))
     ip = irf[(irf.run == "main") & (irf.series == "INDPRO")].set_index("horizon")
     mac("usIpTrough", round(ip.point.min(), 2)); mac("usIpTroughH", int(ip.point.idxmin())); mac("usIpEnd", round(ip.point.iloc[-1], 2))
     cpi = irf[(irf.run == "main") & (irf.series == "CPIAUCSL")].set_index("horizon")
@@ -110,10 +115,10 @@ def us_replication() -> None:
     g = r2[(r2.run == "main") & r2.bbe_r2.notna()][["label", "r2", "bbe_r2", "same_transformation_as_bbe"]].copy()
     g["r2"] = g.r2.round(2); g["bbe_r2"] = g.bbe_r2.round(2)
     g["same_transformation_as_bbe"] = g.same_transformation_as_bbe.map({True: "yes", False: "no"})
-    g.columns = ["Series", "R2, ours", "R2, BBE Table 1", "same series and code"]
-    table(g, GEN / "tab_us_r2.tex", "Share of each plotted series' variance explained by the factors and the funds rate: main run against Table 1 of the FEDS 2004-03 working paper.", "tab:usr2", "lrrl")
+    g.columns = ["Series", "R2, ours", "R2, BBE Table I", "same series and code"]
+    table(g, GEN / "tab_us_r2.tex", "Share of each plotted series' variance explained by the factors and the funds rate: main run against Table I of BBE (2005, p.~414). Table 1 of the working paper has the same values.", "tab:usr2", "lrrl")
     figure_file(FIG / "us_bbe_main.png", "us_bbe_main.png", "US, 1959:03 to 2001:08: responses to a 25 bp funds rate shock, main specification (K = 3, 13 lags, 90\\% bands, 500 draws).", "usmain")
-    figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure 1 of the FEDS 2004-03 working paper (the paper's figure itself is not reproduced here).", "uslayout")
+    figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure II of BBE (2005, p.~408); the paper's figure itself is not reproduced here.", "uslayout")
     figure_file(FIG / "us_price_puzzle.png", "us_price_puzzle.png", "US: CPI response across specifications.", "uspp")
     figure_file(FIG / "gibbs_vs_two_step.png", "gibbs_vs_two_step.png", "One-step Bayesian FAVAR (Gibbs sampling, BBE's prior on the idiosyncratic variances) against the two-step estimates. Sweden: the main specification (policy rate) without the foreign block, against the two-step run without it.", "gibbs")
     ext = RES / "us_extension_meta.json"
@@ -374,6 +379,13 @@ def forecasts() -> None:
                 df = df.sort_values(["country", "target", "h"])
             df = df.fillna("")
             cap = summ["captions"][name].replace("_", r"\_")   # model names in captions
+            if name.startswith("tab_fc_rmse"):
+                # units of the targets (src/report/target_units.py); the result files are not changed
+                if "(AR RMSE in the target's units)" in cap:
+                    cap = cap.replace("(AR RMSE in the target's units)", "(AR RMSE in the target's units; the other columns are ratios to it)")
+                else:
+                    cap += " AR RMSE is in the target's units; the other columns are ratios to it."
+                cap += " " + target_units.caption_note()
             if name == "tab_fc_mcs":
                 cap += " Out: excluded from the set; blank: model not run for that country."
             table(df, GEN / f"{name}.tex", cap, "tab:" + name.replace("_", ""), None, r"\scriptsize")
@@ -437,7 +449,7 @@ def appendix() -> None:
         x = breakable(tex_escape(x))
         x = re.sub(r"`([^`]*)`", r"\\texttt{\1}", x)
         x = re.sub(r"\*\*([^*]*)\*\*", r"\\textbf{\1}", x)
-        return x.replace("≥", r"$\\geq$").replace("−", "-").replace("≤", r"$\\leq$")
+        return x.replace("≥", r"$\geq$").replace("−", "-").replace("≤", r"$\leq$").replace("Φ", r"$\Phi$")
     for line in log.splitlines():
         if line.startswith("### "):
             if in_sub: out.append(r"\end{itemize}"); in_sub = False
