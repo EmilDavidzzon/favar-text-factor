@@ -23,7 +23,7 @@ General limits for every paragraph:
 
 `report/sections/discussion.tex:17`
 
-- Claim: three results stand (speech score and rate decisions; replication; forecast null), then the Swedish result with the disclosure. The 13 of 14 comes from the first-step reading chosen with the published results as tie-break (the two K + M readings give 11 and 10 of 14); say so if you keep the number.
+- Claim: three results stand (speech score and rate decisions; replication; forecast null), then the Swedish result with the disclosure. The 13 of 14 comes from plain K, the main US first step (settled on 20 December, decisions log; the two K + M readings give 11 and 10 of 14 and are robustness runs). If you keep the number, say that it comes from the first K components.
 - Numbers: `\usMainWithin`, `\usMainComparable`. "Weakly for the Federal Reserve" rests on `\polAucFed` and `\polPFed` (not significant).
 - Must not claim: that the rule was decided before the first run; that the local projections confirm the selected run (they disagree on CPIF and the krona).
 - The last sentence (next step: high-frequency surprises with a longer sample or a stronger instrument) is opinion; keep it or replace it with yours.
