@@ -21,9 +21,9 @@ General limits for every paragraph:
 
 ## 2. Conclusion
 
-`report/sections/discussion.tex:18`
+`report/sections/discussion.tex:17`
 
-- Claim: three results stand (speech score and rate decisions; replication; forecast null), then the Swedish result with the disclosure. The 13 of 14 comes from the first-step reading chosen with the published results as tie-break (the other reading gives 10 of 14); say so if you keep the number.
+- Claim: three results stand (speech score and rate decisions; replication; forecast null), then the Swedish result with the disclosure. The 13 of 14 comes from the first-step reading chosen with the published results as tie-break (the two K + M readings give 11 and 10 of 14); say so if you keep the number.
 - Numbers: `\usMainWithin`, `\usMainComparable`. "Weakly for the Federal Reserve" rests on `\polAucFed` and `\polPFed` (not significant).
 - Must not claim: that the rule was decided before the first run; that the local projections confirm the selected run (they disagree on CPIF and the krona).
 - The last sentence (next step: high-frequency surprises with a longer sample or a stronger instrument) is opinion; keep it or replace it with yours.
@@ -36,13 +36,13 @@ General limits for every paragraph:
 - Numbers and citations: `\seProxyF`; `almerud2024measuring`; `ravn2026riksbank` (Table 3, p. 49; p. 9); the krona comparison from `tab:wp445` and `tab:selpcheck`.
 - Must not claim: why the monthly instrument is weak (not investigated); that WP 445's results are right and ours wrong, or the reverse.
 
-`report/sections/discussion.tex:10` (the speech factor)
+`report/sections/discussion.tex:9` (the speech factor)
 
 - Claim: the dictionary score measures the stance (AUC above 0.6 for all three; adds to the current decision for the Riksbank and the ECB), yet does not change the shock or the forecasts; tone is weaker; the labels are the weakest evidence.
 - Numbers: `\polAucRb`, `\polAucEcb`, `\polAucFed`, `\polPRb`, `\polPEcb`, `\polPFed`; tone against labels `\toneSpearmanAll`.
 - Must not claim: that tone is weaker in every test (it has a higher AUC than the dictionary score for cuts against the rest for the ECB and the Fed).
 
-`report/sections/discussion.tex:14` (forecasts)
+`report/sections/discussion.tex:13` (forecasts)
 
 - Claim: in Sweden the FAVAR beats the autoregression for inflation and unemployment with significant Clark-West tests; nothing beats it for industrial production at 12 months; in the US tree models do best for inflation at long horizons; the model confidence set keeps nearly every model.
 - Numbers: `tab:tabfcrmsesweden`, `tab:fccwsweden`, `tab:tabfcrmseus`, `tab:tabfcmcs`.
