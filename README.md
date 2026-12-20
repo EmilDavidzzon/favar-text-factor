@@ -50,7 +50,7 @@ The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in 
 .venv/bin/python -m pytest -o addopts=""
 ```
 
-The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online. A check it cannot run (no admin rights, no network) is reported as "could not check", not as a problem.
+The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. If something is merged into `main` while it runs, `scripts/commit_daily.sh` rebases its commit onto the new `main`, or, when both changed the same files, queues one fresh run instead of pushing outputs built from the old code. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online. A check it cannot run (no admin rights, no network) is reported as "could not check", not as a problem.
 
 ## Data sources and terms
 
