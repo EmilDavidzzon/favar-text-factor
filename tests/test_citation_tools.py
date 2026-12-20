@@ -30,6 +30,13 @@ def test_bib_entry_names_the_working_paper_read():
     assert "note" not in v.bib_from_crossref("doe2001", RECORD)
 
 
+def test_author_override_replaces_crossref_names_and_keeps_doi():
+    v = _verify()
+    entry = v.bib_from_crossref("doe2001", RECORD, author_override="Doe Smith, Jane")
+    assert "author = {Doe Smith, Jane}" in entry and "Doe, Jane" not in entry
+    assert "doi = {10.1/x}" in entry
+
+
 def _synthetic_figure(start, end):
     """A 5 x 4 grid of panel frames like QJE Figure II, with one sloped solid line in the IP panel."""
     W, H = 1000, 1400

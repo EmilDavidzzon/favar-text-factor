@@ -144,8 +144,9 @@ def clean_title(t: str) -> str:
     return re.sub(r"\s+:", ":", t).rstrip("*").strip()
 
 
-def bib_from_crossref(key: str, m: dict, wp_version: str = "") -> str:
-    authors = " and ".join(
+def bib_from_crossref(key: str, m: dict, wp_version: str = "", author_override: str = "") -> str:
+    # author_override: where the Crossref record splits a name wrongly, the name as the paper prints it
+    authors = author_override or " and ".join(
         f"{tex(name_case(a.get('family', '')))}, {tex(name_case(a.get('given', '')))}".strip(", ") if a.get("family") else "{" + tex(a.get("name", "")) + "}"
         for a in (m.get("author") or []))
     typ = m.get("type")
@@ -271,8 +272,10 @@ def main() -> None:
                     probs = check_match(e, m)
                     if probs:
                         rows.append((key, "not verified", where, "; ".join(probs))); continue
-                    bib.append(bib_from_crossref(key, m, e.get("wp_version", "")))
+                    bib.append(bib_from_crossref(key, m, e.get("wp_version", ""), e.get("author_override", "")))
                     detail = f"{first_family(m)} ({year_of(m)}), {(m.get('container-title') or [''])[0]}"
+                    if e.get("author_override"):
+                        detail += f". Author field overridden: {e['override_reason']}"
                     if e.get("note"):
                         detail += f". {e['note']}"
                     rows.append((key, "verified", where, detail))
