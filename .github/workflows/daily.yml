@@ -4,9 +4,15 @@ on:
   schedule:
     - cron: "17 4 * * *"     # 04:17 UTC every day
   workflow_dispatch:
+    inputs:
+      retry:
+        description: "Set by the workflow itself when it queues a fresh run after main moved during a run"
+        required: false
+        default: "false"
 
 permissions:
   contents: write
+  actions: write   # only to queue one fresh run of this workflow when main moved during a run
 
 concurrency:
   group: daily-update
@@ -48,10 +54,7 @@ jobs:
           make -C report
           cp report/report.pdf site/report.pdf
       - name: Commit if anything changed
-        run: |
-          git config user.name "favar-text-factor bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add data/raw/MANIFEST.csv data/scores live reports report site
-          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
-          git commit -m "Daily update $(date -u +%Y-%m-%d)"
-          git push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETRY: ${{ github.event.inputs.retry || 'false' }}
+        run: scripts/commit_daily.sh
