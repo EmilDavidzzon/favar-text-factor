@@ -1,6 +1,6 @@
 \section{Limitations}\label{sec:limitations}
 
-\paragraph{Final-vintage Swedish data.} Statistics Sweden does not offer past vintages through its API, so the Swedish forecasts use today's data at every origin. Revisions can change forecast results \citep{croushore2001realtime}, so the Swedish comparison may flatter all models, and not necessarily equally.
+\paragraph{Final-vintage Swedish data.} Statistics Sweden does not offer past vintages through its API, so the Swedish forecasts use today's data at every origin. In US data, \citet[pp.~30--33]{croushore1999realtime} find that forecasts of output growth made with real-time vintages differ, at times systematically, from forecasts made with the latest data, although their root mean squared errors are about the same and their three models rank the same on both data sets (p.~43); they caution against claims that one forecasting method beats another that rest on current-vintage data alone (p.~35). Whether the Swedish ranking would hold in real time is not known.
 
 \paragraph{The BIS selection of speeches.} The BIS decides which speeches enter its collection. Coverage of the Riksbank is thin, often fewer than one speech a month after 2015, so the Riksbank factor is carried forward in many months and moves in steps. The selection may not be random with respect to the stance.
 
@@ -12,4 +12,4 @@
 
 \paragraph{The US text sample.} The Fed speech factor starts in 1996, so the US models with and without it can only be compared on windows from 1997 and forecasts from 2005.
 
-\paragraph{Decisions made by an unattended run and by AI.} After the Phase 2 checkpoint, the remaining choices were made by an unattended run under a written decision protocol, and each decision and its rule is in the decisions log (Appendix~\ref{app:decisions}). The protocol excludes choosing by results and the forecast design was preregistered, but the author did not review the choices before the results were produced. The paragraphs that interpret results, the discussion and the conclusion were drafted by Claude from the generated numbers and are marked as drafts in the source for the author to rewrite.
+\paragraph{Decisions made by an unattended run and by AI.} After the Phase 2 checkpoint, the remaining choices were made by an unattended run under a written decision protocol, and each decision and its rule is in the decisions log (Appendix~\ref{app:decisions}). The protocol excludes choosing by results and the forecast design was preregistered, but the author did not review the choices before the results were produced.
