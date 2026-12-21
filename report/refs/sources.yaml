@@ -40,7 +40,14 @@
 
 - {key: gertler2015monetary, wp_version: "NBER Working Paper 20224 (2014)", check: crossref, first: Gertler, year: 2015, title: "Monetary Policy Surprises, Credit Costs, and Economic Activity"}
 - {key: wu2016measuring, wp_version: "NBER Working Paper 20117 (2014, revised 2015)", check: crossref, first: Wu, year: 2016, title: "Measuring the Macroeconomic Impact of Monetary Policy at the Zero Lower Bound"}
-- {key: krippner2013measuring, wp_version: "Reserve Bank of New Zealand Discussion Paper DP2012/04 (2012)", check: crossref, first: Krippner, year: 2013, title: "Measuring the stance of monetary policy in zero lower bound environments"}
+- {key: krippner2013measuring, check: crossref, first: Krippner, year: 2013, title: "Measuring the stance of monetary policy in zero lower bound environments",
+   note: "Not cited: this article was not read, so the claims cite the working paper that was read (krippner2012measuring)"}
+- {key: krippner2012measuring, check: localpdf, type: techreport, year: 2012, first: Krippner,
+   path: "/root/.claude/uploads/e3fce666-052d-5052-b0bd-1bdee6dd65d1/aede0cfa-dp12-04.pdf",
+   title: "Measuring the stance of monetary policy in zero lower bound environments", author: "Krippner, Leo", surnames: [Krippner],
+   institution: "Reserve Bank of New Zealand", series: "Discussion Paper", number: "DP2012/04",
+   note: "August 2012. A shorter version was published in Economics Letters 118(1), 2013, pp. 135--138; that version was not read",
+   audit_note: "Checked against the copy Emil supplied on 21 December 2026, read outside the repository; www.rbnz.govt.nz refuses the build. A run without that file marks this entry not verified"}
 - {key: derezende2018shadow, check: pdf, type: techreport, year: 2018, first: Rezende,
    url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2018/no.355-a-shadow-rate-without-a-lower-bound-constraint",
    title: "A Shadow Rate without a Lower Bound Constraint", author: "De Rezende, Rafael B. and Ristiniemi, Annukka",
@@ -125,7 +132,14 @@
 - {key: banbura2010large, wp_version: "ECB Working Paper 966 (``Large Bayesian VARs'', 2008)", check: crossref, first: Bańbura, year: 2010, title: "Large Bayesian vector auto regressions"}
 - {key: litterman1986forecasting, check: crossref, first: Litterman, year: 1986, title: "Forecasting with Bayesian Vector Autoregressions: Five Years of Experience"}
 - {key: doan1984forecasting, check: crossref, first: Doan, year: 1984, title: "Forecasting and conditional projection using realistic prior distributions"}
-- {key: croushore2001realtime, wp_version: "Federal Reserve Bank of Philadelphia Working Paper 99-4 (1999)", check: crossref, first: Croushore, year: 2001, title: "A real-time data set for macroeconomists"}
+- {key: croushore2001realtime, check: crossref, first: Croushore, year: 2001, title: "A real-time data set for macroeconomists",
+   note: "Not cited: this article was not read, so the claims cite the working paper that was read (croushore1999realtime)"}
+- {key: croushore1999realtime, check: localpdf, type: techreport, year: 1999, first: Croushore,
+   path: "/root/.claude/uploads/e3fce666-052d-5052-b0bd-1bdee6dd65d1/9b1bc7d0-wp99-4.pdf",
+   title: "A Real-Time Data Set for Macroeconomists", author: "Croushore, Dean and Stark, Tom", surnames: [Croushore, Stark],
+   institution: "Federal Reserve Bank of Philadelphia", series: "Working Paper", number: "99-4",
+   note: "June 1999. A shorter version was published in the Journal of Econometrics 105(1), 2001, pp. 111--130; that version was not read",
+   audit_note: "Checked against the complete copy (93 pages) Emil supplied on 21 December 2026, read outside the repository; the file the Philadelphia Fed serves stops at p. 7. A run without that file marks this entry not verified"}
 
 - {key: scb2017kpif, check: pdf, type: techreport, year: 2017, first: SCB,
    url: "https://www.scb.se/contentassets/247ec9d912aa457fa9f656428809882e/beskrivning-av-kpif-matten.pdf",
