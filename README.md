@@ -54,7 +54,7 @@ The reproducibility appendix of the report lists the steps with what each produc
 
 ## Documentation
 
-- Reading list: [docs/READING_LIST.md](docs/READING_LIST.md) gives every reference in the bibliography with its DOI and the open version each citation was checked against.
+- Reading list: [docs/READING_LIST.md](docs/READING_LIST.md) gives every reference the report cites, with its DOI and the open version each citation was checked against.
 
 ## Data sources and terms
 
