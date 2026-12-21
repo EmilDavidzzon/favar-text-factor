@@ -40,7 +40,7 @@
 
 - {key: gertler2015monetary, wp_version: "NBER Working Paper 20224 (2014)", check: crossref, first: Gertler, year: 2015, title: "Monetary Policy Surprises, Credit Costs, and Economic Activity"}
 - {key: wu2016measuring, wp_version: "NBER Working Paper 20117 (2014, revised 2015)", check: crossref, first: Wu, year: 2016, title: "Measuring the Macroeconomic Impact of Monetary Policy at the Zero Lower Bound"}
-- {key: krippner2013measuring, check: crossref, first: Krippner, year: 2013, title: "Measuring the stance of monetary policy in zero lower bound environments"}
+- {key: krippner2013measuring, wp_version: "Reserve Bank of New Zealand Discussion Paper DP2012/04 (2012)", check: crossref, first: Krippner, year: 2013, title: "Measuring the stance of monetary policy in zero lower bound environments"}
 - {key: derezende2018shadow, check: pdf, type: techreport, year: 2018, first: Rezende,
    url: "https://www.riksbank.se/globalassets/media/rapporter/working-papers/2018/no.355-a-shadow-rate-without-a-lower-bound-constraint",
    title: "A Shadow Rate without a Lower Bound Constraint", author: "De Rezende, Rafael B. and Ristiniemi, Annukka",
@@ -79,7 +79,7 @@
    title: "The Interaction between Fiscal and Monetary Policies: Evidence from Sweden", author: "Ankargren, Sebastian and Shahnazarian, Hovick",
    surnames: [Ankargren, Shahnazarian], institution: "Sveriges Riksbank", series: "Working Paper Series", number: "365"}
 
-- {key: cushman1997identifying, check: crossref, first: Cushman, year: 1997, title: "Identifying monetary policy in a small open economy under flexible exchange rates"}
+- {key: cushman1997identifying, wp_version: "Federal Reserve Bank of Atlanta Working Paper 95-7 (1995)", check: crossref, first: Cushman, year: 1997, title: "Identifying monetary policy in a small open economy under flexible exchange rates"}
 - {key: mumtaz2009transmission, check: crossref, doi: 10.1111/j.1538-4616.2008.00199.x, first: Mumtaz, year: 2009, title: "The Transmission of International Shocks: A Factor-Augmented VAR Approach"}
 - {key: bjornland2009monetary, wp_version: "Norges Bank Working Paper 2009/09 (2009)", check: crossref, first: Bjørnland, year: 2009, title: "Monetary policy and exchange rate overshooting: Dornbusch was right after all"}
 - {key: villani2009steady, check: crossref, first: Villani, year: 2009, title: "Steady-state priors for vector autoregressions"}
@@ -97,7 +97,7 @@
    override_reason: "the Crossref record gives the middle initial without a period (Daniel J Wilson); the article prints Daniel J. Wilson. DOI and other fields from Crossref",
    wp_version: "Federal Reserve Bank of San Francisco Working Paper 2019-02 (revised 2021)", check: crossref, doi: 10.1093/restud/rdab094, first: Shapiro, year: 2022, title: "Taking the Fed at its Word: A New Approach to Estimating Central Bank Objectives using Text Analysis"}
 - {key: gentzkow2019text, check: crossref, first: Gentzkow, year: 2019, title: "Text as Data"}
-- {key: loughran2011liability, check: crossref, first: Loughran, year: 2011, title: "When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks"}
+- {key: loughran2011liability, wp_version: "the authors' version on SSRN, no. 1331573 (2010)", check: crossref, first: Loughran, year: 2011, title: "When Is a Liability Not a Liability? Textual Analysis, Dictionaries, and 10-Ks"}
 - {key: araci2019finbert, check: datacite, doi: 10.48550/arXiv.1908.10063, first: Araci, year: 2019, title: "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models"}
 - {key: huang2023finbert, check: crossref, first: Huang, year: 2023, title: "FinBERT: A Large Language Model for Extracting Information from Financial Text"}
 - {key: baker2016measuring, check: crossref, first: Baker, year: 2016, title: "Measuring Economic Policy Uncertainty"}
@@ -116,7 +116,7 @@
 - {key: hansen2011model, wp_version: "Federal Reserve Bank of Atlanta Working Paper 2005-7a (2009)", check: crossref, doi: 10.3982/ECTA5771, authors_from_doi: 10.2139/ssrn.522382, first: Hansen, year: 2011, title: "The Model Confidence Set"}
 - {key: clark2001tests, author_override: "Clark, Todd E. and McCracken, Michael W.",
    override_reason: "the Crossref record gives the middle initial without a period (Todd E Clark, Michael W McCracken); the article prints Todd E. Clark and Michael W. McCracken. DOI and other fields from Crossref",
-   check: crossref, first: Clark, year: 2001, title: "Tests of equal forecast accuracy and encompassing for nested models"}
+   wp_version: "Federal Reserve Bank of Kansas City Research Working Paper 99-11 (1999, revised 2000)", check: crossref, first: Clark, year: 2001, title: "Tests of equal forecast accuracy and encompassing for nested models"}
 - {key: clark2007approximately, wp_version: "NBER Technical Working Paper 326 (2006)", check: crossref, first: Clark, year: 2007, title: "Approximately normal tests for equal predictive accuracy in nested models"}
 - {key: gouletcoulombe2022how, wp_version: "arXiv:2008.12477v1 (2020)", check: crossref, doi: 10.1002/jae.2910, first: Goulet Coulombe, year: 2022, title: "How is machine learning useful for macroeconomic forecasting?"}
 - {key: gouletcoulombe2021macroeconomic, wp_version: "arXiv:2008.01714v2 (2021)", check: crossref, first: Goulet Coulombe, year: 2021, title: "Macroeconomic data transformations matter"}
@@ -125,7 +125,7 @@
 - {key: banbura2010large, wp_version: "ECB Working Paper 966 (``Large Bayesian VARs'', 2008)", check: crossref, first: Bańbura, year: 2010, title: "Large Bayesian vector auto regressions"}
 - {key: litterman1986forecasting, check: crossref, first: Litterman, year: 1986, title: "Forecasting with Bayesian Vector Autoregressions: Five Years of Experience"}
 - {key: doan1984forecasting, check: crossref, first: Doan, year: 1984, title: "Forecasting and conditional projection using realistic prior distributions"}
-- {key: croushore2001realtime, check: crossref, first: Croushore, year: 2001, title: "A real-time data set for macroeconomists"}
+- {key: croushore2001realtime, wp_version: "Federal Reserve Bank of Philadelphia Working Paper 99-4 (1999)", check: crossref, first: Croushore, year: 2001, title: "A real-time data set for macroeconomists"}
 
 - {key: scb2017kpif, check: pdf, type: techreport, year: 2017, first: SCB,
    url: "https://www.scb.se/contentassets/247ec9d912aa457fa9f656428809882e/beskrivning-av-kpif-matten.pdf",

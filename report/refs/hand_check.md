@@ -30,18 +30,25 @@ The task was to check every citation against a full text, the published version 
 - **Hosts requested once (allowed on the approval card):** repec.dss.ucdavis.edu, econwpa.ub.uni-muenchen.de, www.frbsf.org, www.bcentral.cl, papers.ssrn.com, bm.hkust.edu.hk, www.rbnz.govt.nz, www.philadelphiafed.org, www.kansascityfed.org, fedinprint.org. Four of them still did not deliver: www.rbnz.govt.nz and papers.ssrn.com answer 403 themselves, and www.kansascityfed.org and fedinprint.org give empty replies.
 - **Bibliography:** every entry still cites the published version; entries whose claims were checked against a working paper now carry a note naming it (`wp_version` in `sources.yaml`). FEDS 2004-03 is now checked against the PDF on federalreserve.gov instead of a local copy.
 
+## Sixth run, 21 December 2026: full texts supplied by Emil
+
+Emil supplied full texts for six references on the hand-check list. None of them is in the repository; they were read outside it.
+
+- **Published version read:** Kilian (1998), Review of Economics and Statistics 80(2), pp. 218-230, a scan with no text layer, read in full from the page images.
+- **Working-paper versions read:** Clark and McCracken (Federal Reserve Bank of Kansas City Research Working Paper 99-11, October 1999, revised November 2000); Croushore and Stark (Federal Reserve Bank of Philadelphia Working Paper 99-4, June 1999, complete, 93 pages); Cushman and Zha (Federal Reserve Bank of Atlanta Working Paper 95-7, October 1995, a scan read from the page images); Krippner (Reserve Bank of New Zealand Discussion Paper DP2012/04, August 2012); Loughran and McDonald (the authors' version on SSRN, no. 1331573, March 2010). Page references to them in the report are marked "WP"; each bibliography entry still cites the published article and names the working paper in its note.
+- **Restored with page references:** Kilian (pp. 218-220, 224, 229; the simulations cover bivariate VARs only, which the report now says); Cushman and Zha (WP pp. 2, 7, 11-12); Krippner (WP pp. 1, 6, 7); Loughran and McDonald (WP pp. 1-2, 11, 13).
+- **Narrowed:** Clark and McCracken derive the distributions of tests of forecast encompassing, not of the equal-accuracy tests (those come from McCracken 1999, WP p. 11), and no Clark-McCracken test is run here, so the literature section no longer lists them among the sources of the tests used. Croushore and Stark find that forecasts made with real-time and with the latest data differ but have about the same root mean squared error (WP pp. 30-33, Table VII.1), and their three models rank the same on both data sets (WP p. 43), so "final-vintage data can flatter forecasts" and "the Swedish comparison may flatter all models" are replaced by what they find, their caution against claims resting on current-vintage data alone (WP p. 35), and the statement that whether the Swedish ranking would hold in real time is not known.
+- **Cushman and Zha in the model section:** the working paper does what the report says it does: block exogeneity keeps the Canadian variables out of the equations of the US block both within the month and at every lag (WP p. 11), and the US block is estimated on its own as a reduced-form VAR (WP p. 12). The report's zero block excludes lagged Swedish variables only; the within-month part comes from ordering the euro area block first, which holds in the recursive versions but not in the proxy FAVAR, whose impact vector is unrestricted (the euro area block responds to the Swedish shock there). The model section said the foreign block never responds to Swedish shocks; it now says so for the recursive versions and that the proxy version has block exogeneity for the lags only. Found by the independent check of this run.
+- **Not checked (version risk):** the claims are checked against working papers, and the bibliography cites the published articles with a note naming the working paper. Two published versions are much shorter: Croushore and Stark (2001, Journal of Econometrics, 20 pages, against 47 pages of text in WP 99-4) may not hold the forecasting section (Section VII), which may have been published separately; Krippner (2013, Economics Letters, 4 pages) may not hold the sensitivity result of WP p. 6. Neither published article was read.
+- **Found outside the changed text, not changed:** the appendix says nested pairs get the Clark-West test and other pairs the Diebold-Mariano test, but `src/eval/evaluate.py` runs Diebold-Mariano with the HLN correction against the autoregression for every model, nested ones included (the table captions say so). By Clark and McCracken (WP p. 15) those tests are undersized for nested pairs. Left for Emil, since it touches the preregistered test description.
+- None of the changed sentences is in Emil's rewritten paragraphs (abstract, introduction, the readings in the results, discussion, conclusion).
+
 ## Not checked against a full text (Emil)
 
-Eight references, whose claims stay cut back to what the abstract or title supports, and one checked only in an earlier run:
+Three references, whose claims stay cut back to what the abstract or title supports:
 
-1. Krippner (2013): the RBNZ and CAMA working papers are on hosts that refuse the build. Abstract only.
-2. Croushore and Stark (2001): the Philadelphia Fed's file of WP 99-4 stops at p. 7, before the section on forecasts. Abstract only.
-3. Clark and McCracken (2001): Kansas City Fed RWP 99-11 gives empty replies; fmwww.bc.edu resets the connection. Abstract only.
-4. Mumtaz and Surico (2009): no open version found. Abstract only.
-5. Loughran and McDonald (2011): SSRN refuses the build (403); no other legal open copy found. Abstract only.
-6. Huang, Wang and Yang (2023): no open version found; the HKUST page links only to Wiley. Abstract only.
-7. Kilian (1998): no open version found. Title only.
-8. Harvey, Leybourne and Newbold (1997): no open version found. Title only.
-9. Cushman and Zha (1997): read in the first run against Atlanta Fed WP 95-7; that file can no longer be reached (Atlanta Fed page 404; FRASER and Fed in Print do not answer), so the claim has no page reference.
+1. Mumtaz and Surico (2009): no open version found. Abstract only.
+2. Huang, Wang and Yang (2023): no open version found; the HKUST page links only to Wiley. Abstract only.
+3. Harvey, Leybourne and Newbold (1997): no open version found. Title only.
 
 Also open: Stock and Watson (2002, JBES), whose earlier, more specific claim (215 series; small VARs) is only in the published abstract; the JBES article on scholar.harvard.edu refuses the build. The report now uses the narrower claim that the working paper supports. `stock2016dynamic` and `araci2019finbert` remain out of the references and uncited.

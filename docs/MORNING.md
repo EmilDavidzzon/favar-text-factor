@@ -19,7 +19,7 @@ As of 20 December 2026, 11:00 UTC. The earlier handovers are in the git history 
 
 ## What is left for you
 
-1. Fetch these nine papers through the Bocconi library for the last citation checks (the claims each one supports are in the hand-check list at the end of `report/citation_audit.md`): Kilian (1998); Harvey, Leybourne and Newbold (1997); Mumtaz and Surico (2009); Huang, Wang and Yang (2023); Krippner (2013); Clark and McCracken (2001); Loughran and McDonald (2011); Croushore and Stark (2001); Cushman and Zha (1997).
+1. Fetch these three papers through the Bocconi library for the last citation checks (the claims each one supports are in the hand-check list at the end of `report/citation_audit.md`): Harvey, Leybourne and Newbold (1997); Mumtaz and Surico (2009); Huang, Wang and Yang (2023). The other six were read on 21 December (decisions log of that date).
 
 ## Optional future work
 
