@@ -52,6 +52,10 @@ The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in 
 
 The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. If something is merged into `main` while it runs, `scripts/commit_daily.sh` rebases its commit onto the new `main`, or, when both changed the same files, queues one fresh run instead of pushing outputs built from the old code. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online. A check it cannot run (no admin rights, no network) is reported as "could not check", not as a problem.
 
+## Documentation
+
+- Reading list: [docs/READING_LIST.md](docs/READING_LIST.md) gives every reference in the bibliography with its DOI and the open version each citation was checked against.
+
 ## Data sources and terms
 
 Raw downloads are not committed; `data/raw/MANIFEST.csv` lists each download with its date, address and checksum. The data stay under their sources' terms:
