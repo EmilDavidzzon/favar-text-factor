@@ -12,27 +12,27 @@ sweden & IP & 6 & in & in & in & in & in &  & in &  & in & in \\
 sweden & IP & 12 & in & out & in & in & in &  & in &  & out & out \\
 sweden & inflation & 1 & in & in & in & in & in &  & in &  & in & in \\
 sweden & inflation & 3 & in & in & out & in & in &  & in &  & in & in \\
-sweden & inflation & 6 & in & in & in & in & in &  & in &  & in & in \\
+sweden & inflation & 6 & in & out & out & in & in &  & in &  & in & in \\
 sweden & inflation & 12 & in & in & in & in & in &  & in &  & in & in \\
-sweden & unemployment & 1 & in & in & in & in & in &  & in &  & out & out \\
+sweden & unemployment & 1 & in & in & in & in & in &  & in &  & out & in \\
 sweden & unemployment & 3 & in & in & in & in & in &  & in &  & in & in \\
 sweden & unemployment & 6 & in & in & in & in & in &  & in &  & in & in \\
-sweden & unemployment & 12 & in & in & out & in & out &  & out &  & in & in \\
+sweden & unemployment & 12 & in & in & in & in & in &  & in &  & in & in \\
 us & IP & 1 & in & in & in & in & in & in &  & in & in & in \\
 us & IP & 3 & in & in & in & in & in & in &  & in & in & in \\
 us & IP & 6 & in & in & in & in & in & in &  & in & in & in \\
-us & IP & 12 & in & in & in & in & out & in &  & in & in & in \\
-us & inflation & 1 & in & in & out & in & in & in &  & out & out & in \\
-us & inflation & 3 & in & in & in & in & in & in &  & in & in & in \\
+us & IP & 12 & in & in & in & in & in & in &  & in & in & in \\
+us & inflation & 1 & in & in & out & in & in & in &  & in & out & in \\
+us & inflation & 3 & in & in & out & in & in & in &  & in & in & in \\
 us & inflation & 6 & in & in & in & in & in & in &  & in & in & in \\
 us & inflation & 12 & in & in & in & in & in & in &  & in & in & in \\
 us & unemployment & 1 & in & in & in & in & in & in &  & in & in & in \\
 us & unemployment & 3 & in & in & in & in & in & in &  & in & in & in \\
 us & unemployment & 6 & in & in & in & in & in & in &  & in & in & in \\
-us & unemployment & 12 & in & in & in & in & in & in &  & in & in & in \\
+us & unemployment & 12 & in & in & in & in & in & in &  & in & out & in \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Models in the 90\% model confidence set (squared error, range statistic, block bootstrap). US: origins from 2005-01, all models including the 1997-window pair. Out: excluded from the set; blank: model not run for that country.}
+\caption{Models in the 90\% model confidence set (squared error, range statistic, circular block bootstrap with blocks of h months, 10,000 draws). US: origins from 2005-01, all models including the 1997-window pair. Out: excluded from the set; blank: model not run for that country. The set keeps every model in \mcsAllIn{} of the \mcsSets{} comparisons; with blocks of random length, which were used until 22 December 2026, it would do so in \mcsAllInStationary{}.}
 \label{tab:tabfcmcs}
 \end{table}

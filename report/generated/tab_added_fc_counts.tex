@@ -1,0 +1,27 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllllll}
+\toprule
+country & model & Clark-West & Diebold-Mariano: better & worse & Giacomini-White: better & worse  \\
+\midrule
+Sweden & BVAR & 0, 3, 4 & 0, 0, 0 & 1, 0, 0 & 0, 0, 0 & 1, 0, 0 \\
+Sweden & DI & 1, 0, 4 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 \\
+Sweden & ENET & 2, 2, 4 & 0, 0, 0 & 0, 0, 0 & 0, 0, 2 & 0, 0, 0 \\
+Sweden & FAVAR & 2, 3, 4 & 0, 0, 1 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 \\
+Sweden & FAVAR\_TEXT &  & 0, 0, 1 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 \\
+Sweden & LGBM &  & 0, 0, 1 & 1, 0, 0 &  &  \\
+Sweden & RF &  & 0, 0, 0 & 1, 0, 0 &  &  \\
+US & BVAR & 0, 4, 1 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 \\
+US & DI & 1, 2, 0 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 & 0, 0, 0 \\
+US & ENET & 0, 4, 0 & 0, 0, 0 & 0, 0, 0 & 0, 1, 0 & 0, 0, 0 \\
+US & FAVAR & 0, 4, 1 & 0, 0, 0 & 1, 0, 0 & 0, 0, 0 & 1, 0, 0 \\
+US & LGBM &  & 0, 0, 0 & 0, 0, 0 &  &  \\
+US & RF &  & 0, 2, 0 & 0, 0, 0 &  &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{How often each forecast test rejects at 5 per cent: number of horizons (of 4) for industrial production, inflation and unemployment, in that order. Clark-West: one-sided, against the autoregression, only for the models preregistered as nested pairs with it. Diebold-Mariano (with the Harvey-Leybourne-Newbold correction) and Giacomini-White (rolling windows, linear models) are two-sided, so their counts are split by which forecast had the lower error.}
+\label{tab:addfccounts}
+\end{table}

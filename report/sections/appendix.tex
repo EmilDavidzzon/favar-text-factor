@@ -62,7 +62,11 @@ Table~\ref{tab:addrtwo} gives the share of variance that the model's states expl
 
 \subsection{One-step estimation with the exact draw}
 
-The one-step sampler draws the factors month by month, backwards from the end of the sample. \citet{bernanke2005measuring} condition each month on the next one only, which is an approximation when the VAR has more than one lag. The main one-step runs keep it. Table~\ref{tab:addgibbs} sets them against runs that draw the factors from their exact joint distribution, and against the two-step estimates.
+The one-step sampler draws the factors month by month, backwards from the end of the sample. \citet{bernanke2005measuring} condition each month on the next one only, which is an approximation when the VAR has more than one lag. The main one-step runs keep it. Table~\ref{tab:addgibbs} sets them against runs that draw the factors from their exact joint distribution, and Figure~\ref{fig:gibbs} shows the medians of both next to the two-step estimates.
+
+The exact draw gives wider bands. The typical band, by the median over series and horizons, is \gibbsWidthUs{} times as wide in the US and \gibbsWidthSe{} times as wide in Sweden. This matters most for the Swedish run, which leaves out the foreign block. Under BBE's draw its band excludes zero at \gibbsGdpOut{} of 49 horizons for the GDP indicator and at \gibbsKixOut{} for KIX. Under the exact draw the counts are \gibbsGdpOutExact{} and \gibbsKixOutExact{}, and in the two-step run without the foreign block both are zero. The approximate draw makes the estimates look more precise than they are, so its narrow bands are not evidence of significant effects.
+
+Under BBE's draw the chains agree from the first months on: the last month with a split R-hat above 1.1 is month \gibbsRhatLastUs{} in the US and month \gibbsRhatLastSe{} in Sweden, where month 0 is the month of the shock. Under the exact draw it is month \gibbsRhatLastUsExact{} in the US but month \gibbsRhatLastSeExact{} in Sweden, where \gibbsRhatShare{} per cent of the responses are above 1.1. The Swedish chains of the exact draw have not converged, so that run is only a rough check.
 
 \input{generated/tab_added_gibbs}
 

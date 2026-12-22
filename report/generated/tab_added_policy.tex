@@ -1,0 +1,24 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrr}
+\toprule
+ & Riksbank & ECB & Federal Reserve & pooled & Riksbank, by meeting \\
+\midrule
+months before a change in the rate & 57 & 58 & 78 & 193 &  \\
+next change has the sign of the last one & 46 & 48 & 67 & 161 &  \\
+AUC, sign of the last change & 0.807 & 0.842 & 0.858 & 0.838 &  \\
+ & [0.699, 0.886] & [0.740, 0.909] & [0.749, 0.915] & [0.780, 0.880] &  \\
+AUC, dictionary score & 0.752 & 0.854 & 0.605 & 0.722 & 0.733 \\
+ & [0.591, 0.862] & [0.726, 0.962] & [0.434, 0.759] & [0.612, 0.800] & [0.585, 0.814] \\
+AUC, FinBERT tone & 0.679 & 0.644 & 0.600 & 0.649 & 0.645 \\
+ & [0.437, 0.820] & [0.379, 0.877] & [0.466, 0.720] & [0.509, 0.769] & [0.472, 0.741] \\
+p-value of the dictionary score & 0.0063 & 0.0008 & 0.2683 & 0.0001 &  \\
+p-value with the last change added & 0.0347 & 0.1165 & 0.8031 & 0.0373 &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{The policy test next to a rule that needs no speeches: the next change has the same sign as the last one of at least 5 basis points. AUC for hikes against cuts, with 95\% intervals below them from a block bootstrap over calendar months (blocks of 24 months, 5,000 draws). The last two rows are p-values of the dictionary score in the ordered logit of Table~\ref{tab:textpolicy}, as reported there and with the sign of the last change added.}
+\label{tab:addpolicy}
+\end{table}

@@ -1,23 +1,82 @@
 {
   "se_gibbs_closed": {
-    "draws": 500,
+    "draws": 2000,
     "explosive_kept": 0,
     "T": 308,
     "N": 99,
     "indicator": "POLICY_RATE",
+    "backward_draw": "bbe",
+    "chains": 4,
+    "seeds": [
+      20261218,
+      20261219,
+      20261220,
+      20261221
+    ],
     "n_iter": 2000,
     "burn": 1000,
     "thin": 2,
-    "seed": 20261218
+    "rhat_max": 1.112,
+    "rhat_share_above_1.1": 0.002
+  },
+  "se_gibbs_closed_exact": {
+    "draws": 2000,
+    "explosive_kept": 0,
+    "T": 308,
+    "N": 99,
+    "indicator": "POLICY_RATE",
+    "backward_draw": "exact",
+    "chains": 4,
+    "seeds": [
+      20261218,
+      20261219,
+      20261220,
+      20261221
+    ],
+    "n_iter": 2000,
+    "burn": 1000,
+    "thin": 2,
+    "rhat_max": 2.003,
+    "rhat_share_above_1.1": 0.148
   },
   "us_gibbs": {
-    "draws": 500,
+    "draws": 2000,
     "explosive_kept": 0,
     "T": 510,
     "N": 120,
+    "indicator": "FEDFUNDS",
+    "backward_draw": "bbe",
+    "chains": 4,
+    "seeds": [
+      20261218,
+      20261219,
+      20261220,
+      20261221
+    ],
     "n_iter": 2000,
     "burn": 1000,
     "thin": 2,
-    "seed": 20261218
+    "rhat_max": 3.287,
+    "rhat_share_above_1.1": 0.022
+  },
+  "us_gibbs_exact": {
+    "draws": 2000,
+    "explosive_kept": 0,
+    "T": 510,
+    "N": 120,
+    "indicator": "FEDFUNDS",
+    "backward_draw": "exact",
+    "chains": 4,
+    "seeds": [
+      20261218,
+      20261219,
+      20261220,
+      20261221
+    ],
+    "n_iter": 2000,
+    "burn": 1000,
+    "thin": 2,
+    "rhat_max": 1.715,
+    "rhat_share_above_1.1": 0.025
   }
 }

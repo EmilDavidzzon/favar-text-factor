@@ -633,6 +633,18 @@ def added() -> None:
               "tab:addgibbs", "lrrrr", r"\scriptsize")
         mac("gibbsRhatUs", f"{u['rhat_max']:.2f}")
         mac("gibbsRhatSe", f"{sx['rhat_max']:.2f}")
+        for tag, run in (("Us", "us_gibbs"), ("Se", "se_gibbs_closed")):
+            a, b = g.loc[run], g.loc[run + "_exact"]
+            wide = (b.q95 - b.q05) / (a.q95 - a.q05).where(a.q95 - a.q05 > 1e-9)      # the rate's own response on impact is fixed
+            mac("gibbsWidth" + tag, f"{wide.median():.1f}")
+            for t2, x in (("", a), ("Exact", b)):
+                mac(f"gibbsRhatLast{tag}{t2}", int(x.index[x.rhat > 1.1].get_level_values("h").max()))
+        b = g.loc["se_gibbs_closed_exact"].rhat.dropna()
+        mac("gibbsRhatShare", f"{100 * (b > 1.1).mean():.0f}")
+        for t2, run in (("", "se_gibbs_closed"), ("Exact", "se_gibbs_closed_exact")):
+            for tag, sid in (("Gdp", "GDP_IND"), ("Kix", "KIX")):
+                x = g.loc[(run, sid)]
+                mac(f"gibbs{tag}Out{t2}", int(((x.q05 > 0) | (x.q95 < 0)).sum()))
     f = RES / "text_policy_added.json"
     if f.exists():
         pol = json.loads(f.read_text())
