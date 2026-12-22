@@ -145,3 +145,20 @@ def test_em_impute_stops_only_when_another_round_changes_nothing(seed):
 def test_em_impute_raises_if_it_does_not_converge():
     with pytest.raises(RuntimeError, match="converge"):
         fa.em_impute(_panel_with_an_emptied_month(), r=4, max_iter=5)
+
+
+def test_em_can_end_in_another_solution_from_another_start():
+    """A month in which most series are empty and the others are far out: the filling step then has more than one solution."""
+    rng = np.random.default_rng(8)
+    X = rng.standard_normal((80, 2)) @ rng.standard_normal((2, 20)) + rng.standard_normal((80, 20))
+    X[40, :6] = 8 * rng.standard_normal(6)
+    X[40, 6:] = np.nan
+    empty, mean, sd = np.isnan(X), np.nanmean(X, axis=0), np.nanstd(X, axis=0)
+    own = fa.em_impute(X, r=3)
+    from_means = fa.em_impute(X, r=3, start=np.broadcast_to(mean, X.shape))
+    np.testing.assert_array_equal(from_means.filled, own.filled)      # the default start
+    draw = np.random.default_rng(0)
+    other = fa.em_impute(X, r=3, start=mean + 3 * sd * draw.standard_normal(X.shape))
+    assert np.max(np.abs(other.filled - own.filled) / sd) > 5
+    np.testing.assert_array_equal(other.filled[~empty], X[~empty])
+    assert fa.em_impute(X, r=3, start=other.filled).n_iter <= 2      # a fixed point too, not a run that stopped early

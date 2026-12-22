@@ -194,7 +194,8 @@ class UsData:
         # need complete data can run; the vintage's own neighbouring months are used, nothing later.
         xs = {k: monthly_x(fill_inside(data[c], KIND[k]), KIND[k]).reindex(idx).to_numpy() for k, c in self.targets.items()}
         return {"date": last, "idx": idx, "X": standardize_cols(P.X.to_numpy()), "x": xs, "R": P.policy.to_numpy(),
-                "txt": self.txt.reindex(idx).to_numpy(), **self.bvar_data(P, idx, tc, renamed)}
+                "txt": self.txt.reindex(idx).to_numpy(), "filled": P.transformed[P.X.columns].isna(),
+                **self.bvar_data(P, idx, tc, renamed)}
 
     def bvar_data(self, P, idx, tc: pd.Series, renamed: dict) -> dict:
         """The preregistered BVAR series with their panel transformations. A series missing in the vintage is an error."""

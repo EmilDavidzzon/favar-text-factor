@@ -23,4 +23,4 @@ As of 20 December 2026, 11:00 UTC. The earlier handovers are in the git history 
 
 ## Optional future work
 
-- Human labels. All validation labels in the report were made by Claude, and the report says so. `data/scores/human_labels_template.csv` holds 100 speeches for human labels (definitions in `docs/labelling_instructions.md`), and `python -m src.text.agreement` compares them with the Claude labels. Not needed for the report as it stands.
+- Human labels. All validation labels in the report were made by Claude, and the report says so. `data/scores/human_labels_template.csv` holds 100 speeches for human labels (definitions in `docs/labelling_instructions.md`), and `python -m src.text.agreement` compares them with the Claude labels. Six of the 100 are by guest speakers and left the corpus on 22 December, so they need no label: r120905d, r160811b, r170630e, r180529c, r210720a, r980327a. Not needed for the report as it stands.

@@ -96,7 +96,7 @@ class EMResult:
     r: int
 
 
-def em_impute(X: np.ndarray, r: int = 8, tol: float = 1e-6, max_iter: int = 100_000) -> EMResult:
+def em_impute(X: np.ndarray, r: int = 8, tol: float = 1e-6, max_iter: int = 100_000, start: np.ndarray | None = None) -> EMResult:
     """Fill missing values with the factor common component (Stock-Watson / McCracken-Ng EM).
 
     Start from column means, then repeat: standardise, take r principal
@@ -104,6 +104,8 @@ def em_impute(X: np.ndarray, r: int = 8, tol: float = 1e-6, max_iter: int = 100_
     original units. Stops when no filled cell moves by more than tol standard
     deviations of its own series between two rounds, so the units of the series
     don't matter. Raises RuntimeError if that takes more than max_iter rounds.
+    The result can depend on where the step starts. `start` (T x N, only its values in the missing cells count) replaces the
+    column means; src.eval.added_filling uses it to look for other solutions.
     """
     X = np.asarray(X, dtype=float)
     miss = np.isnan(X)
@@ -113,7 +115,7 @@ def em_impute(X: np.ndarray, r: int = 8, tol: float = 1e-6, max_iter: int = 100_
         return EMResult(filled=X.copy(), n_iter=0, converged=True, r=r)
 
     unit = np.broadcast_to(np.nanstd(X, axis=0), X.shape)[miss]
-    Y = np.where(miss, np.nanmean(X, axis=0), X)
+    Y = np.where(miss, np.nanmean(X, axis=0) if start is None else start, X)
     for it in range(1, max_iter + 1):
         mu, sd = Y.mean(axis=0), Y.std(axis=0)
         chat = pca((Y - mu) / sd, r).common_component() * sd + mu
