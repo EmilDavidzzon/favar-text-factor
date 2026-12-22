@@ -110,6 +110,46 @@ def test_a_missing_listed_series_stops_the_run(tmp_path, monkeypatch):
         D.at("2010-06")
 
 
+def test_a_listed_series_without_data_stops_the_run(tmp_path, monkeypatch):
+    """The column is there and holds nothing."""
+    lv = us_levels().assign(HOUST=np.nan)
+    D = make_us(tmp_path, monkeypatch, {"2010-06": lv.loc[:"2010-05"]}, lv)
+    with pytest.raises(ValueError, match="without data.*HOUST"):
+        D.at("2010-06")
+
+
+@pytest.mark.parametrize("where", ["start", "middle", "end"])
+@pytest.mark.parametrize("months,runs", [(1, True), (3, True), (4, False), (24, False)])
+def test_a_gap_in_a_listed_series_is_bridged_for_three_months_at_most(where, months, runs):
+    """A series that had ended years ago used to repeat its last value without a message."""
+    idx = pd.date_range("2001-02", periods=60, freq="MS")
+    names = ["IP", "UN", "CPI"]
+    cols = [pd.Series(np.arange(60.0) + 100 * j, index=idx, name=n) for j, n in enumerate(names)]
+    first = {"start": 0, "middle": 20, "end": 60 - months}[where]
+    nearest = cols[1].iloc[months] if where == "start" else cols[1].iloc[first - 1]
+    cols[1].iloc[first:first + months] = np.nan
+    if runs:
+        B = R.bvar_block(cols, names, {"ip": "IP"}, {"IP": 5})["bvar"]
+        assert (B[first:first + months, 1] == nearest).all() and not np.isnan(B).any()
+    else:
+        with pytest.raises(ValueError, match=rf"UN \({months} months\)"):
+            R.bvar_block(cols, names, {"ip": "IP"}, {"IP": 5})
+
+
+def test_lambda_is_chosen_on_the_preregistered_matrix(tmp_path, monkeypatch):
+    """The rule that picks lambda has to see the same matrix as the forecast, and the target in its own column."""
+    d = make_sweden(tmp_path, monkeypatch).at(pd.Timestamp("2011-06"))
+    seen = []
+    monkeypatch.setattr(R.M, "bvar_cv_lambda", lambda B, col, h, tcode, grid: seen.append((np.array(B), col, h, tcode, list(grid))) or 0.2)
+    monkeypatch.setattr(R.M, "enet_select", lambda *a: (0.1, 0.5))       # the other models are not the point here
+    monkeypatch.setattr(R.M, "ts_cv_score", lambda *a: 0.0)
+    for target, col, tcode in (("ip", 0, 5), ("unemployment", 1, 1), ("inflation", 2, 5)):
+        assert R.select_hp(d, target, 3)["BVAR"] == 0.2
+        B, *rest = seen[-1]
+        np.testing.assert_array_equal(B, d["bvar"])
+        assert rest == [col, 3, tcode, R.LAMBDAS]
+
+
 # ------------------------------------------------------------------------------------------ checkpoints
 def fake_models(monkeypatch):
     """Hyperparameters that name the origin they were chosen at, and forecasts that repeat them."""

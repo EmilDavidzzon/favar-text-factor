@@ -180,23 +180,37 @@ def selected_main_spec(fcfg: dict) -> dict:
     return {**fcfg["main"], "targets": fcfg["targets"], **{k: v for k, v in c.items() if k not in ("name", "note")}}
 
 
+def month_ranges(months) -> str:
+    """Sorted month numbers as text: "0, 8 to 21"."""
+    runs = []
+    for h in months:
+        if runs and h == runs[-1][1] + 1:
+            runs[-1][1] = h
+        else:
+            runs.append([h, h])
+    return ", ".join(str(a) if a == b else f"{a} to {b}" for a, b in runs)
+
+
 def external_check(irf: pd.DataFrame) -> pd.DataFrame:
     """Signs and timing against the description of the target-factor shock in Riksbank WP 445."""
     m = irf[irf.spec == "main"]
     def s(c):
         return m[m.series == c].set_index("h")
-    def excludes_zero(x, last=48):
-        """The 90% band lies entirely above or entirely below zero in at least one month."""
-        return bool(((x.q95 < 0) | (x.q05 > 0)).loc[:last].any())
+    def excludes_zero(x, months):
+        """Whether the 90% band lies entirely above or entirely below zero in at least one of the months, and in which."""
+        b = x.loc[list(months)]
+        sides = {"below": b.index[b.q95 < 0], "above": b.index[b.q05 > 0]}
+        text = ", ".join(f"{side} zero at h={month_ranges(h)}" for side, h in sides.items() if len(h))
+        return {"band_excludes_zero": bool(text), "where": text}
     rows = []
     for c, label in [("KIX", "KIX"), ("FX_EUR", "SEK per EUR")]:
         x = s(c)
         rows.append({"item": f"Krona on impact ({label})", "wp445": "appreciates at once (the index falls)",
                      "ours": f"{x.point[0]:+.3f}% at h=0; 90% band [{x.q05[0]:+.3f}, {x.q95[0]:+.3f}]",
-                     "agrees": bool(x.point[0] < 0), "band_excludes_zero": bool(x.q95[0] < 0 or x.q05[0] > 0)})
+                     "agrees": bool(x.point[0] < 0), **excludes_zero(x, [0])})
         rows.append({"item": f"Krona after 12 months ({label})", "wp445": "appreciation persists",
                      "ours": f"{x.point[12]:+.3f}% at h=12; 90% band [{x.q05[12]:+.3f}, {x.q95[12]:+.3f}]",
-                     "agrees": bool(x.point[12] < 0), "band_excludes_zero": bool(x.q95[12] < 0 or x.q05[12] > 0)})
+                     "agrees": bool(x.point[12] < 0), **excludes_zero(x, [12])})
     # trough window as each description says: more than two years for output, about two years (18 to 36 months) for CPIF
     for c, label, wp, lo, hi in [("GDP_IND", "GDP indicator", "close to zero at first, trough after more than two years", 25, 48),
                                  ("CPIF", "CPIF", "slow to react, falls until about two years after the shock", 18, 36)]:
@@ -204,12 +218,12 @@ def external_check(irf: pd.DataFrame) -> pd.DataFrame:
         trough_h = int(x.point.idxmin())
         rows.append({"item": f"{label}: timing", "wp445": wp,
                      "ours": f"h=0: {x.point[0]:+.3f}%; trough {x.point.min():+.3f}% at h={trough_h}",
-                     "agrees": bool(x.point.min() < 0 and lo <= trough_h <= hi), "band_excludes_zero": excludes_zero(x)})
+                     "agrees": bool(x.point.min() < 0 and lo <= trough_h <= hi), **excludes_zero(x, range(49))})
     x = s("LFS_UNEMP_RATE")
     rows.append({"item": "Unemployment rate", "wp445": "rises somewhat in the first months, elevated for about two years",
                  "ours": f"mean h=1 to 6: {x.point[1:7].mean():+.3f} pp; h=24: {x.point[24]:+.3f} pp; max {x.point.max():+.3f} pp at h={int(x.point.idxmax())}",
                  # rises in the first months (mean over h = 1..6 above zero) and is still up after two years
-                 "agrees": bool(x.point[1:7].mean() > 0 and x.point[24] > 0), "band_excludes_zero": excludes_zero(x, last=24)})
+                 "agrees": bool(x.point[1:7].mean() > 0 and x.point[24] > 0), **excludes_zero(x, range(25))})
     return pd.DataFrame(rows)
 
 

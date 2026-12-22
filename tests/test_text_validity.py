@@ -113,8 +113,25 @@ def test_a_band_excludes_zero_on_either_side(series, row, sign):
         if s == series:
             point[0], half[0] = sign * 0.08, 0.05      # significant on impact only
         frames.append(pd.DataFrame({"spec": "main", "series": s, "h": h, "point": point, "q05": point - half, "q95": point + half}))
-    ext = external_check(pd.concat(frames)).set_index("item").band_excludes_zero
-    assert ext[row] and ext.sum() == 1
+    ext = external_check(pd.concat(frames)).set_index("item")
+    assert ext.band_excludes_zero[row] and ext.band_excludes_zero.sum() == 1
+    assert ext["where"][row] == ("below" if sign < 0 else "above") + " zero at h=0" and (ext["where"].drop(row) == "").all()
+
+
+def test_the_table_says_in_which_months_a_band_excludes_zero():
+    from src.models.run_sweden_favar import external_check
+    h = np.arange(49)
+    frames = []
+    for s in ("GDP_IND", "CPIF", "KIX", "FX_EUR", "LFS_UNEMP_RATE"):
+        point = np.zeros(49)
+        if s == "GDP_IND":
+            point[[0, *range(8, 22)]], point[30:] = -2.0, 2.0
+        if s == "KIX":
+            point[12] = 2.0
+        frames.append(pd.DataFrame({"spec": "main", "series": s, "h": h, "point": point, "q05": point - 1, "q95": point + 1}))
+    where = external_check(pd.concat(frames)).set_index("item")["where"]
+    assert where["GDP indicator: timing"] == "below zero at h=0, 8 to 21, above zero at h=30 to 48"
+    assert where["Krona after 12 months (KIX)"] == "above zero at h=12" and where["Krona on impact (KIX)"] == ""
 
 
 def test_every_change_belongs_to_the_announcement_that_decided_it():

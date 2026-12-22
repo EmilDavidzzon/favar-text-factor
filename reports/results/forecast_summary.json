@@ -1,4 +1,5 @@
 {
+  "evaluated": "2026-12-22",
   "captions": {
     "tab_fc_rmse_sweden": "Sweden: root mean squared error relative to the autoregression (AR RMSE in the target's units), expanding window, origins 2013-01 to 2026-09. Below 1: more accurate than AR.",
     "tab_fc_tests_sweden": "Sweden: Diebold-Mariano tests with the HLN correction against AR (two-sided) and Clark-West tests for nested pairs (one-sided).",

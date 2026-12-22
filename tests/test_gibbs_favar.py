@@ -1,8 +1,13 @@
-"""One-step FAVAR (src/models/gibbs_favar.py)."""
+"""One-step FAVAR (src/models/gibbs_favar.py) and the runs of it that are reported (src/models/run_gibbs.py)."""
+
+import json
+from types import SimpleNamespace
 
 import numpy as np
+import pandas as pd
 import pytest
 
+from src.models import run_gibbs
 from src.models.gibbs_favar import _carter_kohn, gibbs_favar
 from src.models.var import VarResult
 
@@ -116,3 +121,51 @@ def test_split_rhat_sees_chains_that_disagree_and_chains_that_drift():
     assert split_rhat(drift) == pytest.approx(np.sqrt(1 + 0.64 / 1.19), abs=0.05)
     both = split_rhat(np.stack([x, apart], axis=2))       # further axes are kept: one value per series and month
     np.testing.assert_allclose(both, [split_rhat(x), split_rhat(apart)])
+
+
+# --------------------------------------------------------------------------------------------- the reported runs
+class InThisProcess:
+    """Stands in for the process pool."""
+
+    def __init__(self, jobs):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *error):
+        return False
+
+    def submit(self, f, *args):
+        out = f(*args)
+        return SimpleNamespace(result=lambda: out)
+
+
+def test_the_main_runs_use_bbes_draw_and_every_run_has_four_chains(tmp_path, monkeypatch):
+    """The decisions log fixes the draw of the main runs, the exact draw as a check, the seeds and the length of the main
+    chains. The made-up chains hold 1 under BBE's draw and 2 under the exact one, so a swap shows in the result file."""
+    calls = []
+
+    def chain(d, seed, backward, n_iter, burn, thin):
+        calls.append((d["indicator"], backward, seed, n_iter, burn, thin))
+        level = {"bbe": 1.0, "exact": 2.0}[backward]
+        noise = 0.01 * np.random.default_rng(seed).standard_normal((40, 5))
+        return level + noise[:, :, None], level + noise, 0
+
+    data = lambda rate: lambda: {"Z": np.zeros((30, 4)), "names": ["GDP"], "indicator": rate}      # noqa: E731
+    monkeypatch.setattr(run_gibbs, "ProcessPoolExecutor", InThisProcess)
+    monkeypatch.setattr(run_gibbs, "one_chain", chain)
+    monkeypatch.setattr(run_gibbs, "sweden_data", data("POLICY_RATE"))
+    monkeypatch.setattr(run_gibbs, "us_data", data("FEDFUNDS"))
+    monkeypatch.setattr(run_gibbs, "figure", lambda: None)
+    monkeypatch.setattr(run_gibbs.sw, "RESULTS", tmp_path)
+    run_gibbs.main([])
+    seeds = [20261218, 20261219, 20261220, 20261221]
+    for rate in ("POLICY_RATE", "FEDFUNDS"):
+        assert [c[2:] for c in calls if c[:2] == (rate, "bbe")] == [(s, 2000, 1000, 2) for s in seeds]
+        assert [c[2] for c in calls if c[:2] == (rate, "exact")] == seeds
+    g = pd.read_csv(tmp_path / "gibbs_irf.csv").groupby("run")["median"].mean().round()
+    assert g.to_dict() == {"us_gibbs": 1, "se_gibbs_closed": 1, "us_gibbs_exact": 2, "se_gibbs_closed_exact": 2}
+    meta = json.loads((tmp_path / "gibbs_meta.json").read_text())
+    assert {k: (v["backward_draw"], v["chains"]) for k, v in meta.items()} == {
+        "us_gibbs": ("bbe", 4), "se_gibbs_closed": ("bbe", 4), "us_gibbs_exact": ("exact", 4), "se_gibbs_closed_exact": ("exact", 4)}

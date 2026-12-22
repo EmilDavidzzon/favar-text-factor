@@ -9,6 +9,7 @@ Every model, target and horizon in the preregistration is reported; nothing is d
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from pathlib import Path
 
@@ -105,7 +106,7 @@ def evaluate_country(d: pd.DataFrame, country: str, windows=("expanding",)) -> d
 
 
 def main() -> None:
-    summary = {"captions": {}, "macros": {}}
+    summary = {"evaluated": dt.date.today().isoformat(), "captions": {}, "macros": {}}
     pairs, mcs_all = [], []
     for country in ("sweden", "us"):
         d = load(country)

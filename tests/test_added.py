@@ -5,6 +5,7 @@ import pandas as pd
 
 from src.eval import added as A
 from src.eval import evaluate as E
+from src.eval import stats as S
 
 
 def forecasts(country, origins, ratio_before, ratio_after, break_at="2020-01", h=1):
@@ -45,19 +46,43 @@ def test_us_ratio_without_the_pandemic():
     assert r.DI["without the pandemic"] == 1.0 and r.DI["all"] > 5
 
 
-def test_speech_pair_with_and_without_the_origin_that_explodes():
+def test_speech_pair_with_and_without_the_origins_that_explode():
     rows = []
     for i, o in enumerate(pd.period_range("2004-06", "2021-12", freq="M")):
         e = 2.0 if i % 2 else -2.0
         for m, w, err in (("AR", "expanding", e), ("FAVAR_97", "expanding_from_1997", 2 * e), ("FAVAR_TEXT_97", "expanding_from_1997", e)):
-            if m == "FAVAR_97" and str(o) == "2020-05":
-                err = 1000.0
+            if m == "FAVAR_97" and str(o) in ("2020-05", "2020-06"):
+                err = {"2020-05": 3000.0, "2020-06": 300.0}[str(o)]
             rows.append({"origin": str(o), "data_end": str(o - 1), "target": "ip", "h": 1, "model": m, "window": w, "forecast": 1.0 - err, "truth": 1.0})
     r = A.speech_pair(pd.DataFrame(rows)).set_index("sample")
-    assert r.origins["all"] == 12 * 17 and r.origins["before 2020"] == 12 * 15 and r.origins["without 2020-05"] == 12 * 17 - 1
-    assert r.FAVAR_97["all"] > 30 and r["share FAVAR_97"]["all"] > 0.99 and r["share FAVAR_TEXT_97"]["all"] < 0.01
-    for s in ("without 2020-05", "before 2020", "without the pandemic"):
+    n = 12 * 17      # origins from 2005 to 2021
+    assert r.origins.to_dict() == {"all": n, "without 2020-05": n - 1, "without 2020-05 and 2020-06": n - 2, "before 2020": 12 * 15, "without the pandemic": n - 16}
+    assert r.FAVAR_97["all"] > 30 and r.FAVAR_97["without 2020-05"] > 3
+    assert r["2020-05 in FAVAR_97"]["all"] > 0.98 and r["2020-06 in FAVAR_97"]["without 2020-05"] > 0.9 and r["2020-05 in FAVAR_TEXT_97"]["all"] < 0.01
+    for s in ("without 2020-05 and 2020-06", "before 2020", "without the pandemic"):
         assert r.FAVAR_97[s] == 2.0 and r.FAVAR_TEXT_97[s] == 1.0 and r["with over without"][s] == 0.5
+
+
+def test_speech_pair_tests_every_sample_with_clark_west():
+    """The p-value is that of the function used for the main tables, on the origins of the sample. Two forecasts that
+    explode hide a gain that is there at every other origin."""
+    rng = np.random.default_rng(3)
+    rows = []
+    for o in pd.period_range("2005-01", "2021-12", freq="M"):
+        y, signal = rng.standard_normal(2)
+        y += signal
+        small, big = 0.0, 0.8 * signal
+        if str(o) in ("2020-05", "2020-06"):
+            small, big = 50.0, -60.0
+        rows += [{"origin": str(o), "data_end": str(o - 1), "target": "ip", "h": 3, "model": m, "window": w, "forecast": f, "truth": y}
+                 for m, w, f in (("AR", "expanding", 0.1), ("FAVAR_97", "expanding_from_1997", small), ("FAVAR_TEXT_97", "expanding_from_1997", big))]
+    d = pd.DataFrame(rows)
+    p = A.speech_pair(d).set_index("sample")["Clark-West p"]
+    assert p["all"] > 0.1 and p["without 2020-05"] > 0.1 and p["without 2020-05 and 2020-06"] < 0.001
+    w = d.pivot(index="origin", columns="model", values="forecast").join(d.groupby("origin").truth.first())
+    w = w[w.index < "2020-01"]
+    want = S.clark_west(w.truth.to_numpy(), w.FAVAR_97.to_numpy(), w.FAVAR_TEXT_97.to_numpy(), 3)["p"]
+    assert p["before 2020"] == round(want, 4)
 
 
 def test_counts_of_the_three_tests(tmp_path, monkeypatch):
@@ -73,3 +98,16 @@ def test_counts_of_the_three_tests(tmp_path, monkeypatch):
     c = A.test_counts("sweden").set_index("model")
     assert c.loc["FAVAR", ["CW", "DM better", "DM worse", "GW better", "GW worse"]].tolist() == [3, 2, 1, 1, 1]
     assert c.loc["RF", ["DM better", "DM worse"]].tolist() == [0, 4] and pd.isna(c.loc["RF", "CW"]) and pd.isna(c.loc["RF", "GW better"])
+
+
+def test_the_leaderboards_date_is_that_of_its_newest_part(tmp_path, monkeypatch):
+    """It has the tables of the evaluation and the live ledger; it used to show the date of the ledger only."""
+    import json
+    from src.report import site_data
+    (tmp_path / "live").mkdir()
+    monkeypatch.setattr(site_data, "REPO", tmp_path)
+    monkeypatch.setattr(site_data, "RES", tmp_path)
+    (tmp_path / "live" / "forecasts.csv").write_text("country,written_at\nsweden,2026-12-19T14:11:08Z\nus,2026-12-18T14:11:08Z\n")
+    for evaluated, shown in (("2026-12-22", "2026-12-22"), ("2026-12-01", "2026-12-19"), (None, "2026-12-19")):
+        (tmp_path / "forecast_summary.json").write_text(json.dumps({"evaluated": evaluated} if evaluated else {}))
+        assert site_data.leaderboard_date() == shown

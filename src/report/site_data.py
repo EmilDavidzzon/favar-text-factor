@@ -130,6 +130,13 @@ def leaderboard() -> dict:
     return out
 
 
+def leaderboard_date() -> str:
+    """The later of the two parts of the leaderboard: the evaluation behind its tables and the newest row of the live ledger."""
+    led, sj = REPO / "live" / "forecasts.csv", RES / "forecast_summary.json"
+    return max(pd.read_csv(led, dtype=str).written_at.max()[:10] if led.exists() else "",
+               json.loads(sj.read_text()).get("evaluated", "") if sj.exists() else "")
+
+
 def stamp(paths) -> str:
     ts = [p.stat().st_mtime for p in paths if p.exists()]
     return dt.datetime.fromtimestamp(max(ts), dt.timezone.utc).strftime("%Y-%m-%d") if ts else ""
@@ -142,11 +149,9 @@ def main() -> None:
         (OUT / name).write_text(json.dumps(obj, separators=(",", ":"), default=str))
     # dates from the content, not file times (a fresh checkout resets those)
     fz = json.loads((RES / "sweden_panel_freeze.json").read_text())
-    led = REPO / "live" / "forecasts.csv"
-    led_at = pd.read_csv(led, dtype=str).written_at.max()[:10] if led.exists() else ""
     updated = {"irf": fz.get("fetched", ""),
                "text": data["text.json"]["last_speech"],
-               "leaderboard": led_at or (RES / "forecast_preregistration_hash.txt").read_text().split("frozen at: ")[-1][:10],
+               "leaderboard": leaderboard_date() or (RES / "forecast_preregistration_hash.txt").read_text().split("frozen at: ")[-1][:10],
                "generated": dt.date.today().isoformat()}
     (OUT / "updated.json").write_text(json.dumps(updated, indent=1))
     print(updated)

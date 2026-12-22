@@ -12,9 +12,11 @@ A4: how many horizons have a p-value below 0.05 in the Clark-West test (one-side
 Diebold-Mariano test with the HLN correction and the Giacomini-White test on rolling windows (both two-sided), by
 country, model and target. For the two-sided tests the count is split by which forecast was more accurate.
 
-The US speech pair (windows from 1997): both models explode at the origin May 2020. Their ratios are given with and
-without that origin, before 2020 and without the pandemic targets, and the US confidence sets are counted once more
-without it (decisions log, 2026-12-22, last entry).
+The US speech pair (windows from 1997): both models explode at the origins May and June 2020. Their ratios and Clark-West
+p-values are given for all origins, without the first and without both, before 2020 and without the pandemic targets, and
+the US confidence sets are counted once more without the first and without both (decisions log, 2026-12-22, the entries
+on the origin that dominates the comparison and on the blind checks). With origins left out, the variance in the test
+treats the months on either side as neighbours.
 
 Writes reports/results/added_fc_splits.csv, added_fc_test_counts.csv, added_fc_pair.csv and added_fc_pair_sets.json.
 """
@@ -33,7 +35,7 @@ PANDEMIC = (pd.Period("2020-03", "M"), pd.Period("2021-06", "M"))
 LEVEL = 0.05
 TARGETS = ("ip", "inflation", "unemployment")
 PAIR = ("FAVAR_97", "FAVAR_TEXT_97")
-EXPLODES = "2020-05"      # the origin at which both models of the pair explode
+EXPLODES = ("2020-05", "2020-06")      # the origins at which both models of the pair explode
 
 
 def touches_pandemic(last_month: pd.Series, h: int) -> pd.Series:
@@ -69,9 +71,14 @@ def pair_window(d: pd.DataFrame, tg: str, h: int) -> pd.DataFrame:
     return E.wide(d[d.origin >= "2005-01"], ["expanding", "expanding_from_1997"], tg, h)
 
 
+def without_exploding(w: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """w without the first of the origins EXPLODES and without all of them."""
+    return {"without " + " and ".join(EXPLODES[:k]): w[~w.index.isin(EXPLODES[:k])] for k in range(1, len(EXPLODES) + 1)}
+
+
 def speech_pair(d: pd.DataFrame) -> pd.DataFrame:
-    """The US models with and without speeches: RMSE relative to AR and to each other by sample, and the share of the origin
-    EXPLODES in the squared error of the sample."""
+    """The US models with and without speeches by sample: RMSE relative to AR and to each other, the one-sided Clark-West
+    p-value of the speech factor, and the share of each origin in EXPLODES in the squared error."""
     rows = []
     for tg in TARGETS:
         for h in sorted(d.h.unique()):
@@ -79,30 +86,32 @@ def speech_pair(d: pd.DataFrame) -> pd.DataFrame:
             if w.empty:
                 continue
             last = d[(d.target == tg) & (d.h == h)].groupby("origin").data_end.first().reindex(w.index)
-            sq = pd.DataFrame({m: (w["truth"] - w[m]) ** 2 for m in ("AR", *PAIR)})
-            samples = {"all": sq, f"without {EXPLODES}": sq[sq.index != EXPLODES], "before 2020": sq[sq.index < BREAK],
-                       "without the pandemic": sq[~touches_pandemic(last, int(h))]}
+            samples = {"all": w, **without_exploding(w), "before 2020": w[w.index < BREAK],
+                       "without the pandemic": w[~touches_pandemic(last, int(h))]}
             for name, x in samples.items():
-                mse = x.mean()
+                sq = pd.DataFrame({m: (x["truth"] - x[m]) ** 2 for m in ("AR", *PAIR)})
+                mse = sq.mean()
+                cw = S.clark_west(*(x[c].to_numpy() for c in ("truth", *PAIR)), int(h))
                 rows.append({"target": E.TARGET_LABEL[tg], "h": int(h), "sample": name, "origins": len(x),
                              **{m: round(float((mse[m] / mse["AR"]) ** 0.5), 3) for m in PAIR},
-                             "with over without": round(float((mse[PAIR[1]] / mse[PAIR[0]]) ** 0.5), 3),
-                             **{f"share {m}": round(float(x[m].get(EXPLODES, 0.0) / x[m].sum()), 3) for m in PAIR}})
+                             "with over without": round(float((mse[PAIR[1]] / mse[PAIR[0]]) ** 0.5), 3), "Clark-West p": round(cw["p"], 4),
+                             **{f"{o} in {m}": round(float(sq[m].get(o, 0.0) / sq[m].sum()), 3) for o in EXPLODES for m in PAIR}})
     return pd.DataFrame(rows)
 
 
-def sets_without_origin(d: pd.DataFrame) -> dict:
-    """US 90% model confidence sets without the origin EXPLODES: how many keep every model, and which models the others drop."""
+def sets_without_origins(d: pd.DataFrame) -> dict:
+    """US 90% model confidence sets without the origins EXPLODES (the first, then all): how many keep every model, and which
+    models the others drop."""
     out, n = {}, 0
     for tg in TARGETS:
         for h in sorted(d.h.unique()):
-            w = pair_window(d, tg, int(h))
-            w = w[w.index != EXPLODES]
-            r = S.mcs(pd.DataFrame({m: (w["truth"] - w[m]) ** 2 for m in w.columns if m != "truth"}), int(h))
             n += 1
-            if not r.in_mcs.all():
-                out[f"{E.TARGET_LABEL[tg]} {int(h)}"] = sorted(r[~r.in_mcs].model)
-    return {"sets": n, "keep_every_model": n - len(out), "dropped": out}
+            for name, w in without_exploding(pair_window(d, tg, int(h))).items():
+                r = S.mcs(pd.DataFrame({m: (w["truth"] - w[m]) ** 2 for m in w.columns if m != "truth"}), int(h))
+                dropped = out.setdefault(name, {})
+                if not r.in_mcs.all():
+                    dropped[f"{E.TARGET_LABEL[tg]} {int(h)}"] = sorted(r[~r.in_mcs].model)
+    return {"sets": n, **{name: {"keep_every_model": n - len(x), "dropped": x} for name, x in out.items()}}
 
 
 def test_counts(country: str) -> pd.DataFrame:
@@ -143,8 +152,10 @@ def main() -> None:
             stored = pd.read_csv(E.RES / "tab_fc_rmse_us_2005.csv")
             same = pair[pair["sample"] == "all"].reset_index(drop=True)
             pd.testing.assert_frame_equal(same[list(PAIR)], stored[list(PAIR)], check_dtype=False)
+            stored = pd.read_csv(E.RES / "tab_fc_text_pair.csv").query("country == 'us'").reset_index(drop=True)
+            pd.testing.assert_series_equal(same["Clark-West p"], stored["CW p"], check_names=False)
             pair.to_csv(E.RES / "added_fc_pair.csv", index=False)
-            (E.RES / "added_fc_pair_sets.json").write_text(json.dumps(sets_without_origin(d), indent=2) + "\n")
+            (E.RES / "added_fc_pair_sets.json").write_text(json.dumps(sets_without_origins(d), indent=2) + "\n")
     pd.concat(splits, ignore_index=True).to_csv(E.RES / "added_fc_splits.csv", index=False)
     c = pd.concat(counts, ignore_index=True)
     c.to_csv(E.RES / "added_fc_test_counts.csv", index=False)

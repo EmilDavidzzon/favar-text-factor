@@ -9,9 +9,10 @@ Reads three sets of result files and writes reports/results/corrections_2026-12-
                     old_code_frozen_data, and the published file where the two are identical
   corrected         reports/results, the corrected code on the same frozen files
 
-old_code against published is the effect of revised data, corrected against old_code the effect of the corrections. Run
-once, on 22 December 2026, and not part of the daily run: the daily run rewrites some files in reports/results with
-newer data, so the comparison has to stay as it was.
+old_code against published is the effect of revised data, corrected against old_code the effect of the corrections. The
+one-step rows are the exception: the old sampler draws other numbers on another processor, so the first difference holds
+that too. Run on 22 December 2026 and not part of the daily run: the daily run rewrites some files in reports/results
+with newer data, so the comparison has to stay as it was.
 """
 
 from __future__ import annotations
@@ -247,7 +248,7 @@ def rows(r: Results) -> list[tuple[str, str, str, str]]:
         codes = "A2" if country == "sweden" else "C2"
         both = "A2, C2" if country == "sweden" else "C2"
         for tg in ("IP", "inflation", "unemployment"):
-            add(p, f"{tg}: RMSE of the autoregression at 1, 3, 6 and 12 months", "A2" if country == "sweden" else "none", ", ".join(f"{t.loc[(tg, h), 'AR RMSE']:.2f}" for h in HORIZONS))
+            add(p, f"{tg}: RMSE of the autoregression at 1, 3, 6 and 12 months", "A2" if country == "sweden" else "none", ", ".join(f"{t.loc[(tg, h), 'AR RMSE']:.3f}" for h in HORIZONS))
             for mdl in ("DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"):
                 if mdl in t:
                     c_ = {"BVAR": f"{codes}, A5" if country == "sweden" else "A5, C2", "FAVAR_TEXT": both + ", D1"}.get(mdl, both)
@@ -280,21 +281,42 @@ def forecast_files(folders: list[Path], into: Path) -> Path:
     return into
 
 
-def sets_with_every_model(folders: list[Path]) -> tuple[dict[str, int], int]:
+def forecast_data(folders: list[Path]) -> dict[str, pd.DataFrame]:
+    """The forecasts of one set of result files with their outcomes, by country."""
+    from src.eval import evaluate as E
+    stored = E.FC
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            E.FC = forecast_files(folders, Path(tmp) / "forecasts")
+            return {c: E.load(c) for c in ("sweden", "us")}
+        finally:
+            E.FC = stored
+
+
+def without_two_origins(us: pd.DataFrame) -> dict[str, str]:
+    """RMSE ratios of the main US FAVAR without the origins May and June 2020, by target. The corrected filling moves the
+    forecasts of these two far more than all others, so these ratios show what it does elsewhere."""
+    from src.eval import evaluate as E
+    from src.eval.added import EXPLODES
+    out = {}
+    for tg in ("ip", "inflation", "unemployment"):
+        r = []
+        for h in HORIZONS:
+            w = E.wide(us, "expanding", tg, h)
+            w = w[~w.index.isin(EXPLODES)]
+            r.append(E.rmse(w["truth"] - w["FAVAR"]) / E.rmse(w["truth"] - w["AR"]))
+        out[E.TARGET_LABEL[tg]] = ", ".join(f"{x:.3f}" for x in r)
+    return out
+
+
+def sets_with_every_model(data: dict[str, pd.DataFrame]) -> tuple[dict[str, int], int]:
     """Number of 90% model confidence sets that keep every model, with each of the two bootstraps, and number of sets.
 
     The files from before the corrections only hold the random blocks, so the sets are computed again here."""
     from src.eval import evaluate as E
     from src.eval import stats as S
     n, total = {"stationary": 0, "circular": 0}, 0
-    stored = E.FC
-    with tempfile.TemporaryDirectory() as tmp:
-        try:
-            E.FC = forecast_files(folders, Path(tmp) / "forecasts")
-            data = {c: E.load(c) for c in ("sweden", "us")}
-        finally:
-            E.FC = stored
-    data["us"] = data["us"][data["us"].origin >= "2005-01"]
+    data = {**data, "us": data["us"][data["us"].origin >= "2005-01"]}
     for country, windows in (("sweden", ["expanding"]), ("us", ["expanding", "expanding_from_1997"])):
         for tg in ("ip", "inflation", "unemployment"):
             for h in HORIZONS:
@@ -306,8 +328,13 @@ def sets_with_every_model(folders: list[Path]) -> tuple[dict[str, int], int]:
     return n, total
 
 
-def confidence_sets() -> list[tuple[str, str, str, str, str, str]]:
-    counts = {k: sets_with_every_model(v) for k, v in SETS.items()}
+def from_forecast_files() -> list[tuple[str, str, str, str, str, str]]:
+    """The rows that need the single forecasts and not only the stored tables."""
+    data = {k: forecast_data(v) for k, v in SETS.items()}
+    ratio = {k: without_two_origins(d["us"]) for k, d in data.items()}
+    out = [("Forecasts, US", f"{tg}: FAVAR, RMSE ratio without the origins May and June 2020 (made after the results)", "C2", *(ratio[k][tg] for k in SETS))
+           for tg in ratio["corrected"]]
+    counts = {k: sets_with_every_model(d) for k, d in data.items()}
     keys = ["country", "target", "h"]
     checks = (("corrected", "in_mcs", "circular"), ("corrected", "in_mcs_stationary", "stationary"), ("published", "in_mcs", "stationary"))
     for name, column, b in checks:      # what the evaluation itself stored
@@ -315,8 +342,8 @@ def confidence_sets() -> list[tuple[str, str, str, str, str, str]]:
         if stored != counts[name][0][b]:
             raise RuntimeError(f"{name}, {b} blocks: {counts[name][0][b]} sets keep every model here, {stored} in the stored file")
     p, total = "Model confidence sets", counts["corrected"][1]
-    return [(p, f"sets that keep every model (of {total}), {lab}", codes, *(str(counts[k][0][b]) for k in SETS))
-            for b, lab, codes in (("stationary", "blocks of random length", "A2, C2, A5"), ("circular", "blocks of h months", "A6, A2, C2, A5"))]
+    return out + [(p, f"sets that keep every model (of {total}), {lab}", codes, *(str(counts[k][0][b]) for k in SETS))
+                  for b, lab, codes in (("stationary", "blocks of random length", "A2, C2, A5"), ("circular", "blocks of h months (on the published forecasts counted afterwards)", "A6, A2, C2, A5"))]
 
 
 def main() -> None:
@@ -328,7 +355,7 @@ def main() -> None:
         raise RuntimeError("a row appears twice")
     order = {k: i for i, k in enumerate(zip(*[pd.DataFrame(rows(Results(SETS["corrected"])))[c] for c in (0, 1)]))}
     tab = tab.assign(o=[order[k] for k in zip(tab.part, tab.quantity)]).sort_values("o").drop(columns="o")
-    tab = pd.concat([tab, pd.DataFrame(confidence_sets(), columns=tab.columns)], ignore_index=True).fillna("")
+    tab = pd.concat([tab, pd.DataFrame(from_forecast_files(), columns=tab.columns)], ignore_index=True).fillna("")
     tab.to_csv(OUT, index=False)
     same = (tab.published == tab.corrected).sum()
     print(f"{len(tab)} rows; {same} the same before and after; {(tab.published != tab.old_code).sum()} changed by revised data")

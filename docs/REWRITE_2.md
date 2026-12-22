@@ -8,17 +8,18 @@ The results were corrected on 22 December 2026 (decisions log of that day in `do
 
 "Old" is the report as published, "new" the corrected code on the data frozen on 22 December. Line numbers are those of the source files on this branch; every paragraph is one line.
 
-One thing first, because it comes back in five paragraphs. In the corrected tables the six stable Swedish runs agree on the signs: the responses of GDP and CPIF are negative from month 10 to 48, that of KIX is positive (a weaker krona) from month 16 to 48. That agreement depends on how the empty cells of the panels are filled. With three factors in the filling step instead of eight and four, seven runs are stable and the signs vary again: GDP after four years runs from -0.76 to +1.03, CPIF from -0.66 to +0.40 (Table `tab:addfilling`). So "the signs vary" no longer follows from the main tables, and "the signs agree" would lean on a choice in the filling step. No band excludes zero for GDP, industrial production, CPIF or KIX in any stable run, with either filling. Those are the two-step runs. With one-step estimation the bands for GDP and KIX do exclude zero at most horizons, for a reason that makes them poor evidence (paragraph 6).
+One thing first, because it comes back in five paragraphs. In the corrected tables the six stable Swedish runs agree on the signs: the responses of GDP and CPIF are negative from month 10 to 48, that of KIX is positive (a weaker krona) from month 16 to 48. That agreement depends on how the empty cells of the panels are filled. With three factors in the filling step instead of eight and four, seven runs are stable and the signs vary again: GDP after four years runs from -0.76 to +1.03, CPIF from -0.66 to +0.40 (Table `tab:addfilling`). So "the signs vary" no longer follows from the main tables, and "the signs agree" would lean on a choice in the filling step. No band excludes zero for GDP, industrial production, CPIF or KIX in any stable run, with either filling. Those are the two-step runs. One-step estimation of the run without the euro area block does give bands that exclude zero: below zero for GDP at 42 of 49 horizons and for CPIF at 6, above zero for KIX at 41. About half of that comes from the paper's approximate factor draw. With the exact draw the counts are 20, 0 and 15 (paragraph 6).
 
-The audit also found something about those sentences that was not on the list of corrections (C1). Two stable runs with the 2-year yield from the first round, on 18 December, are left out of "the stable runs". In one of them the band for KIX lay below zero (a stronger krona) at 48 of 49 horizons. They were not rerun with the corrected filling, so I do not know whether that still holds. It concerns "none differs significantly from zero" and the sentences like it in paragraphs 1, 2, 10 and 13.
+The audit also found something about those sentences that was not on the list of corrections (C1). Two stable runs with the 2-year yield from the first round, on 18 December, are left out of "the stable runs". In one of them, with 2 lags, the band for KIX lay below zero (a stronger krona) at 48 of 49 horizons. In the other, without the euro area block, the bands for GDP and industrial production lay above zero in months 1 to 5. They were not rerun with the corrected filling, so I do not know whether that still holds. It concerns "none differs significantly from zero" and the sentences like it in paragraphs 1, 2, 10 and 13.
 
 ## 1. Abstract, `report/sections/abstract.tex:3`
 
 | sentence | status | old | new | finding |
 |---|---|---|---|---|
-| "In Sweden, the estimated responses of GDP, consumer prices and the krona vary in sign across stable specifications, ..." | false for the main tables beyond month 15 | 7 stable runs; GDP mixed from month 30, CPIF from month 1, KIX until month 21 | 6 stable runs; same sign for GDP and CPIF from month 10, for KIX from month 16 | C2 |
-| "... and none differs significantly from zero." | incomplete | 0 horizons in any stable run | 0 horizons in any stable run. With the restricted bootstrap, KIX in the run with five factors at 23 horizons and CPIF in the run with 3-month Euribor at one. On 2001 to 2014 alone, GDP in the main model at 38 of 49 horizons | C4, C3 |
+| "In Sweden, the estimated responses of GDP, consumer prices and the krona vary in sign across stable specifications, ..." | false for the main tables beyond month 15 | 7 stable runs; signs mixed for GDP in months 1 to 2, 4 to 13 and from 30, for CPIF from month 1, for KIX until month 21 | 6 stable runs; same sign for GDP and CPIF from month 10, for KIX from month 16 | C2 |
+| "... and none differs significantly from zero." | incomplete | 0 horizons in any stable run | 0 horizons in any stable run. With the restricted bootstrap, KIX in the run with five factors at 23 horizons and CPIF in the run with 3-month Euribor at one. On 2001 to 2014 alone, GDP in the main model at 38 of 49 horizons. With one-step estimation without the euro area block, GDP, KIX and CPIF at 42, 41 and 6 horizons (20, 15 and 0 with the exact draw) | C4, C3, B1 |
 | "The dictionary score predicts the direction of the following month's rate decision, most clearly for the ECB and the Riksbank." | incomplete | AUC 0.855 and 0.733 | 0.854 and 0.752. The sign of the last change alone gives 0.842 and 0.807 | D6 |
+| "Adding the speech factor to the FAVAR yields no statistically significant forecast gain." | holds for the preregistered tests; incomplete | 0 of 24 tests at the 10 per cent level, also without the US origins May and June 2020 | 0 of 24. In the US this depends on those two origins, at which both models explode. Without them 3 of the 12 US tests have a p-value below 0.05: industrial production one, three and six months ahead (p 0.0106, 0.0069 and 0.0356; ratios 0.994, 0.989 and 0.976). Before 2020 none has. The origins were left out after the results were known, and nothing is adjusted for 12 tests (Table `tab:addfcpairtests`) | C2, A11 |
 | "High-frequency surprises around Riksbank announcements provide a weak instrument when summed by month." | incomplete (audit, not corrected) | F 5.3 | F 5.1. One pair only, the 2-year swap surprise against the 2-year yield; Working Paper 445 reports 27.8 for its target factor and 7.5 for its path factor | C9 |
 
 ## 2. Introduction, `report/sections/introduction.tex:11`
@@ -28,6 +29,7 @@ The audit also found something about those sentences that was not on the list of
 | "In Sweden, the estimates for GDP, consumer prices and the krona change sign across stable specifications, ..." | false for the main tables beyond month 15 | as in 1 | as in 1 | C2 |
 | "... and their 90 per cent bands always include zero." | incomplete | 0 horizons in any stable run | as in 1 | C4, C3 |
 | "At the Riksbank and the ECB, the dictionary score helps predict next month's rate decision even after we control for this month's decision." | incomplete | p 0.0203 and 0.0015 | p 0.0063 and 0.0008. With the sign of the last change added, 0.0347 and 0.1165 | D6 |
+| "Adding speeches ... yields no significant gain in the preregistered forecast comparison." | holds; incomplete | as in 1 | as in 1 | C2, A11 |
 
 ## 3. Swedish FAVAR, `report/sections/results.tex:20`
 
@@ -38,9 +40,9 @@ The audit also found something about those sentences that was not on the list of
 | "In the sample starting in 2005, the four-year estimate is +1.22 per cent." | false as an example of a stable run | +1.22, largest root 0.9957 | +1.83, largest root 1.0126, so this run fails the stability rule | C2 |
 | "The main model puts CPIF at -0.30 per cent after four years and KIX at +0.13 per cent after one year ..." | number | -0.30, +0.13 | -0.83, +0.26 | C2 |
 | "Increasing the number of domestic factors from three to five reverses both signs." | false | CPIF +0.22 after four years, KIX -0.20 after one | CPIF -0.44, KIX +0.12 | C2 |
-| "In all \seStableRuns{} stable runs, the 90 per cent bands for GDP, industrial production, CPIF and the krona include zero at every horizon." | incomplete | 7 runs | 6 runs (the macro updates). under the restricted bootstrap the band excludes zero for KIX with five factors at 23 horizons and for CPIF with 3-month Euribor at one | C2, C4 |
+| "In all \seStableRuns{} stable runs, the 90 per cent bands for GDP, industrial production, CPIF and the krona include zero at every horizon." | incomplete | 7 runs | 6 runs (the macro updates). Under the restricted bootstrap the band excludes zero for KIX with five factors at 23 horizons and for CPIF with 3-month Euribor at one | C2, C4 |
 | "Interest rates, and unemployment in the month of the shock, respond significantly in all \seStableRuns{} stable runs, economic sentiment in six, and share prices in four." | number | sentiment 6 of 7, share prices 4 of 7 | sentiment 6 of 6, share prices 6 of 6 | C2 |
-| "Our estimates show a weaker krona after a year, a later trough in CPIF and an initial decline in unemployment." | incomplete | the lowest CPIF value is in month 48, the last one, so there is no trough; the comparison table marked no band as excluding zero | the same for CPIF. The band for unemployment excludes zero, on the side of a fall, and the table now says so | C10, E1 |
+| "Our estimates show a weaker krona after a year, a later trough in CPIF and an initial decline in unemployment." | incomplete | the lowest CPIF value is in month 48, the last one, so there is no trough; the comparison table marked no band as excluding zero | the same for CPIF. In the month of the shock the band for unemployment lies below zero, and the table now says so | C10, E1 |
 
 Still true: the model agrees with Working Paper 445 only on the initial appreciation and on an output trough more than two years out (month 36, was 40). As before, "4 lags" and "lags by AIC" are the same model, so six runs are five models (C10).
 
@@ -60,7 +62,7 @@ Still true: the shares of horizons inside the band come from macros. They are no
 | sentence | status | old | new | finding |
 |---|---|---|---|---|
 | "The largest root is 0.9834 with the one-year Treasury yield over 1959--2026 and 0.9773 with the Wu--Xia shadow rate over 1960--2022." | number | 0.9834, 0.9773 | 0.9832, 0.9783 | C2 |
-| "After a 25 basis point tightening, industrial production and payroll employment fall and unemployment rises, but the CPI also rises ..." | incomplete | with the one-year yield, the band for industrial production lies below zero at 25 of 49 horizons | at none; the point estimates keep their signs. With the shadow rate 42 horizons (45 before) | C2 |
+| "After a 25 basis point tightening, industrial production and payroll employment fall and unemployment rises, but the CPI also rises ..." | incomplete | with the one-year yield, the band for industrial production lies below zero at 25 of 49 horizons | at none. In months 1 to 3 it lies above zero (months 1 and 2 before), so the only clear response is a short rise. The point estimate is positive until month 5 (month 3 before) and negative after that. For payroll employment the band is above zero in months 1 to 3 and below it from month 15 (month 6 before). With the shadow rate the band for industrial production is below zero at 42 horizons (45 before) | C2 |
 
 ## 6. One-step estimation, `report/sections/results.tex:34`
 
@@ -80,9 +82,9 @@ Still holds: the CPI decline is larger with one-step estimation, but by less (-0
 |---|---|---|---|---|
 | "The dictionary score distinguishes hikes from cuts most clearly at the ECB." | incomplete | AUC 0.855 | 0.854, 95 per cent interval 0.726 to 0.962. The sign of the last change alone gives 0.842 | D6, D7 |
 | "The area under the receiver operating characteristic curve (AUC) is \polAucEcb{} for the ECB, \polAucRb{} for the Riksbank and \polAucFed{} for the Federal Reserve." | holds, macros update; incomplete | 0.855, 0.733, 0.619 | 0.854, 0.752, 0.605. The Fed's interval, 0.434 to 0.759, includes 0.5 | D1, D7 |
-| "The coefficient on the score is significant for the ECB and the Riksbank." | incomplete | p 0.0015 and 0.0203 | 0.0008 and 0.0063 (macros update). With the sign of the last change in the model, 0.1165 for the ECB and 0.0347 for the Riksbank | D6 |
+| "The coefficient on the score is significant for the ECB ($p=\polPEcb$) and the Riksbank ($p=\polPRb$) ..." | incomplete | p 0.0015 and 0.0203 | 0.0008 and 0.0063 (macros update). With the sign of the last change in the model, 0.1165 for the ECB and 0.0347 for the Riksbank | D6 |
 | "For the first 150 excerpts labelled by Claude, the rank correlations with the labels are \hawkSpearman{} for the dictionary score and \toneSpearman{} for tone." | false count, macros update | 150 excerpts, 0.323 and 0.034 | 141 of the 150, 0.305 and 0.009. The other nine speeches were by people who do not work at the three banks | D1 |
-| "Across all 300 excerpts they are \hawkSpearmanAll{} and \toneSpearmanAll{}, respectively." | false count, macros update | 300 excerpts, 0.347 and 0.117 | 285 of the 300, 0.335 and 0.105 | D1 |
+| "Across all 300 excerpts they are \hawkSpearmanAll{} and \toneSpearmanAll{}, respectively." | false count, macros update | 300 excerpts, 0.347 and 0.117 | 285 of the 300, 0.335 and 0.105. The one for tone is no longer significant at 5 per cent (p 0.0772, was 0.0421) | D1 |
 
 The comparisons between tone and the dictionary score in this paragraph all hold (for the Fed barely: AUC 0.600 for tone against 0.605), and so do the statements about bond yields.
 
@@ -104,12 +106,13 @@ The sentences on GDP, CPIF and KIX in Sweden hold: with speeches the estimates a
 | "The one-sided Clark--West tests are significant at 5 per cent in all eight comparisons." | false | 8 of 8 | 7 of 8. For inflation one month ahead p is 0.0745 | A2, C2 |
 | the same sentence | incomplete | the Diebold-Mariano test rejects in 2 of the 8, the Giacomini-White test in none | 1 of 8 (unemployment three months ahead), and none | A4 |
 | "At twelve months the random forest's relative RMSE is 0.79." | number | 0.792 | 0.797, which rounds to 0.80 | C2 |
-| "The ratios range from 1.005 to 1.03 in Sweden and from 0.834 to 1.021 in the US." | number | as quoted | 1.003 to 1.027 in Sweden, 0.114 to 1.225 in the US. Without the origin May 2020, at which both US models explode, 0.824 to 1.016 | C2, A2, A11 |
-| "The lowest ratio is for US inflation a year ahead, where the Clark--West p-value is 0.1317." | false | 0.834, p 0.1317 | the lowest is for US unemployment a year ahead, 0.114 with p 0.1526, and it comes from one forecast: at the origin May 2020 the model without speeches puts the unemployment rate up by 564 points. US inflation a year ahead has 0.658, p 0.1526. Without that origin it is again the lowest, 0.824 | C2, A11 |
+| "The ratios range from 1.005 to 1.03 in Sweden and from 0.834 to 1.021 in the US." | number | as quoted | 1.003 to 1.027 in Sweden, 0.114 to 1.225 in the US. Without the origins May and June 2020, at which both US models explode, 0.816 to 1.044 | C2, A2, A11 |
+| "The lowest ratio is for US inflation a year ahead, where the Clark--West p-value is 0.1317." | false | 0.834, p 0.1317 | the lowest is for US unemployment a year ahead, 0.114 with p 0.1526, and it comes from one forecast: at the origin May 2020 the model without speeches puts the unemployment rate up by 564 points. US inflation a year ahead has 0.658, p 0.1526. Without May and June 2020 it is again the lowest, 0.816, p 0.1268 | C2, A11 |
+| "None of the 24 tests finds a significant gain at the 10 per cent level." | holds; incomplete | lowest p 0.1105 | lowest p 0.1351. Without May and June 2020 as in 1 | C2, A11 |
 
-These hold: the autoregression is still the best model for Swedish industrial production a year ahead (the next one has 1.194). For US inflation the random forest still ranks first and LightGBM second at six and twelve months (0.876 and 0.901, 0.797 and 0.857). None of the 24 tests of the speech factor is significant at 10 per cent (lowest p 0.1351; 0.1105 before).
+These hold: the autoregression is still the best model for Swedish industrial production a year ahead (the next one has 1.194). For US inflation the random forest still ranks first and LightGBM second at six and twelve months (0.876 and 0.901, 0.797 and 0.857).
 
-Not corrected, from the audit (A11): both US models in the speech comparison do worse than the autoregression in most cells, 10 of 12 without speeches and 11 of 12 with them, so the comparison is between two weak models.
+Not corrected, from the audit (A11): both US models in the speech comparison do worse than the autoregression in most cells, 10 of 12 without speeches and 11 of 12 with them, so the comparison is between two weak models. That too depends on the two origins of 2020: without them it is 5 and 6 of 12.
 
 ## 10. Discussion of Sweden, `report/sections/discussion.tex:4`
 
@@ -119,12 +122,15 @@ Not corrected, from the audit (A11): both US models in the speech comparison do 
 | "... and none of these three responses is statistically significant." | incomplete | 0 horizons in any stable run | as in 1 | C4, C3 |
 | "The Riksbank changed its policy rate just six times between February 2015 and April 2022 ..." | holds by the day the rate took effect | 6 | 6. Counted by announcement, as the corrected speech test does, the rise decided on 28 April 2022 is a seventh | D2 |
 
+For you to judge: the paragraph starts with "The clearest difference between our main estimates and Riksbank Working Paper 445 concerns the krona." In the comparison table the only band that excludes zero is that of unemployment in the month of the shock. It falls there, and the paper has a rise (E1).
+
 ## 11. Discussion of speeches, `report/sections/discussion.tex:7`
 
 | sentence | status | old | new | finding |
 |---|---|---|---|---|
 | "The dictionary score distinguishes hikes from cuts with an AUC above 0.6 at all three banks." | holds for the estimates; incomplete | 0.855, 0.733, 0.619 | 0.854, 0.752, 0.605. The Fed's interval, 0.434 to 0.759, includes 0.5 | D1, D7 |
 | "For the ECB and the Riksbank it also adds information beyond the current month's decision." | holds; incomplete | p 0.0015 and 0.0203 | 0.0008 and 0.0063. Beyond the current decision and the sign of the last change, 0.1165 and 0.0347 | D6 |
+| "... none of the forecasts improves significantly." | holds; incomplete | as in 1 | as in 1 | C2, A11 |
 
 ## 12. Discussion of the forecasts, `report/sections/discussion.tex:10`
 
@@ -134,7 +140,7 @@ Not corrected, from the audit (A11): both US models in the speech comparison do 
 | "With speeches, the ratio rises to 0.901." | number | 0.901 | 0.946 | A2, C2 |
 | "Attributing the gain over the autoregression to speeches would therefore be misleading." | holds; incomplete | the gain comes from 2020 on: 1.049 before, 0.860 from then | 1.056 before, 0.926 from then | A3 |
 | "For inflation and changes in unemployment, the Clark--West test favours the FAVAR over the autoregression at the 5 per cent level at all four horizons." | false | 8 of 8 | 7 of 8, not for inflation one month ahead (p 0.0745) | A2, C2 |
-| "... the 90 per cent model confidence set retains every model in 18 of the 24 comparisons, including US inflation at both of these horizons." | number | 18, with blocks of random length | 17 with blocks of h months, as preregistered; 16 with blocks of random length. US inflation at six and twelve months still keeps every model | A6, A2, C2, A5 |
+| "... the 90 per cent model confidence set retains every model in 18 of the 24 comparisons, including US inflation at both of these horizons." | number | 18, with blocks of random length | 17 with blocks of h months, as preregistered; 16 with blocks of random length. With ten bootstrap seeds the first number is 16 or 17 and the second 16 to 19. US inflation at six and twelve months still keeps every model | A6, A2, C2, A5 |
 | the same sentence | incomplete | | for US inflation a year ahead the set keeps the two models on windows from 1997 although their errors are more than 1,000 times the autoregression's. One huge error (May 2020) makes the test unable to reject | C2, A11 |
 
 These hold: no model beats the autoregression for Swedish industrial production a year ahead, and the random forest and LightGBM have the lowest errors for US inflation six and twelve months ahead.
@@ -146,3 +152,4 @@ These hold: no model beats the autoregression for Swedish industrial production 
 | "The dictionary score helps predict the direction of the next rate decision, especially at the ECB and the Riksbank." | incomplete | as in 2 | as in 2 | D6 |
 | "Even among the stable models, the signs vary ..." | false for the main tables beyond month 15 | as in 1 | as in 1 | C2 |
 | "... and the 90 per cent bands include zero for GDP, CPIF and the krona." | incomplete | 0 horizons in any stable run | as in 1 | C4, C3 |
+| "Adding speeches to the FAVAR ... yields no statistically significant gain in the preregistered forecasts." | holds; incomplete | as in 1 | as in 1 | C2, A11 |

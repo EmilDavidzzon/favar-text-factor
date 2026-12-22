@@ -173,9 +173,10 @@ def sweden() -> None:
     mac("seMainIndicator", ind_label)
     mac("seBaiNg", m["bai_ng_domestic"].get("IC_p2")); mac("seBaiNgF", m["bai_ng_foreign"].get("IC_p2"))
     ext = pd.read_csv(RES / "sweden_favar_wp445_check.csv")
-    ext["agrees"] = ext.agrees.map({True: "yes", False: "no"}); ext["band_excludes_zero"] = ext.band_excludes_zero.map({True: "yes", False: "no"})
+    ext["agrees"] = ext.agrees.map({True: "yes", False: "no"}); ext["band_excludes_zero"] = np.where(ext.band_excludes_zero, "yes, " + ext["where"].fillna(""), "no")
+    ext = ext.drop(columns="where")
     ext.columns = ["Item", "Riksbank WP 445", "This report (main run)", "Same sign/timing", "90% band excludes 0"]
-    table(ext, GEN / "tab_se_wp445.tex", "Main Swedish run against the description of a target-rate shock in Riksbank Working Paper 445 (signs and timing only; the shocks differ in size and identification).", "tab:wp445", "p{3.2cm}p{3.4cm}p{4.6cm}ll", r"\scriptsize")
+    table(ext, GEN / "tab_se_wp445.tex", "Main Swedish run against the description of a target-rate shock in Riksbank Working Paper 445 (signs and timing only; the shocks differ in size and identification). h is the month after the shock.", "tab:wp445", "p{3.2cm}p{3.4cm}p{4.6cm}lp{2.6cm}", r"\scriptsize")
     fr = pd.read_csv(RES / "sweden_foreign_rule.csv")
     pr = pd.read_csv(RES / "sweden_policy_rule.csv")
     pol = pd.concat([pr.assign(block="Sweden"), fr.assign(block="euro area")], ignore_index=True)
@@ -207,7 +208,8 @@ def sweden() -> None:
                 r[lab] = f"{x.point:+.2f}" + ("*" if (x.q05 > 0 or x.q95 < 0) else "")
         krows.append(r)
     table(pd.DataFrame(krows), GEN / "tab_se_keyresp.tex",
-          "Key Swedish responses to a 25 basis point shock across runs (per cent; unemployment in percentage points; KIX up means a weaker krona). * the 90\\% band excludes zero. Runs that are not stable are shown for the diagnosis only.",
+          "Key Swedish responses to a 25 basis point shock across runs (per cent; unemployment in percentage points; KIX up means a weaker krona). * the 90\\% band excludes zero. Runs that are not stable are shown for the diagnosis only."
+          + (f" The lag length chosen by AIC is {meta['pAIC']['p']}, so ``4 lags'' and ``lags by AIC'' are the same model." if meta["pAIC"]["p"] == meta["p4"]["p"] else ""),
           "tab:sekeyresp", "lrrrrrrr", r"\scriptsize")
     stable_runs = [k for k in order if meta[k]["point_max_root"] < 1]
     mac("seStableRuns", len(stable_runs))
@@ -391,11 +393,15 @@ def forecasts() -> None:
                 else:
                     cap += " AR RMSE is in the target's units; the other columns are ratios to it."
                 cap += " " + target_units.caption_note()
-            if name in ("tab_fc_rmse_us_2005", "tab_fc_text_pair") and (RES / "added_fc_pair.csv").exists():
-                cap += " Both US models on windows from 1997 explode at one origin, May 2020; Table~\\ref{tab:addfcpair} gives their ratios without it."
+            if name in ("tab_fc_rmse_us_2005", "tab_fc_tests_us_2005", "tab_fc_text_pair", "tab_fc_mcs") and (RES / "added_fc_pair.csv").exists():
+                cap += (" Both US models on windows from 1997 explode at two origins, May and June 2020; " +
+                        {"tab_fc_rmse_us_2005": "Table~\\ref{tab:addfcpair} gives their ratios without them.",
+                         "tab_fc_mcs": "without them \\addPairSets{} instead of \\addPairSetsAll{} of the \\addPairSetsN{} US sets keep every model."}.get(
+                            name, "Table~\\ref{tab:addfcpairtests} gives the ratio of the two and the p-value without them."))
             if name == "tab_fc_mcs":
                 cap += (" Out: excluded from the set; blank: model not run for that country. The set keeps every model in \\mcsAllIn{} of the \\mcsSets{} "
-                        "comparisons; with blocks of random length, which were used until 22 December 2026, it would do so in \\mcsAllInStationary{}.")
+                        "comparisons; with blocks of random length, which were used until 22 December 2026, it would do so in \\mcsAllInStationary{}. With nine other bootstrap seeds, tried on 22 December, "
+                        "the first number is 16 or 17 and the second 17 to 19.")
             table(df, GEN / f"{name}.tex", cap, "tab:" + name.replace("_", ""), None, r"\scriptsize")
     for k, v in summ.get("macros", {}).items():
         mac(k, v)
@@ -630,7 +636,7 @@ def added() -> None:
         table(pd.DataFrame(rows), GEN / "tab_added_gibbs.tex",
               f"One-step estimation: posterior medians with 90\\% bands under the backward draw of the factors that BBE describe and under the exact joint draw. {u['chains']} chains of {u['n_iter']} iterations each, the first {u['burn']} dropped, every second one kept; {long_run}. "
               "Split R-hat compares the chains: values above about 1.1 mean that they have not settled on the same distribution. The largest value over all responses and horizons is "
-              f"{u['rhat_max']:.2f} for the US and {sx['rhat_max']:.2f} for Sweden under BBE's draw, and {gm['us_gibbs_exact']['rhat_max']:.2f} and {gm['se_gibbs_closed_exact']['rhat_max']:.2f} under the exact draw.",
+              f"{u['rhat_max']:.2f} for the US and {sx['rhat_max']:.2f} for Sweden under BBE's draw, and {gm['us_gibbs_exact']['rhat_max']:.2f} and {gm['se_gibbs_closed_exact']['rhat_max']:.2f} under the exact draw. All four are in the month of the shock, where the chains have not settled, so these values move a lot from run to run.",
               "tab:addgibbs", "lrrrr", r"\scriptsize")
         mac("gibbsRhatUs", f"{u['rhat_max']:.2f}")
         mac("gibbsRhatSe", f"{sx['rhat_max']:.2f}")
@@ -644,7 +650,7 @@ def added() -> None:
                       ("TwoStep", pd.read_csv(RES / "us_bbe_irfs.csv").query("run == 'main' and series == 'CPIAUCSL' and horizon == 48").point.iloc[0])):
             mac("gibbsUsCpi" + t2, f"{x:+.2f}")
         for t2, run in (("", "se_gibbs_closed"), ("Exact", "se_gibbs_closed_exact")):
-            for tag, sid in (("Gdp", "GDP_IND"), ("Kix", "KIX")):
+            for tag, sid in (("Gdp", "GDP_IND"), ("Kix", "KIX"), ("Cpif", "CPIF")):
                 x = g.loc[(run, sid)]
                 mac(f"gibbs{tag}Out{t2}", int(((x.q05 > 0) | (x.q95 < 0)).sum()))
     f = RES / "text_policy_added.json"
@@ -686,19 +692,34 @@ def added() -> None:
         above = sum(c > 1 for c in cells)
         mac("addSeBeforeAbove", "all eight of its ratios" if above == 8 else f"{above} of its eight ratios")
         q = pd.read_csv(RES / "added_fc_pair.csv")
-        a_, m_, b_, c_ = (q[q["sample"] == k].set_index(["target", "h"]) for k in ("all", "without 2020-05", "before 2020", "without the pandemic"))
+        first, both = [k for k in q["sample"].unique() if k.startswith("without 20")]
+        samples = {k: q[q["sample"] == k].set_index(["target", "h"]) for k in ("all", first, both, "before 2020", "without the pandemic")}
         r3 = lambda x: f"{x:.3f}"      # noqa: E731
-        table(pd.DataFrame([{"target": k[0], "h": k[1], "without": r3(a_["FAVAR_97"][k]), "with": r3(a_["FAVAR_TEXT_97"][k]), "without (a)": r3(m_["FAVAR_97"][k]), "with (a)": r3(m_["FAVAR_TEXT_97"][k]),
-                             "ratio": r3(a_["with over without"][k]), "ratio (a)": r3(m_["with over without"][k]), "ratio (b)": r3(b_["with over without"][k]),
-                             "ratio (c)": r3(c_["with over without"][k])} for k in a_.index]), GEN / "tab_added_fc_pair.tex",
-              "US, the FAVAR on windows from 1997 without and with speeches, origins from 2005-01: RMSE relative to the autoregression, and the ratio of the model with speeches to the model without them. "
-              "(a) without the origin May 2020, (b) origins before 2020, (c) without the targets that hold a month between March 2020 and June 2021.",
-              "tab:addfcpair", "lrrrrrrrrr", r"\scriptsize")
-        may = pd.read_csv(RES / "forecasts" / "us" / "2020-05.csv").query("target == 'inflation' and h == 12 and window == 'expanding_from_1997'").set_index("model").forecast
+        tags = dict(zip(samples, ("", " (a)", " (b)", " (c)", " (d)")))
+        cells = samples["all"].index
+        what = "(a) without the origin May 2020, (b) without the origins May and June 2020"
+        table(pd.DataFrame([{"target": k[0], "h": k[1], **{lab + tags[s_]: r3(samples[s_][m][k]) for s_ in ("all", first, both) for lab, m in (("without", "FAVAR_97"), ("with", "FAVAR_TEXT_97"))}}
+                            for k in cells]), GEN / "tab_added_fc_pair.tex",
+              f"US, the FAVAR on windows from 1997 without and with speeches, origins from 2005-01: RMSE relative to the autoregression. {what}.", "tab:addfcpair", "lrrrrrrr", r"\scriptsize")
+        table(pd.DataFrame([{"target": k[0], "h": k[1], **{"ratio" + t: r3(samples[s_]["with over without"][k]) for s_, t in tags.items()},
+                             **{"p" + t: f"{samples[s_]['Clark-West p'][k]:.4f}" for s_, t in tags.items()}} for k in cells]), GEN / "tab_added_fc_pair_tests.tex",
+              f"US, what the speeches add to the FAVAR on windows from 1997, origins from 2005-01: RMSE of the model with speeches divided by that of the model without them, and one-sided Clark-West p-value. {what}, "
+              "(c) origins before 2020, (d) without the targets that hold a month between March 2020 and June 2021. The columns without a letter are the preregistered comparison. The p-values are not adjusted for the number of tests.",
+              "tab:addfcpairtests", "lrrrrrrrrrrr", r"\scriptsize\setlength{\tabcolsep}{4pt}")
+        origin = lambda o, tg: pd.read_csv(RES / "forecasts" / "us" / f"{o}.csv").query(f"target == '{tg}' and h == 12 and window == 'expanding_from_1997'").set_index("model").forecast      # noqa: E731
+        may, june = origin("2020-05", "inflation"), origin("2020-06", "unemployment")
         sets = json.loads((RES / "added_fc_pair_sets.json").read_text())
         long = pd.read_csv(RES / "forecast_mcs_long.csv").query("country == 'us'").groupby(["target", "h"]).in_mcs.all()
-        for k, v in {"addMayNo": f"{may['FAVAR_97']:,.0f}", "addMayWith": f"{may['FAVAR_TEXT_97']:,.0f}", "addPairLow": r3(m_["with over without"].min()), "addPairHigh": r3(m_["with over without"].max()),
-                     "addPairSets": sets["keep_every_model"], "addPairSetsAll": int(long.sum()), "addPairSetsN": sets["sets"]}.items():
+        rejected = {s_: list(x.index[x["Clark-West p"] < 0.05]) for s_, x in samples.items()}
+        ip = [("IP", h) for h in (1, 3, 6)]
+        if rejected["all"] or rejected["before 2020"] or rejected[both] != ip or rejected["without the pandemic"] != ip or rejected[first] != ip + [("unemployment", 3)]:
+            raise ValueError("the appendix names other Clark-West tests of the US speech pair than the ones that reject")
+        three = lambda v: f"{v[0]}, {v[1]} and {v[2]}"      # noqa: E731
+        ratio = samples[both]["with over without"]
+        for k, v in {"addMayNo": f"{may['FAVAR_97']:,.0f}", "addMayWith": f"{may['FAVAR_TEXT_97']:,.0f}", "addJuneNo": f"{june['FAVAR_97']:.0f}", "addJuneWith": f"{june['FAVAR_TEXT_97']:.0f}",
+                     "addPairLow": r3(ratio.min()), "addPairHigh": r3(ratio.max()), "addPairLowestP": f"{samples['all']['Clark-West p'].min():.4f}",
+                     "addPairIpP": three([f"{samples[both]['Clark-West p'][k_]:.4f}" for k_ in ip]), "addPairIpRatio": three([r3(ratio[k_]) for k_ in ip]),
+                     "addPairSets": sets[both]["keep_every_model"], "addPairSetsFirst": sets[first]["keep_every_model"], "addPairSetsAll": int(long.sum()), "addPairSetsN": sets["sets"]}.items():
             mac(k, str(v).replace("-", "$-$"))
         n = pd.read_csv(RES / "added_fc_test_counts.csv")
         rows = []

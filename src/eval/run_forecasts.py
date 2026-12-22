@@ -116,12 +116,27 @@ class SwedenData:
         return M.cumulate(w.to_numpy(), KIND[target])
 
 
+MAX_GAP = 3      # months for which a BVAR series may repeat its nearest value; no origin of the comparison needs more than one
+
+
+def longest_gap(x: pd.Series) -> int:
+    """Length of the longest run of missing values."""
+    missing = x.isna()
+    return int(missing.groupby((~missing).cumsum()).sum().max())
+
+
 def bvar_block(cols: list[pd.Series], names: list[str], targets: dict, tcodes: dict) -> dict:
-    """The BVAR's data: one column per preregistered series, and for each target its own column and transformation code."""
-    B = pd.concat(cols, axis=1).ffill().bfill()
+    """The BVAR's data: one column per preregistered series, and for each target its own column and transformation code.
+
+    A series that is empty, or that starts late, stops for a while or ends early by more than MAX_GAP months, is an error."""
     empty = [n for n, c in zip(names, cols) if c.isna().all()]
     if empty:
         raise ValueError(f"preregistered BVAR series without data: {empty}")
+    gaps = {n: longest_gap(c) for n, c in zip(names, cols)}
+    if max(gaps.values()) > MAX_GAP:
+        raise ValueError(f"preregistered BVAR series with a gap of more than {MAX_GAP} months: "
+                         + ", ".join(f"{n} ({g} months)" for n, g in gaps.items() if g > MAX_GAP))
+    B = pd.concat(cols, axis=1).ffill().bfill()
     return {"bvar": B.to_numpy(), "bvar_target": {k: (names.index(v), int(tcodes[v])) for k, v in targets.items()}}
 
 
