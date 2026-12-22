@@ -639,6 +639,9 @@ def added() -> None:
             mac("gibbsWidth" + tag, f"{wide.median():.1f}")
             for t2, x in (("", a), ("Exact", b)):
                 mac(f"gibbsRhatLast{tag}{t2}", int(x.index[x.rhat > 1.1].get_level_values("h").max()))
+        for t2, x in (("Bbe", g.loc[("us_gibbs", "CPIAUCSL", 48)]["median"]), ("Exact", g.loc[("us_gibbs_exact", "CPIAUCSL", 48)]["median"]),
+                      ("TwoStep", pd.read_csv(RES / "us_bbe_irfs.csv").query("run == 'main' and series == 'CPIAUCSL' and horizon == 48").point.iloc[0])):
+            mac("gibbsUsCpi" + t2, f"{x:+.2f}")
         b = g.loc["se_gibbs_closed_exact"].rhat.dropna()
         mac("gibbsRhatShare", f"{100 * (b > 1.1).mean():.0f}")
         for t2, run in (("", "se_gibbs_closed"), ("Exact", "se_gibbs_closed_exact")):
