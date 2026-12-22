@@ -137,3 +137,35 @@ def test_every_change_belongs_to_the_announcement_that_decided_it():
     got = riksbank_decisions(rate, ann, implemented)
     want = {"2008-10-08": -0.50, "2008-10-23": -0.50, "2015-03-18": -0.15, "2025-09-23": -0.25}
     assert {str(k.date()): round(v, 2) for k, v in got[got.abs() > 1e-9].items()} == want
+
+
+# ----------------------------------------------------------------- added after the results: benchmark and intervals
+def test_sign_of_the_last_change():
+    from src.text.policy_added import last_change_sign
+    me = pd.Series([2.0, 2.0, 2.25, 2.25, 2.21, 2.21, 1.75, 1.75], index=pd.period_range("2020-01", periods=8, freq="M"))
+    assert last_change_sign(me).tolist() == [0, 0, 1, 1, 1, 1, -1, -1]      # a move of 0.04 points is not a change
+
+
+def test_month_counts_draw_whole_blocks():
+    from src.text.policy_added import month_counts
+    c = month_counts(60, block=24, draws=200, seed=1)
+    assert c.shape == (200, 60) and (c.sum(axis=1) == 60).all()
+    assert np.allclose(c.mean(axis=0), 1, atol=0.35)
+    one = month_counts(24, block=24, draws=50, seed=1)       # one block as long as the calendar: every month once
+    assert (one == 1).all()
+
+
+def test_auc_interval():
+    from src.text.policy_added import interval
+    from src.text.validity import aucs
+    rng = np.random.default_rng(4)
+    y = np.repeat([1, 0, -1, 0], 30)
+    s = y + rng.standard_normal(120)
+    month = np.arange(120)
+    once = np.ones((3, 120), int)
+    for kind, want in aucs(s, y).items():
+        r = interval(s, y, month, once, kind)
+        assert r["auc"] == want and r["lo"] == r["hi"] == want         # every month once gives the AUC itself
+    # by hand: month 0 (a hike with score 1) twice, month 1 (hike, 3) once; cuts with scores 2 and 0 once each
+    r = interval(np.array([1.0, 3, 2, 0]), np.array([1, 1, -1, -1]), np.arange(4), np.array([[2, 1, 1, 1]]), "hike_vs_cut")
+    assert r["auc"] == 0.75 and r["lo"] == round((2 * 1 + 1 * 2) / 6, 3)

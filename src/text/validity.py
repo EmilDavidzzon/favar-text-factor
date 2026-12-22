@@ -63,9 +63,11 @@ def aucs(score: np.ndarray, y: np.ndarray) -> dict:
             "cut_vs_rest": round(auc(-score[y == -1], -score[y != -1]), 3)}
 
 
-def ordered_logit(df: pd.DataFrame, score: str, pooled: bool) -> dict:
+def ordered_logit(df: pd.DataFrame, score: str, pooled: bool, extra: tuple[str, ...] = ()) -> dict:
+    """The next decision on the standardised score and this month's decision (and any extra columns of df)."""
     from statsmodels.miscmodels.ordinal_model import OrderedModel
-    X = pd.DataFrame({"score": df[score + "_z"], "now_hike": (df.now == 1).astype(float), "now_cut": (df.now == -1).astype(float)})
+    X = pd.DataFrame({"score": df[score + "_z"], "now_hike": (df.now == 1).astype(float), "now_cut": (df.now == -1).astype(float),
+                      **{c: df[c].astype(float) for c in extra}})
     if pooled:
         for inst in INSTITUTIONS[1:]:
             X["inst_" + inst] = (df.institution == inst).astype(float)
@@ -147,7 +149,8 @@ def riksbank_decisions(rate: pd.Series, announcements: pd.DatetimeIndex, impleme
     return out
 
 
-def policy_meetings_riksbank(sc: pd.DataFrame, rate: pd.Series) -> dict:
+def meeting_speeches(sc: pd.DataFrame, rate: pd.Series) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
+    """The Riksbank's speeches with the decision of the next announcement, and all announcement dates."""
     ev = fetch_events()
     ann = sorted(pd.to_datetime(ev.loc[ev["Type of announcement"].str.contains("Announcement"), "Date"]).unique())
     ann = pd.DatetimeIndex(ann)
@@ -156,6 +159,11 @@ def policy_meetings_riksbank(sc: pd.DataFrame, rate: pd.Series) -> dict:
     s["speech_date"] = pd.to_datetime(s.speech_date)
     s = s[(s.speech_date >= ann.min()) & (s.speech_date < ann.max())]
     s["next"] = direction(decided).reindex([ann[ann > d][0] for d in s.speech_date]).to_numpy()
+    return s, ann
+
+
+def policy_meetings_riksbank(sc: pd.DataFrame, rate: pd.Series) -> dict:
+    s, ann = meeting_speeches(sc, rate)
     out = {"n_speeches": int(len(s)), "announcements": int(len(ann)),
            "next_decisions": {LABELS[k]: int(v) for k, v in s.next.value_counts().sort_index().items()}}
     for scn in ("hawk", "tone"):
