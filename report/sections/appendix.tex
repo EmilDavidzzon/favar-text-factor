@@ -4,6 +4,76 @@
 \input{generated/app_series_sweden}
 \input{generated/app_series_ea}
 
+\section{Corrections of 22 December 2026}\label{app:corrections}
+
+An audit of the code on 22 December 2026 found nine errors that affected results. The decisions log of that day (Appendix~\ref{app:decisions}) gives the reason for each correction and lists what was rerun. That entry was committed before the reruns, but the choices were not blind, because the audit had already computed approximate corrected numbers for most of them. What was wrong:
+
+\begin{itemize}\sloppy
+\item A2: in the Swedish backtest, seasonal adjustment, the outlier rule and the gap filling at an origin had seen the slow-moving series' value for that month, which is the outcome one month ahead. These series now end one month before the origin.
+\item A5: the Bayesian VAR held the target twice and, in US vintages up to February 2016, lacked the producer price index. It now has the eleven series of the preregistration.
+\item A6: the model confidence sets used a bootstrap with blocks of random length, not the fixed length that the preregistration gives.
+\item B1: the one-step sampler had no constant and left the mean of the policy rate for the factors to absorb. The rate now enters with its mean taken out, and four chains replace one.
+\item C2: the step that fills gaps in the panels stopped before it had converged.
+\item D1: a speech was assigned to the first of the three banks named anywhere in its description, so hosts and topics counted. It now belongs to the speaker's own employer.
+\item D2: the Riksbank's decision was read off the policy rate a week after the announcement, which missed changes that take effect later.
+\item D9: the monthly policy test could count a month before the next month's decision had been made.
+\item E1: the comparison with Working Paper 445 checked one side of the 90 per cent band only.
+\end{itemize}
+
+Table~\ref{tab:corrections} gives the numbers before and after. The data files were frozen once, and the uncorrected code was run on them as well, so that the effect of revised data can be told from the effect of the corrections. With the uncorrected code the US forecasts were rerun only at every 24th origin and at all origins of 2026; apart from the speech model at the last two origins, they equal the published ones. The files behind the table are in \texttt{reports/results/before\_corrections\_2026-12-22}.
+
+\input{generated/tab_corrections}
+
+\section{Checks added after the results}\label{app:added}
+
+These checks were added on 22 December 2026, when the results and the audit's approximate numbers were known. They replace nothing in the main text, and the daily job does not update them.
+
+\subsection{Gap filling with three factors}
+
+The outlier rule takes out values more than ten interquartile ranges from the median, and a factor model fills the empty cells. In the main Swedish run these are \addCellsSe{} cells of the Swedish panel and \addCellsEa{} of the euro area panel (Table~\ref{tab:addcells}). They are few, but the size of the Swedish responses depends on them. With three factors in the filling step instead of eight and four, GDP is \addGdpThree{} per cent two years after the shock instead of \addGdpRep{} (Table~\ref{tab:addfilling}), and nearly all of the difference comes from the euro area panel (\addGdpEuro{} with three factors there and eight in the Swedish panel). In April 2020 euro area industrial production was \addIpOut{} standard deviations from its mean. The rule takes that value out, the filling with four factors puts \addIpRep{} back, and the filling with three puts \addIpThree{}.
+
+In the US extension with the one-year yield, the 90 per cent band for industrial production lies below zero at \addUsIpRep{} horizons with eight factors and at \addUsIpThree{} with three (Table~\ref{tab:addusfilling}). The US forecasts use the same filling. The outlier rule empties up to 48 series in April 2020, and in three vintages of that year the values filled in with eight factors reach 69 to 110 standard deviations.
+
+\input{generated/tab_added_filling}
+\input{generated/tab_added_cells}
+\input{generated/tab_added_us_filling}
+
+\subsection{A bootstrap with a closed euro area block}
+
+The main bootstrap rebuilds the euro area series from all states of the model, the Swedish ones included. When they are rebuilt from the euro area states only, as the model assumes, \addExplRestr{} of the draws of the main run are explosive instead of \addExplRep{}, and the bands get narrower (Table~\ref{tab:addbootstrap}).
+
+\input{generated/tab_added_bootstrap}
+
+\subsection{The main Swedish model before and after 2015}
+
+On 2001-02 to 2014-12 alone the main model has a largest root of \addPreRoot{}, and its 90 per cent band for GDP excludes zero at \addPreGdp{} of 49 horizons (Table~\ref{tab:addsplit}). From 2015 the same model is explosive, with a largest root of \addPostRoot{}.
+
+\input{generated/tab_added_split}
+
+\subsection{How much of each series the main Swedish model explains}
+
+Table~\ref{tab:addrtwo} gives the share of variance that the model's states explain. It is below 0.2 for \seRtwoLow{} of the \seRtwoN{} plotted series and \seRtwoKix{} for KIX, so the responses of these series rest on a loose link between the series and the model.
+
+\input{generated/tab_added_r2}
+
+\subsection{One-step estimation with the exact draw}
+
+\input{generated/tab_added_gibbs}
+
+\subsection{A rule without speeches, and intervals for the AUCs}
+
+The policy rate usually moves several times in the same direction, so a rule that needs no speeches is that the next change has the same sign as the last one. Table~\ref{tab:addpolicy} sets the speech scores against that rule and gives intervals for every AUC.
+
+\input{generated/tab_added_policy}
+
+\subsection{Where the forecast gains come from}
+
+Tables~\ref{tab:addfcsweden} and~\ref{tab:addfcus} split the RMSE ratios of the main tables at January 2020. Table~\ref{tab:addfccounts} counts how often each of the three forecast tests rejects.
+
+\input{generated/tab_added_fc_sweden}
+\input{generated/tab_added_fc_us}
+\input{generated/tab_added_fc_counts}
+
 \section{Decisions log}\label{app:decisions}
 
 The decisions log as kept in \texttt{docs/SPEC.md}. Entries made by the unattended run name the rule of its decision protocol that settled each choice.
@@ -34,4 +104,6 @@ The repository contains the code, configuration, result files and this report's 
 \item \texttt{python -m src.report.generate}, \texttt{python -m src.report.rerender} (figures, from the saved results) and \texttt{make} in \texttt{report/}.
 \end{enumerate}
 
-Data revisions after 18 December 2026 will change some numbers; the hashes of the frozen Swedish panel are in \texttt{reports/results/sweden\_panel\_freeze.json}, and the preregistration commit is \texttt{\preregHash}.
+The one-step runs, the US extension and the sub-samples come from \texttt{src.models.run\_gibbs}, \texttt{run\_us\_extension} and \texttt{run\_subsample}, and the checks of Appendix~\ref{app:added} from \texttt{src.models.run\_added}, \texttt{src.text.policy\_added} and \texttt{src.eval.added}. The daily job does not rerun any of these, nor the forecast comparison and the tests of the scores.
+
+Data revisions change some numbers. The corrected results were computed on files frozen on 22 December 2026, whose hashes are in \texttt{data/frozen\_2026-12-22.sha256}; \texttt{python tools/frozen.py} followed by a module name checks them and runs the module on them without network access. The hashes of the Swedish panel are in \texttt{reports/results/sweden\_panel\_freeze.json}, and the preregistration commit is \texttt{\preregHash}.

@@ -120,7 +120,7 @@ def us_replication() -> None:
     figure_file(FIG / "us_bbe_main.png", "us_bbe_main.png", "US, 1959:03 to 2001:08: responses to a 25 bp funds rate shock, main specification (K = 3, 13 lags, 90\\% bands, 500 draws).", "usmain")
     figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure II of BBE (2005, p.~408); the paper's figure itself is not reproduced here.", "uslayout")
     figure_file(FIG / "us_price_puzzle.png", "us_price_puzzle.png", "US: CPI response across specifications.", "uspp")
-    figure_file(FIG / "gibbs_vs_two_step.png", "gibbs_vs_two_step.png", "One-step Bayesian FAVAR (Gibbs sampling, BBE's prior on the idiosyncratic variances) against the two-step estimates. Sweden: the main specification (policy rate) without the foreign block, against the two-step run without it.", "gibbs")
+    figure_file(FIG / "gibbs_vs_two_step.png", "gibbs_vs_two_step.png", "One-step Bayesian FAVAR (Gibbs sampling, BBE's prior on the idiosyncratic variances, four chains pooled) against the two-step estimates. Sweden: the main specification (policy rate) without the foreign block, against the two-step run without it.", "gibbs")
     ext = RES / "us_extension_meta.json"
     if ext.exists():
         em = json.loads(ext.read_text())
@@ -256,17 +256,18 @@ def text() -> None:
     v = json.loads((RES / "text_validation.json").read_text())
     rows = []
     for score, lab in (("hawk", "dictionary hawkishness"), ("tone", "FinBERT tone")):
-        for key, which in (("", "first 150 (first run)"), ("_second150", "new 150 (second run)"), ("_300", "all 300")):
+        for key, which in (("", "first run"), ("_second150", "second run"), ("_300", "both")):
             if score + key in v:
                 r = v[score + key]
                 rows.append({"score": lab, "labels": which, "n": r["n"], "Spearman": r["spearman"], "p": r["spearman_p"],
                              "mean, dovish": r["mean_by_label"].get("dovish"), "mean, neutral": r["mean_by_label"].get("neutral"),
                              "mean, hawkish": r["mean_by_label"].get("hawkish"), "AUC hawk vs dove": r["auc_hawkish_vs_dovish"],
                              "tercile agreement": r["exact_agreement_terciles"]})
-    l3 = v.get("labels_300", v["labels"])
+    l3 = v["labels_used"]
+    mac("nLabelsUsed", sum(l3.values()))
     table(pd.DataFrame(rows), GEN / "tab_text_validation.tex",
           "Agreement of the speech scores with labels made by Claude from text excerpts, not by human annotators. "
-          f"All 300 labels: {l3.get('hawkish', 0)} hawkish, {l3.get('neutral', 0)} neutral, {l3.get('dovish', 0)} dovish. "
+          f"Of the 300 labelled speeches, {sum(l3.values())} are in the corpus: {l3.get('hawkish', 0)} hawkish, {l3.get('neutral', 0)} neutral, {l3.get('dovish', 0)} dovish. "
           "Tercile agreement uses the corpus terciles of each score; no threshold was tuned on the labels.", "tab:textval", "llrrrrrrrr", r"\scriptsize")
     mac("hawkSpearman", v["hawk"]["spearman"]); mac("hawkAuc", v["hawk"]["auc_hawkish_vs_dovish"])
     if "tone" in v:
@@ -471,6 +472,196 @@ def appendix() -> None:
     (GEN / "app_decisions.tex").write_text("\n".join(out) + "\n")
 
 
+# ---------------------------------------------------------------- corrections of 22 December 2026, and checks added after them
+def corrections() -> None:
+    """Old and new numbers side by side, from a file that is written once (src/report/corrections.py)."""
+    src = RES / "corrections_2026-12-22.csv"
+    if not src.exists():
+        return
+    t = pd.read_csv(src, dtype=str).fillna("")
+    head = r"quantity & finding & published & old code, frozen data & corrected \\"
+    lines = [r"{\scriptsize\setlength{\tabcolsep}{3pt}", r"\begin{longtable}{p{5.9cm}p{1.5cm}p{2.6cm}p{2.6cm}p{2.6cm}}",
+             r"\caption{Numbers before and after the corrections of 22 December 2026. Published: the report as it stood before them. Old code, frozen data: the uncorrected code on the data files frozen that day, so its difference from the published numbers is the effect of revised data. Corrected: the corrected code on the same files; bold where it differs from the old code. Finding: the corrections that touch the number.}\label{tab:corrections}\\",
+             r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
+    for part, g in t.groupby("part", sort=False):
+        lines.append(rf"\multicolumn{{5}}{{l}}{{\textit{{{tex_escape(part)}}}}} \\*")
+        for r in g.itertuples():
+            new = tex_escape(r.corrected)
+            lines.append(" & ".join([tex_escape(r.quantity), tex_escape(r.findings), tex_escape(r.published), tex_escape(r.old_code),
+                                     rf"\textbf{{{new}}}" if r.corrected != r.old_code and new else new]) + r" \\")
+        lines.append(r"\addlinespace")
+    lines += [r"\bottomrule", r"\end{longtable}", "}"]
+    (GEN / "tab_corrections.tex").write_text("\n".join(lines) + "\n")
+
+
+def added() -> None:
+    """Checks added after the results were known. Their files are written once and are not part of the daily run."""
+    f = RES / "added_sweden_irf.csv"
+    if f.exists():
+        irf = pd.read_csv(f)
+        meta = json.loads((RES / "added_sweden_meta.json").read_text())
+        x = irf.set_index(["spec", "variant", "series", "h"]).sort_index()
+        key = (("GDP_IND", "GDP"), ("CPIF", "CPIF"), ("KIX", "KIX"))
+        order = [k.split("|")[0] for k in meta if k.endswith("|as_reported")]
+        rows = []
+        for k, variant, note in [("main", "fill3", ""), ("main", "fill3_sweden", ", Swedish panel only"), ("main", "fill3_euro", ", euro area panel only")] + [(k, "fill3", "") for k in order if k != "main"]:
+            a, b = meta[f"{k}|as_reported"], meta[f"{k}|{variant}"]
+            r = {"run": RUN_LABELS.get(k, k) + note, "largest root": f"{a['point_max_root']:.3f} / {b['point_max_root']:.3f}"}
+            for sid, lab in key:
+                for h in (24, 48):
+                    r[f"{lab}, {h}m"] = " / ".join(f"{x.point[(k, v, sid, h)]:+.2f}" for v in ("as_reported", variant))
+            rows.append(r)
+        table(pd.DataFrame(rows), GEN / "tab_added_filling.tex",
+              "Swedish FAVARs with another gap filling: as reported (eight factors in the filling step for the Swedish panel, four for the euro area panel) / three factors in both panels or, where the row says so, in one. Per cent after a 25 basis point shock.",
+              "tab:addfilling", "llrrrrrr", r"\scriptsize")
+        for tag, k in (("Rep", "as_reported"), ("Three", "fill3"), ("Euro", "fill3_euro")):
+            mac("addGdp" + tag, f"{x.point[('main', k, 'GDP_IND', 24)]:+.2f}")
+        cells = pd.read_csv(RES / "added_filled_cells.csv")
+        mac("addCellsSe", int((cells.panel == "Sweden").sum()))
+        mac("addCellsEa", int((cells.panel == "euro area").sum()))
+        apr = cells[(cells.series == "EA_IP") & (cells.month == "2020-04")].iloc[0]
+        mac("addIpOut", f"{abs(apr['taken out']):.1f}")
+        mac("addIpRep", f"{apr['filled, configured']:.1f}")
+        mac("addIpThree", f"{apr['filled, three']:.1f}")
+        c = cells.assign(**{k: cells[k].map(lambda v: "gap in the source" if pd.isna(v) else f"{v:+.1f}") for k in ("taken out", "filled, configured", "filled, three")})
+        c.columns = ["panel", "month", "series", "taken out", "filled in, as reported", "filled in, three factors"]
+        table(c, GEN / "tab_added_cells.tex",
+              "The empty cells in the two panels of the main Swedish run: the value the outlier rule took out and the values filled in, in standard deviations from the mean of the series' other months.",
+              "tab:addcells", "lllrrr", r"\small")
+        zero = lambda k, v, sid: int(((x.loc[(k, v, sid)].q05 > 0) | (x.loc[(k, v, sid)].q95 < 0)).sum())      # noqa: E731
+        rows = []
+        for k in order:
+            if f"{k}|restricted" not in meta:
+                continue
+            a, b = meta[f"{k}|as_reported"], meta[f"{k}|restricted"]
+            r = {"run": RUN_LABELS.get(k, k) + (" (stable)" if a["point_max_root"] < 1 else " (not stable)"),
+                 "draws root>=1": f"{a['draws_max_root_above_1']:.2f} / {b['draws_max_root_above_1']:.2f}"}
+            for sid, lab in (("GDP_IND", "GDP"), ("IP_BD", "IP"), ("CPIF", "CPIF"), ("KIX", "KIX")):
+                r[lab] = f"{zero(k, 'as_reported', sid)} / {zero(k, 'restricted', sid)}"
+            rows.append(r)
+        table(pd.DataFrame(rows), GEN / "tab_added_bootstrap.tex",
+              "Swedish FAVARs with another bootstrap: as reported / restricted, where the euro area series are rebuilt from the euro area states only. Share of draws with a root of at least 1, and number of horizons (of 49) at which the 90\\% band excludes zero. The point estimates are the same.",
+              "tab:addbootstrap", "llrrrr", r"\scriptsize")
+        cols = {"as_reported": "2001-02 to 2026-09", "pre2015": "2001-02 to 2014-12", "post2015": "2015-01 to 2026-09"}
+        rows = [{"": lab, **{c: f"{meta['main|' + v][field]:{fmt}}" for v, c in cols.items()}}
+                for lab, field, fmt in (("months", "T", "d"), ("largest root", "point_max_root", ".3f"), ("draws with a root of at least 1", "draws_max_root_above_1", ".2f"))]
+        for sid, lab in key:
+            for h in (12, 24, 48):
+                r = {"": f"{lab}, {h}m"}
+                for v, c in cols.items():
+                    q = x.loc[("main", v, sid, h)]
+                    r[c] = f"{q.point:+.2f} [{q.q05:+.2f}, {q.q95:+.2f}]"
+                rows.append(r)
+        mac("addExplRep", f"{100 * meta['main|as_reported']['draws_max_root_above_1']:.0f}\\%")
+        mac("addExplRestr", f"{100 * meta['main|restricted']['draws_max_root_above_1']:.0f}\\%")
+        mac("addPreRoot", f"{meta['main|pre2015']['point_max_root']:.3f}")
+        mac("addPostRoot", f"{meta['main|post2015']['point_max_root']:.3f}")
+        mac("addPreGdp", zero("main", "pre2015", "GDP_IND"))
+        table(pd.DataFrame(rows), GEN / "tab_added_split.tex",
+              "The main Swedish model on the full sample and before and after January 2015: response to a 25 basis point shock to the policy rate, with 90\\% bands. The model after 2015 is explosive, so its responses are shown only for completeness.",
+              "tab:addsplit", "lrrr", r"\small")
+        m = meta["main|as_reported"]
+        lab = {t["id"]: t["label"] for t in yaml.safe_load((REPO / "config" / "sweden_favar.yaml").read_text())["targets"]}
+        r2 = [(lab.get(k, k), f"{v:.2f}") for k, v in m["target_r2"].items()]
+        n = -(-len(r2) // 3)
+        blocks = [r2[i:i + n] + [("", "")] * (n - len(r2[i:i + n])) for i in range(0, len(r2), n)]
+        lines = [r"\begin{table}[H]", r"\centering", r"\small", r"\begin{adjustbox}{max width=\linewidth}", r"\begin{tabular}{lrlrlr}", r"\toprule",
+                 r"series & $R^2$ & series & $R^2$ & series & $R^2$ \\", r"\midrule"]
+        lines += [" & ".join(f"{tex_escape(a)} & {b}" for a, b in row) + r" \\" for row in zip(*blocks)]
+        bn, bf = m["bai_ng_domestic"], m["bai_ng_foreign"]
+        three = lambda b: ", ".join(str(b[k]) for k in ("IC_p1", "IC_p2", "IC_p3"))      # noqa: E731
+        lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}",
+                  rf"\caption{{Main Swedish model: share of each plotted series' variance explained by the states (euro area factors and indicator, Swedish factors, policy rate). The Bai-Ng criteria IC$_{{p1}}$, IC$_{{p2}}$ and IC$_{{p3}}$ pick {three(bn)} factors in the Swedish panel and {three(bf)} in the euro area panel, where 8 is the largest number considered; the model has {m['K']} and {m['Kf']}.}}",
+                  r"\label{tab:addrtwo}", r"\end{table}"]
+        (GEN / "tab_added_r2.tex").write_text("\n".join(lines) + "\n")
+        mac("seRtwoLow", sum(v < 0.2 for v in m["target_r2"].values()))
+        mac("seRtwoN", len(m["target_r2"]))
+        mac("seRtwoKix", f"{m['target_r2']['KIX']:.2f}")
+    f = RES / "added_us_extension_irfs.csv"
+    if f.exists():
+        x = pd.read_csv(f)
+        meta = json.loads((RES / "added_us_extension_meta.json").read_text())
+        rows = []
+        for run in ("ext_gs1", "ext_wuxia"):
+            for v, lab in (("as_reported", "eight (as reported)"), ("fill3", "three")):
+                g = x[(x.run == run) & (x.variant == v)].set_index(["series", "horizon"]).sort_index()
+                r = {"run": RUN_LABELS[run], "filling factors": lab, "largest root": f"{meta[f'{run}|{v}']['point_max_root']:.4f}"}
+                for sid, l2 in (("INDPRO", "IP"), ("CPIAUCSL", "CPI")):
+                    for h in (24, 48):
+                        r[f"{l2}, {h}m"] = f"{g.point[(sid, h)]:+.2f}"
+                r["IP band below zero, months"] = int((g.loc["INDPRO"].upper < 0).sum())
+                if run == "ext_gs1":
+                    mac("addUsIp" + ("Rep" if v == "as_reported" else "Three"), r["IP band below zero, months"])
+                rows.append(r)
+        table(pd.DataFrame(rows), GEN / "tab_added_us_filling.tex",
+              "US extension with eight and with three factors in the gap filling: per cent after a 25 basis point shock, and number of horizons (of 49) at which the 90\\% band for industrial production lies below zero.",
+              "tab:addusfilling", "llrrrrrr", r"\scriptsize")
+    f = RES / "gibbs_irf.csv"
+    gm = json.loads((RES / "gibbs_meta.json").read_text())
+    if f.exists() and "us_gibbs_exact" in gm:
+        g = pd.read_csv(f).set_index(["run", "series", "h"]).sort_index()
+        rows = []
+        for run, items in (("us_gibbs", (("FEDFUNDS", "US, federal funds rate"), ("INDPRO", "US, industrial production"), ("CPIAUCSL", "US, CPI"))),
+                           ("se_gibbs_closed", (("POLICY_RATE", "Sweden, policy rate"), ("GDP_IND", "Sweden, GDP indicator"), ("CPIF", "Sweden, CPIF"), ("KIX", "Sweden, KIX")))):
+            for sid, l2 in items:
+                for h in (12, 24, 48):
+                    a, b = g.loc[(run, sid, h)], g.loc[(run + "_exact", sid, h)]
+                    rows.append({"response": f"{l2}, {h}m", "BBE's draw (main)": f"{a['median']:+.2f} [{a.q05:+.2f}, {a.q95:+.2f}]", "R-hat": f"{a.rhat:.2f}",
+                                 "exact joint draw": f"{b['median']:+.2f} [{b.q05:+.2f}, {b.q95:+.2f}]", "R-hat ": f"{b.rhat:.2f}"})
+        u, sx = gm["us_gibbs"], gm["se_gibbs_closed"]
+        table(pd.DataFrame(rows), GEN / "tab_added_gibbs.tex",
+              f"One-step estimation: posterior medians with 90\\% bands under the backward draw of the factors that BBE describe and under the exact joint draw. {u['chains']} chains of {u['n_iter']} iterations each, the first {u['burn']} dropped, every second one kept. "
+              "Split R-hat compares the chains: values above about 1.1 mean that they have not settled on the same distribution. The largest value over all responses and horizons is "
+              f"{u['rhat_max']:.2f} for the US and {sx['rhat_max']:.2f} for Sweden under BBE's draw, and {gm['us_gibbs_exact']['rhat_max']:.2f} and {gm['se_gibbs_closed_exact']['rhat_max']:.2f} under the exact draw.",
+              "tab:addgibbs", "lrrrr", r"\scriptsize")
+        mac("gibbsRhatUs", f"{u['rhat_max']:.2f}")
+        mac("gibbsRhatSe", f"{sx['rhat_max']:.2f}")
+    f = RES / "text_policy_added.json"
+    if f.exists():
+        pol = json.loads(f.read_text())
+        old = json.loads((RES / "text_policy_validity.json").read_text())
+        ci = lambda b: f"{b['auc']:.2f} [{b['lo']:.2f}, {b['hi']:.2f}]"      # noqa: E731
+        rows = []
+        for inst, name in (("riksbank", "Riksbank"), ("ecb", "ECB"), ("fed", "Federal Reserve"), ("pooled", "pooled")):
+            q = pol[inst]
+            rows.append({"institution": name, "months before a change": q["months_before_a_change"], "same sign as the last one": q["same_sign_as_last_change"],
+                         "AUC, last change": ci(q["last_change"]["hike_vs_cut"]), "AUC, hawkishness": ci(q["hawk"]["hike_vs_cut"]), "AUC, tone": ci(q["tone"]["hike_vs_cut"]),
+                         "p, hawkishness": f"{old[inst]['hawk']['ordered_logit']['p']:.4f}", "p with last change": f"{q['hawk']['logit_with_last_change']['p']:.4f}"})
+            tag = {"riksbank": "Rb", "ecb": "Ecb", "fed": "Fed", "pooled": "Pool"}[inst]
+            mac("addLastAuc" + tag, f"{q['last_change']['hike_vs_cut']['auc']:.3f}")
+            mac("addLastP" + tag, f"{q['hawk']['logit_with_last_change']['p']:.4f}")
+        q = pol["riksbank_meetings"]
+        rows.append({"institution": "Riksbank, meeting dates", "months before a change": "", "same sign as the last one": "", "AUC, last change": "",
+                     "AUC, hawkishness": ci(q["hawk"]["hike_vs_cut"]), "AUC, tone": ci(q["tone"]["hike_vs_cut"]), "p, hawkishness": "", "p with last change": ""})
+        table(pd.DataFrame(rows), GEN / "tab_added_policy.tex",
+              "The policy test next to a rule that needs no speeches: the next change has the same sign as the last one of at least 5 basis points. AUC for hikes against cuts, with 95\\% intervals from a block bootstrap over calendar months (blocks of 24 months, 5,000 draws). "
+              "The two last columns are p-values of the hawkishness score in the ordered logit of Table~\\ref{tab:textpolicy}, as reported there and with the sign of the last change added.",
+              "tab:addpolicy", "lrrrrrrr", r"\scriptsize")
+    f = RES / "added_fc_splits.csv"
+    if f.exists():
+        d = pd.read_csv(f)
+        names = {"sweden": "Sweden", "us": "US"}
+        for c in ("sweden", "us"):
+            g = d[(d.country == c) & (d["sample"] != "all")].dropna(axis=1, how="all").drop(columns="country")
+            g = g[["target", "h", "sample"] + [k for k in g.columns if k not in ("target", "h", "sample")]]
+            g = g.assign(o=g["sample"].map({"before 2020": 0, "from 2020": 1, "without the pandemic": 2})).sort_values(["target", "h", "o"]).drop(columns="o")
+            table(g.fillna(""), GEN / f"tab_added_fc_{c}.tex",
+                  f"{names[c]}: RMSE relative to the autoregression (AR RMSE in the target's units), expanding window, for forecasts made before January 2020 and from January 2020"
+                  + (", and without the targets that hold a month between March 2020 and June 2021" if c == "us" else "") + ". Below 1: more accurate than AR.",
+                  f"tab:addfc{c}", "lrl" + "r" * (len(g.columns) - 3), r"\scriptsize")
+        n = pd.read_csv(RES / "added_fc_test_counts.csv")
+        rows = []
+        for (c, mdl), g in n.groupby(["country", "model"], sort=False):
+            g = g.set_index("target")
+            cell = lambda col: ", ".join("" if pd.isna(g[col][t]) else str(int(g[col][t])) for t in ("IP", "inflation", "unemployment")).replace(", , ", "")      # noqa: E731
+            rows.append({"country": names[c], "model": mdl, "Clark-West": cell("CW"), "Diebold-Mariano: better": cell("DM better"), "worse": cell("DM worse"),
+                         "Giacomini-White: better": cell("GW better"), "worse ": cell("GW worse")})
+        table(pd.DataFrame(rows), GEN / "tab_added_fc_counts.tex",
+              "How often each forecast test rejects at 5 per cent: number of horizons (of 4) for industrial production, inflation and unemployment, in that order. Clark-West: one-sided, against the autoregression, only for the models preregistered as nested pairs with it. "
+              "Diebold-Mariano (with the Harvey-Leybourne-Newbold correction) and Giacomini-White (rolling windows, linear models) are two-sided, so their counts are split by which forecast had the lower error.",
+              "tab:addfccounts", "lllllll", r"\scriptsize")
+
+
 def results_log() -> None:
     log = GEN / "results_log.tex"
     state_file = GEN / ".inputs.json"
@@ -502,6 +693,8 @@ def main() -> None:
     sweden()
     text()
     forecasts()
+    corrections()
+    added()
     appendix()
     mac("generatedOn", dt.date.today().isoformat())
     hf = RES / "forecast_preregistration_hash.txt"
