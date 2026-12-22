@@ -188,7 +188,17 @@ def ts_cv_score(make, feats: np.ndarray, y: np.ndarray, h: int, n_folds: int = 3
     return float(np.mean(errs)) if errs else np.inf
 
 
-def bvar_cv_lambda(S: np.ndarray, target_col: int, h: int, kind: str, grid, p: int = 6, n_folds: int = 3) -> float:
+def bvar_outcome(path: np.ndarray, last: float, tcode: int) -> float:
+    """The h-month outcome from h months of the target's own column in the BVAR: average annualised growth for a series
+    in log changes (code 5), change since the last known month for a series in levels (code 1)."""
+    if tcode == 5:
+        return float(1200 * path.mean())
+    if tcode == 1:
+        return float(path[-1] - last)
+    raise ValueError(f"no outcome defined for a BVAR target with transformation code {tcode}")
+
+
+def bvar_cv_lambda(S: np.ndarray, target_col: int, h: int, tcode: int, grid, p: int = 6) -> float:
     """Choose lambda by pseudo out-of-sample h-step error on the last part of the window."""
     T = len(S)
     start = T // 2
@@ -199,7 +209,7 @@ def bvar_cv_lambda(S: np.ndarray, target_col: int, h: int, kind: str, grid, p: i
         for o in origins:
             path = bvar_minnesota(S[: o + 1], p, lam, h)[:, target_col]
             truth = S[o + 1: o + h + 1, target_col]
-            e.append((cumulate(path, kind) - cumulate(truth, kind)) ** 2)
+            e.append((bvar_outcome(path, S[o, target_col], tcode) - bvar_outcome(truth, S[o, target_col], tcode)) ** 2)
         if np.mean(e) < best:
             best, best_l = np.mean(e), lam
     return best_l

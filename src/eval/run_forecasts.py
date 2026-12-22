@@ -24,6 +24,7 @@ import yaml
 
 from src.eval import models as M
 from src.models.open_favar import standardize_cols
+from src.panel.transforms import remove_outliers, transform_series
 
 REPO = Path(__file__).resolve().parents[2]
 PREREG = REPO / "config" / "preregistration.yaml"
@@ -33,6 +34,7 @@ N_JOBS = int(os.environ.get("FC_JOBS", "4"))   # execution only; results do not 
 KIND = {"ip": "growth", "inflation": "growth", "unemployment": "change"}
 LINEAR = ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET"]
 ALL = ["AR", "DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"]
+OLD_NAMES = {"WPSFD49207": "PPIFGS"}   # producer prices of finished goods, renamed in FRED-MD in March 2016
 
 
 # ----------------------------------------------------------------------------------------- data
@@ -71,26 +73,39 @@ class SwedenData:
         return list(pd.date_range(self.eval_from, self.end, freq="MS"))
 
     def at(self, t: pd.Timestamp) -> dict:
-        """Data available at origin t. Row s holds slow series of s-1 and fast series of s."""
+        """Data available at origin t. Row s holds slow series of s-1 and fast series of s.
+
+        The slow series are cut at t-1 before anything is computed from them: the seasonal adjustment, the outlier
+        rule and the gap filling use the last observation too, and the value of month t is not published yet at t."""
         cfg = copy.deepcopy(self.cfg)
         cfg["sample"].update({"start": self.start, "end": t.strftime("%Y-%m")})
         cfg.setdefault("policy", {})["exclude_from_panel"] = [self.ind]
+        known = self.lv.loc[:t].copy()
+        known.loc[t, [c for c, sp in self.speed.items() if sp == "slow"]] = np.nan
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            P = self.build(self.lv.loc[:t], cfg)
+            P = self.build(known, cfg)
         X = P.X.copy()
         slow = [c for c in X.columns if self.speed[c] == "slow"]
-        X[slow] = X[slow].shift(1)
+        X[slow] = X[slow].shift(1)      # the filled-in row t of the slow series drops out here
         X = X.iloc[1:]
         idx = X.index
+        months = pd.date_range(known.index[0], t, freq="MS")
         xs = {}
         for k, v in self.targets.items():
-            x = monthly_x(P.adjusted_levels[v].loc[:t], KIND[k]).shift(1)  # slow: known through t-1
+            x = monthly_x(P.adjusted_levels[v].reindex(months), KIND[k]).shift(1)  # slow: known through t-1
             xs[k] = x.reindex(idx).to_numpy()
         R = self.lv[self.ind].reindex(idx).to_numpy()
-        T = transformed_bvar(P, self.bvar_vars, self.speed, idx)
         return {"date": t, "idx": idx, "X": standardize_cols(X.to_numpy()), "x": xs, "R": R,
-                "txt": self.txt.reindex(idx).to_numpy(), "bvar": T}
+                "txt": self.txt.reindex(idx).to_numpy(), **self.bvar_data(P, idx)}
+
+    def bvar_data(self, P, idx) -> dict:
+        """The preregistered BVAR series with their panel transformations, slow ones lagged like the panel."""
+        cols = []
+        for v in self.bvar_vars:
+            s = P.X[v] if v in P.X.columns else P.transformed[v]
+            cols.append((s.shift(1) if self.speed[v] == "slow" else s).reindex(idx))
+        return bvar_block(cols, self.bvar_vars, self.targets, {v: int(P.meta.loc[v, "tcode"]) for v in self.targets.values()})
 
     def truth(self, t: pd.Timestamp, target: str, h: int) -> float:
         x = self.truth_x[target]
@@ -101,18 +116,13 @@ class SwedenData:
         return M.cumulate(w.to_numpy(), KIND[target])
 
 
-def transformed_bvar(P, names, speed, idx) -> np.ndarray:
-    cols = []
-    for v in names:
-        s = P.transformed[v] if v in P.transformed else None
-        if v in P.X.columns:
-            s = P.X[v]
-        s = s.copy()
-        if speed.get(v) == "slow":
-            s = s.shift(1)
-        cols.append(s.reindex(idx))
+def bvar_block(cols: list[pd.Series], names: list[str], targets: dict, tcodes: dict) -> dict:
+    """The BVAR's data: one column per preregistered series, and for each target its own column and transformation code."""
     B = pd.concat(cols, axis=1).ffill().bfill()
-    return B.to_numpy()
+    empty = [n for n, c in zip(names, cols) if c.isna().all()]
+    if empty:
+        raise ValueError(f"preregistered BVAR series without data: {empty}")
+    return {"bvar": B.to_numpy(), "bvar_target": {k: (names.index(v), int(tcodes[v])) for k, v in targets.items()}}
 
 
 class UsData:
@@ -143,6 +153,7 @@ class UsData:
     def at(self, v: str, window_start: str | None = None) -> dict:
         data, tcodes = self.fred_md.load_vintage(v)
         appendix = self.fred_md.match_appendix(data.columns, self.appendix_all)
+        everything = data
         # series of old vintages without a FRED-MD group in the current appendix cannot be classified
         # slow or fast; they are left out of that vintage's panel
         keep = [c for c in data.columns if c in appendix.index and pd.notna(appendix.loc[c, "group"])]
@@ -156,15 +167,33 @@ class UsData:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             P = self.build(data.loc[:last], tc, appendix, u, "fc")
+            # a listed BVAR series under its old name: transformed and cleaned like its successor, for the BVAR only
+            renamed = {}
+            for new, old in OLD_NAMES.items():
+                if new in self.bvar_vars and new not in everything.columns and old in everything.columns:
+                    x = transform_series(everything[old].loc[:last], int(self.ref["series_map"][new]["tcode"])).loc[P.X.index[0]:last]
+                    renamed[new] = remove_outliers(x.to_frame(new), u["panel"]["outlier_n_iqr"])[0][new]
         idx = P.X.index
         # A month missing inside a vintage (October 2025 CPI and unemployment were never published after
         # the 2025 shutdown) is interpolated in the level (log level for growth targets), so models that
         # need complete data can run; the vintage's own neighbouring months are used, nothing later.
         xs = {k: monthly_x(fill_inside(data[c], KIND[k]), KIND[k]).reindex(idx).to_numpy() for k, c in self.targets.items()}
-        bv = pd.concat([P.X[c] if c in P.X.columns else P.transformed[c] for c in self.bvar_vars if c in P.transformed.columns],
-                       axis=1).reindex(idx).ffill().bfill().to_numpy()
         return {"date": last, "idx": idx, "X": standardize_cols(P.X.to_numpy()), "x": xs, "R": P.policy.to_numpy(),
-                "txt": self.txt.reindex(idx).to_numpy(), "bvar": bv}
+                "txt": self.txt.reindex(idx).to_numpy(), **self.bvar_data(P, idx, tc, renamed)}
+
+    def bvar_data(self, P, idx, tc: pd.Series, renamed: dict) -> dict:
+        """The preregistered BVAR series with their panel transformations. A series missing in the vintage is an error."""
+        cols = []
+        for v in self.bvar_vars:
+            if v in P.X.columns:
+                cols.append(P.X[v])
+            elif v in P.transformed.columns:
+                cols.append(P.transformed[v].reindex(idx))
+            elif v in renamed:
+                cols.append(renamed[v].reindex(idx))
+            else:
+                raise ValueError(f"preregistered BVAR series {v} is not in this vintage")
+        return bvar_block(cols, self.bvar_vars, self.targets, {v: int(tc[v]) for v in self.targets.values()})
 
     def truth(self, t: pd.Timestamp, target: str, h: int) -> float:
         """Outcome from the end points in the latest vintage: identical to cumulating the monthly
@@ -220,9 +249,9 @@ def select_hp(d: dict, target: str, h: int) -> dict:
         cv_make = (lambda g: make_rf(*g, n_est=100)) if model == "RF" else (lambda g: MAKERS[model](*g))
         scores = [M.ts_cv_score(cv_make(g), f, y, h) for g in grid]
         hp[model] = list(grid[int(np.argmin(scores))])
-    B = np.column_stack([d["x"][target], d["bvar"]])
+    col, tcode = d["bvar_target"][target]
     try:
-        hp["BVAR"] = M.bvar_cv_lambda(B, 0, h, kind, LAMBDAS)
+        hp["BVAR"] = M.bvar_cv_lambda(d["bvar"], col, h, tcode, LAMBDAS)
     except (np.linalg.LinAlgError, ValueError):   # the BVAR forecast is then recorded as an error, not dropped
         hp["BVAR"] = None
     return hp
@@ -246,8 +275,8 @@ def forecasts(d: dict, target: str, h: int, hp: dict, models: list[str], rolling
             elif m == "FAVAR_TEXT":
                 out[m] = M.favar_iterated(x, X, R, h, kind, txt=d["txt"])
             elif m == "BVAR":
-                B = np.column_stack([x, d["bvar"]])
-                out[m] = M.cumulate(M.bvar_minnesota(B, 6, hp["BVAR"], h)[:, 0], kind)
+                col, tcode = d["bvar_target"][target]
+                out[m] = M.bvar_outcome(M.bvar_minnesota(d["bvar"], 6, hp["BVAR"], h)[:, col], d["bvar"][-1, col], tcode)
             else:
                 y = M.direct_target(x, h, kind)
                 out[m] = M.fit_predict_sklearn(MAKERS[m](*hp[m]), feats_for(m, d, target), y)
