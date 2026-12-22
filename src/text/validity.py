@@ -78,13 +78,21 @@ def ordered_logit(df: pd.DataFrame, score: str, pooled: bool) -> dict:
         return {"error": str(e)[:200], "n": int(len(df))}
 
 
+def last_finished_month(daily: pd.Series) -> pd.Period:
+    """The last month that is over in a daily series, that is, whose last weekday the series has reached."""
+    end = daily.index.max()
+    month = end.to_period("M")
+    last_weekday = pd.bdate_range(month.start_time, month.end_time.normalize())[-1]
+    return month if end >= last_weekday else month - 1
+
+
 def policy_monthly(mf: pd.DataFrame, rates: dict) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     rows = []
     for inst in INSTITUTIONS:
         me = month_end(rates[inst])
         nxt = direction(me.shift(-1) - me).rename("next")
         now = direction(me - me.shift(1)).rename("now")
-        last_ok = me.index[-2]     # the next month must be complete
+        last_ok = last_finished_month(rates[inst]) - 1     # the next month must be over
         f = mf[(mf.institution == inst) & ~mf.carried_forward].copy()
         f["period"] = pd.to_datetime(f.month).dt.to_period("M")
         f = f[(f.period >= me.index[1]) & (f.period <= last_ok)]
