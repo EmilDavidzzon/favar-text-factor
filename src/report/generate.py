@@ -184,9 +184,13 @@ def sweden() -> None:
     pol["passes"] = pol.passes.map({True: "yes", False: "no"})
     table(pol, GEN / "tab_policy_rule.tex", "Policy indicator test (RUNBOOK section 5): coverage of 2001-02 to 2026-09 and share of months with a non-zero change in 2015-02 to 2022-04. The first candidate that passes is the indicator.", "tab:polrule", "lllllll", r"\scriptsize")
     figure_file(FIG / "sweden_favar_main.png", "sweden_favar_main.png", f"Sweden: responses to a 25 bp shock to {ind_label}, main run (selected under the stability rule).", "semain")
-    tb = meta.get("tb12m", {}).get("point_max_root")
-    tb_note = f"; the 12-month T-bill run fails the stability rule (largest root {tb:.4f}) and is shown only as a diagnosis" if tb is not None and tb >= 1 else ""
-    for i, t in ((1, "factors and lags"), (2, "12-month T-bill as indicator, and the sample from 2005" + tb_note), (3, "foreign block"),
+
+    def unstable(runs) -> str:
+        bad = [f"{RUN_LABELS.get(k, k)} ({meta[k]['point_max_root']:.4f})" for k in runs if k in meta and meta[k]["point_max_root"] >= 1]
+        return f"; {' and '.join(bad)} {'fail' if len(bad) > 1 else 'fails'} the stability rule (largest root in brackets) and {'are' if len(bad) > 1 else 'is'} shown only as a diagnosis" if bad else ""
+
+    for i, t in ((1, "factors and lags" + unstable(["K5", "p4", "pAIC"])), (2, "12-month T-bill as indicator, and the sample from 2005" + unstable(["tb12m", "start2005"])),
+                 (3, "foreign block" + unstable(["foreign_alt", "closed"])),
                  (4, "runs that fail the stability rule (the first main run with the 2-year yield, and the proxy FAVAR); their responses do not die out and are shown only as a diagnosis")):
         figure_file(FIG / f"sweden_favar_robustness{i}.png", f"sweden_favar_robustness{i}.png", f"Sweden, robustness: {t}.", f"serob{i}")
     irf = pd.read_csv(RES / "sweden_favar_irf.csv")
@@ -632,7 +636,7 @@ def added() -> None:
     if f.exists():
         pol = json.loads(f.read_text())
         old = json.loads((RES / "text_policy_validity.json").read_text())
-        ci = lambda b: f"{b['auc']:.2f} [{b['lo']:.2f}, {b['hi']:.2f}]"      # noqa: E731
+        ci = lambda b: f"{b['auc']:.3f} [{b['lo']:.3f}, {b['hi']:.3f}]"      # noqa: E731
         rows = []
         for inst, name in (("riksbank", "Riksbank"), ("ecb", "ECB"), ("fed", "Federal Reserve"), ("pooled", "pooled")):
             q = pol[inst]
