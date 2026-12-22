@@ -1,5 +1,5 @@
 country,model,corr_with_no_text_shock,months
-se,se_text_before,0.9723,302
-se,se_text_after,0.9723,302
-us,us_text_before,0.9881,351
-us,us_text_after,0.9911,351
+se,se_text_before,0.9766,302
+se,se_text_after,0.9767,302
+us,us_text_before,0.9931,351
+us,us_text_after,0.9945,351

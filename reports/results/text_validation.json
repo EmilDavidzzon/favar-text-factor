@@ -1,128 +1,128 @@
 {
   "hawk": {
-    "n": 150,
-    "spearman": 0.323,
-    "spearman_p": 0.0001,
+    "n": 141,
+    "spearman": 0.305,
+    "spearman_p": 0.0002,
     "mean_by_label": {
-      "dovish": -0.271,
+      "dovish": -0.223,
       "hawkish": 0.258,
-      "neutral": 0.088
+      "neutral": 0.079
     },
-    "auc_hawkish_vs_dovish": 0.812,
-    "exact_agreement_terciles": 0.44,
+    "auc_hawkish_vs_dovish": 0.798,
+    "exact_agreement_terciles": 0.461,
     "tercile_cut_points": [
-      -0.0714,
-      0.15
+      -0.0769,
+      0.1579
     ],
     "by_institution_spearman": {
-      "ecb": 0.426,
-      "fed": 0.267,
-      "riksbank": 0.226
+      "ecb": 0.413,
+      "fed": 0.226,
+      "riksbank": 0.227
     }
   },
   "tone": {
-    "n": 150,
-    "spearman": 0.034,
-    "spearman_p": 0.6806,
+    "n": 141,
+    "spearman": 0.009,
+    "spearman_p": 0.9142,
     "mean_by_label": {
-      "dovish": -0.084,
+      "dovish": -0.064,
       "hawkish": -0.04,
-      "neutral": -0.013
+      "neutral": -0.02
     },
-    "auc_hawkish_vs_dovish": 0.536,
-    "exact_agreement_terciles": 0.353,
+    "auc_hawkish_vs_dovish": 0.51,
+    "exact_agreement_terciles": 0.326,
     "tercile_cut_points": [
-      -0.1239,
-      0.0757
+      -0.1254,
+      0.0752
     ],
     "by_institution_spearman": {
-      "ecb": 0.006,
-      "fed": -0.002,
-      "riksbank": 0.135
+      "ecb": -0.037,
+      "fed": -0.032,
+      "riksbank": 0.137
     }
   },
   "hawk_300": {
-    "n": 300,
-    "spearman": 0.347,
+    "n": 285,
+    "spearman": 0.335,
     "spearman_p": 0.0,
     "mean_by_label": {
-      "dovish": -0.316,
+      "dovish": -0.288,
       "hawkish": 0.286,
-      "neutral": 0.101
+      "neutral": 0.104
     },
-    "auc_hawkish_vs_dovish": 0.833,
-    "exact_agreement_terciles": 0.467,
+    "auc_hawkish_vs_dovish": 0.823,
+    "exact_agreement_terciles": 0.474,
     "tercile_cut_points": [
-      -0.0714,
-      0.15
+      -0.0769,
+      0.1579
     ],
     "by_institution_spearman": {
-      "ecb": 0.48,
-      "fed": 0.264,
-      "riksbank": 0.27
+      "ecb": 0.485,
+      "fed": 0.23,
+      "riksbank": 0.272
     }
   },
   "tone_300": {
-    "n": 300,
-    "spearman": 0.117,
-    "spearman_p": 0.0421,
+    "n": 285,
+    "spearman": 0.105,
+    "spearman_p": 0.0772,
     "mean_by_label": {
-      "dovish": -0.108,
+      "dovish": -0.1,
       "hawkish": -0.018,
-      "neutral": 0.029
+      "neutral": 0.025
     },
-    "auc_hawkish_vs_dovish": 0.625,
-    "exact_agreement_terciles": 0.387,
+    "auc_hawkish_vs_dovish": 0.616,
+    "exact_agreement_terciles": 0.375,
     "tercile_cut_points": [
-      -0.1239,
-      0.0757
+      -0.1254,
+      0.0752
     ],
     "by_institution_spearman": {
-      "ecb": 0.126,
-      "fed": 0.074,
-      "riksbank": 0.224
+      "ecb": 0.104,
+      "fed": 0.051,
+      "riksbank": 0.233
     }
   },
   "hawk_second150": {
-    "n": 150,
-    "spearman": 0.361,
+    "n": 144,
+    "spearman": 0.353,
     "spearman_p": 0.0,
     "mean_by_label": {
-      "dovish": -0.372,
+      "dovish": -0.369,
       "hawkish": 0.314,
-      "neutral": 0.113
+      "neutral": 0.128
     },
-    "auc_hawkish_vs_dovish": 0.834,
-    "exact_agreement_terciles": 0.493,
+    "auc_hawkish_vs_dovish": 0.829,
+    "exact_agreement_terciles": 0.486,
     "tercile_cut_points": [
-      -0.0714,
-      0.15
+      -0.0769,
+      0.1579
     ],
     "by_institution_spearman": {
-      "ecb": 0.544,
-      "fed": 0.232,
-      "riksbank": 0.273
+      "ecb": 0.567,
+      "fed": 0.204,
+      "riksbank": 0.265
     }
   },
   "tone_second150": {
-    "n": 150,
-    "spearman": 0.191,
-    "spearman_p": 0.0191,
+    "n": 144,
+    "spearman": 0.188,
+    "spearman_p": 0.0238,
     "mean_by_label": {
-      "dovish": -0.139,
+      "dovish": -0.144,
       "hawkish": 0.004,
-      "neutral": 0.07
+      "neutral": 0.067
     },
-    "auc_hawkish_vs_dovish": 0.727,
-    "exact_agreement_terciles": 0.42,
+    "auc_hawkish_vs_dovish": 0.733,
+    "exact_agreement_terciles": 0.424,
     "tercile_cut_points": [
-      -0.1239,
-      0.0757
+      -0.1254,
+      0.0752
     ],
     "by_institution_spearman": {
-      "ecb": 0.27,
-      "fed": 0.134,
-      "riksbank": 0.26
+      "ecb": 0.264,
+      "fed": 0.112,
+      "riksbank": 0.27
     }
   },
   "labels": {

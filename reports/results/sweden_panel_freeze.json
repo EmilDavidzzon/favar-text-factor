@@ -1,10 +1,10 @@
 {
   "config": "config/series_sweden.yaml",
   "config_sha256": "dbbaad80d3c9c98e9be628cd046cc59989dede2d0f20da3ac7d6dbfcf6246271",
-  "data/processed/sweden_levels.csv": "5b11f75e4f3ea9c50b8dd76a176fa84f79013398e1ad01011287557139da000a",
-  "data/processed/sweden_panel_X.csv": "ed890a63e25c2f605cb84298b6d9cc49de4e78cfda949070d67d6cf79b3b6746",
-  "data/processed/sweden_panel_X_2005.csv": "98f873428bc4054f5e6830e4ce9b367ec986669dbaa56fd6f734ea53bf199cc6",
-  "fetched": "2026-12-19",
+  "data/processed/sweden_levels.csv": "8dc4ac3b9616bb03c45228c070cb03dd704ccbac5c928b3814608d70a839da15",
+  "data/processed/sweden_panel_X.csv": "7f238eec3bcc4899df941ea3e9711f540b79734293053d7ddc3122c931ba3f97",
+  "data/processed/sweden_panel_X_2005.csv": "13b0ac4033a8b291f8f9e744fbf28544a2ae5e82ba2cc25f05bb72c4b6d12a32",
+  "fetched": "2026-12-22",
   "panel_shape": [
     308,
     99

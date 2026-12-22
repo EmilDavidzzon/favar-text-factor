@@ -26,7 +26,6 @@ speech_id,tone,n_sent
 20261102-ai-adoption-europe,0.10683,32
 20261109-integrated-open-and-resilient-europes-strengths-fragmenting-world,-0.127669,18
 20261110-navigating-stormy-waters-reflections-monetary-policy,-0.24713,32
-20261110-welcome-address-fourth-women-central-banking-workshop,0.392376,32
 20261112-us-economy-and-considerations-monetary-policy,-0.11745,32
 20261112-science-and-practice-monetary-policy-communication-european-central-bank-experience,0.032368,32
 20261112-economic-outlook-and-some-thoughts-labor-market-dynamism,0.087298,32
@@ -43,8 +42,6 @@ speech_id,tone,n_sent
 20261203-economic-mixdown,0.23757,30
 20261203-resilience-age-shocks-lessons-central-and-eastern-europe,0.048984,24
 20261203-modernizing-banking-supervision-shared-agenda-americas,0.214736,5
-20261210-statement-european-central-bank-general-council-seminar,0.537654,6
-20261208-experience-central-bank-management-during-wartime-context-economic-and-financial-ties-spillovers-and-global-shocks,0.05688,3
 20261208-hearing-committee-economic-and-monetary-affairs-european-parliament,0.28411,20
 20261210-can-central-banks-say-too-much,-0.34479,19
 20261208-supervision-and-regulation,0.387909,5
