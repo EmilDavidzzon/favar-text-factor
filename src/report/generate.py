@@ -387,6 +387,8 @@ def forecasts() -> None:
                 else:
                     cap += " AR RMSE is in the target's units; the other columns are ratios to it."
                 cap += " " + target_units.caption_note()
+            if name in ("tab_fc_rmse_us_2005", "tab_fc_text_pair") and (RES / "added_fc_pair.csv").exists():
+                cap += " Both US models on windows from 1997 explode at one origin, May 2020; Table~\\ref{tab:addfcpair} gives their ratios without it."
             if name == "tab_fc_mcs":
                 cap += (" Out: excluded from the set; blank: model not run for that country. The set keeps every model in \\mcsAllIn{} of the \\mcsSets{} "
                         "comparisons; with blocks of random length, which were used until 22 December 2026, it would do so in \\mcsAllInStationary{}.")
@@ -659,6 +661,24 @@ def added() -> None:
                   f"{names[c]}: RMSE relative to the autoregression (AR RMSE in the target's units), expanding window, for forecasts made before January 2020 and from January 2020"
                   + (", and without the targets that hold a month between March 2020 and June 2021" if c == "us" else "") + ". Below 1: more accurate than AR.",
                   f"tab:addfc{c}", "lrl" + "r" * (len(g.columns) - 3), r"\scriptsize")
+        full = d[d["sample"] == "before 2020"].set_index(["country", "target", "h"])
+        cells = [full.FAVAR[("sweden", t, h)] for t in ("inflation", "unemployment") for h in (1, 3, 6, 12)]
+        mac("addSeBeforeAbove", str(sum(c > 1 for c in cells)))
+        q = pd.read_csv(RES / "added_fc_pair.csv")
+        a_, m_, b_, c_ = (q[q["sample"] == k].set_index(["target", "h"]) for k in ("all", "without 2020-05", "before 2020", "without the pandemic"))
+        r3 = lambda x: f"{x:.3f}"      # noqa: E731
+        table(pd.DataFrame([{"target": k[0], "h": k[1], "without": r3(a_["FAVAR_97"][k]), "with": r3(a_["FAVAR_TEXT_97"][k]), "without (a)": r3(m_["FAVAR_97"][k]), "with (a)": r3(m_["FAVAR_TEXT_97"][k]),
+                             "ratio": r3(a_["with over without"][k]), "ratio (a)": r3(m_["with over without"][k]), "ratio (b)": r3(b_["with over without"][k]),
+                             "ratio (c)": r3(c_["with over without"][k])} for k in a_.index]), GEN / "tab_added_fc_pair.tex",
+              "US, the FAVAR on windows from 1997 without and with speeches, origins from 2005-01: RMSE relative to the autoregression, and the ratio of the model with speeches to the model without them. "
+              "(a) without the origin May 2020, (b) origins before 2020, (c) without the targets that hold a month between March 2020 and June 2021.",
+              "tab:addfcpair", "lrrrrrrrrr", r"\scriptsize")
+        may = pd.read_csv(RES / "forecasts" / "us" / "2020-05.csv").query("target == 'inflation' and h == 12 and window == 'expanding_from_1997'").set_index("model").forecast
+        sets = json.loads((RES / "added_fc_pair_sets.json").read_text())
+        long = pd.read_csv(RES / "forecast_mcs_long.csv").query("country == 'us'").groupby(["target", "h"]).in_mcs.all()
+        for k, v in {"addMayNo": f"{may['FAVAR_97']:,.0f}", "addMayWith": f"{may['FAVAR_TEXT_97']:,.0f}", "addPairLow": r3(m_["with over without"].min()), "addPairHigh": r3(m_["with over without"].max()),
+                     "addPairSets": sets["keep_every_model"], "addPairSetsAll": int(long.sum()), "addPairSetsN": sets["sets"]}.items():
+            mac(k, str(v).replace("-", "$-$"))
         n = pd.read_csv(RES / "added_fc_test_counts.csv")
         rows = []
         for (c, mdl), g in n.groupby(["country", "model"], sort=False):

@@ -74,10 +74,13 @@ The policy rate usually moves several times in the same direction, so a rule tha
 
 \subsection{Where the forecast gains come from}
 
-Tables~\ref{tab:addfcsweden} and~\ref{tab:addfcus} split the RMSE ratios of the main tables at January 2020. Table~\ref{tab:addfccounts} counts how often each of the three forecast tests rejects.
+Tables~\ref{tab:addfcsweden} and~\ref{tab:addfcus} split the RMSE ratios of the main tables at January 2020. In Sweden the FAVAR beats the autoregression for inflation and unemployment only because of the forecasts made since then: before 2020, \addSeBeforeAbove{} of its eight ratios are above 1. In the US the random forest has a lower error than the autoregression for inflation six and twelve months ahead in every sample. Table~\ref{tab:addfccounts} counts how often each of the three forecast tests rejects.
+
+The two US models that compare speeches are estimated on windows from 1997. At one origin, May 2020, both explode: the window ends in April 2020, the month in which the outlier rule empties most series, and the forecasts start from the values filled in there. For inflation a year ahead they are \addMayNo{} per cent without speeches and \addMayWith{} with them, and these two forecasts make up practically all of the squared error of the models at that horizon. The forecasts stay in the main tables, and Table~\ref{tab:addfcpair} gives the ratios with and without them. Without that origin, the model with speeches has \addPairLow{} to \addPairHigh{} times the error of the model without them. The model confidence sets suffer as well. For US inflation a year ahead the set keeps both models, although their errors are more than a thousand times as large as the autoregression's, because one huge error makes the loss differences too variable for the test to reject anything. With that origin left out, \addPairSets{} instead of \addPairSetsAll{} of the \addPairSetsN{} US sets keep every model.
 
 \input{generated/tab_added_fc_sweden}
 \input{generated/tab_added_fc_us}
+\input{generated/tab_added_fc_pair}
 \input{generated/tab_added_fc_counts}
 
 \section{Decisions log}\label{app:decisions}

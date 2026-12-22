@@ -45,6 +45,21 @@ def test_us_ratio_without_the_pandemic():
     assert r.DI["without the pandemic"] == 1.0 and r.DI["all"] > 5
 
 
+def test_speech_pair_with_and_without_the_origin_that_explodes():
+    rows = []
+    for i, o in enumerate(pd.period_range("2004-06", "2021-12", freq="M")):
+        e = 2.0 if i % 2 else -2.0
+        for m, w, err in (("AR", "expanding", e), ("FAVAR_97", "expanding_from_1997", 2 * e), ("FAVAR_TEXT_97", "expanding_from_1997", e)):
+            if m == "FAVAR_97" and str(o) == "2020-05":
+                err = 1000.0
+            rows.append({"origin": str(o), "data_end": str(o - 1), "target": "ip", "h": 1, "model": m, "window": w, "forecast": 1.0 - err, "truth": 1.0})
+    r = A.speech_pair(pd.DataFrame(rows)).set_index("sample")
+    assert r.origins["all"] == 12 * 17 and r.origins["before 2020"] == 12 * 15 and r.origins["without 2020-05"] == 12 * 17 - 1
+    assert r.FAVAR_97["all"] > 30 and r["share FAVAR_97"]["all"] > 0.99 and r["share FAVAR_TEXT_97"]["all"] < 0.01
+    for s in ("without 2020-05", "before 2020", "without the pandemic"):
+        assert r.FAVAR_97[s] == 2.0 and r.FAVAR_TEXT_97[s] == 1.0 and r["with over without"][s] == 0.5
+
+
 def test_counts_of_the_three_tests(tmp_path, monkeypatch):
     monkeypatch.setattr(E, "RES", tmp_path)
     hs = [1, 3, 6, 12]

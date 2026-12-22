@@ -6,7 +6,7 @@
     "tab_fc_tests_us_2005": "US, origins from 2005-01: Diebold-Mariano tests with the HLN correction against AR and Clark-West tests for nested pairs, including FAVAR_TEXT_97 against FAVAR_97.",
     "tab_fc_rmse_us": "US: root mean squared error relative to the autoregression (AR RMSE in the target's units), expanding window, origins 2000-01 to 2026-10. Below 1: more accurate than AR.",
     "tab_fc_tests_us": "US: Diebold-Mariano tests with the HLN correction against AR (two-sided) and Clark-West tests for nested pairs (one-sided).",
-    "tab_fc_mcs": "Models in the 90\\% model confidence set (squared error, range statistic, block bootstrap). US: origins from 2005-01, all models including the 1997-window pair.",
+    "tab_fc_mcs": "Models in the 90\\% model confidence set (squared error, range statistic, circular block bootstrap with blocks of h months, 10,000 draws). US: origins from 2005-01, all models including the 1997-window pair.",
     "tab_fc_text_pair": "FAVAR with the speech factor against the same FAVAR without it: RMSE ratio and one-sided Clark-West p-value. US pair on windows from 1997-01, origins from 2005-01.",
     "tab_fc_rolling": "Rolling window (length of the first window), linear models: RMSE relative to AR and Giacomini-White unconditional p-value."
   },
@@ -16,6 +16,9 @@
     "fcSwedenN": 165,
     "fcUsFirst": "2000-01",
     "fcUsLast": "2026-10",
-    "fcUsN": 322
+    "fcUsN": 322,
+    "mcsSets": 24,
+    "mcsAllIn": 17,
+    "mcsAllInStationary": 16
   }
 }

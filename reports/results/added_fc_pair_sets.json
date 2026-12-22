@@ -1,0 +1,19 @@
+{
+  "sets": 12,
+  "keep_every_model": 8,
+  "dropped": {
+    "IP 6": [
+      "FAVAR"
+    ],
+    "IP 12": [
+      "FAVAR"
+    ],
+    "inflation 1": [
+      "DI",
+      "LGBM"
+    ],
+    "unemployment 12": [
+      "LGBM"
+    ]
+  }
+}
