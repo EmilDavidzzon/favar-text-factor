@@ -122,7 +122,8 @@ def main(argv=None) -> None:
         starts = carried(D)
         with ProcessPoolExecutor(a.jobs) as pool:
             for job in as_completed([pool.submit(one, v, starts) for v in todo]):
-                have = pd.concat([have, job.result()], ignore_index=True).sort_values(["origin", "solution"])
+                have = pd.concat([have, job.result()] if len(have) else [job.result()], ignore_index=True)
+                have = have.sort_values(["origin", "solution"]).astype({"solution": int, "rounds": int})
                 have.to_csv(OUT, index=False)
                 print(job.result().iloc[:, :7].to_string(header=False, index=False), flush=True)
     d = E.load("us")

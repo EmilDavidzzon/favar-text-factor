@@ -128,7 +128,9 @@ def longest_gap(x: pd.Series) -> int:
 def bvar_block(cols: list[pd.Series], names: list[str], targets: dict, tcodes: dict) -> dict:
     """The BVAR's data: one column per preregistered series, and for each target its own column and transformation code.
 
-    A series that is empty, or that starts late, stops for a while or ends early by more than MAX_GAP months, is an error."""
+    A series that is empty, or that starts late, stops for a while or ends early by more than MAX_GAP months, is an error.
+    This is about listed series outside the factor panel. Those in the panel come here with their gaps already filled by
+    the filling step, like the rest of the panel; the panel drops a series that lacks more than 5 per cent of its window."""
     empty = [n for n, c in zip(names, cols) if c.isna().all()]
     if empty:
         raise ValueError(f"preregistered BVAR series without data: {empty}")

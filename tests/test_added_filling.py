@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.eval import added, added_filling as AF
+from src.eval import added, added_filling as AF, evaluate as E
 
 
 def panel_with_two_solutions():
@@ -70,3 +70,13 @@ def test_only_the_two_models_of_the_comparison_get_other_forecasts():
     assert set(changed.model) == set(added.PAIR) and set(changed.origin) == {"2020-05", "2020-06"}
     assert len(changed) == 2 * 2 * 12 and (changed.forecast == 101.0).all()
     assert (d.forecast == 1.0).all()                                   # the stored forecasts are not touched
+
+
+def test_the_stored_table_starts_from_the_published_comparison():
+    """The rows of the comparison's own solution are those of added_fc_pair.csv, so the variants differ from it only by the filling."""
+    t = pd.read_csv(AF.TESTS)
+    own = t[t.filling == "the comparison's own"].drop(columns="filling").reset_index(drop=True)
+    pd.testing.assert_frame_equal(own, pd.read_csv(E.RES / "added_fc_pair.csv"), check_dtype=False)
+    f = pd.read_csv(AF.OUT, dtype={"origin": str})
+    assert not f.duplicated(["origin", "solution"]).any() and f.groupby("origin").solution.min().eq(0).all()
+    assert f.origin.nunique() == 79 and f.origin.min() == "2020-05" and f.origin.max() == "2026-11"

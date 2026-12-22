@@ -721,6 +721,33 @@ def added() -> None:
                      "addPairIpP": three([f"{samples[both]['Clark-West p'][k_]:.4f}" for k_ in ip]), "addPairIpRatio": three([r3(ratio[k_]) for k_ in ip]),
                      "addPairSets": sets[both]["keep_every_model"], "addPairSetsFirst": sets[first]["keep_every_model"], "addPairSetsAll": int(long.sum()), "addPairSetsN": sets["sets"]}.items():
             mac(k, str(v).replace("-", "$-$"))
+        # the same comparison with other solutions of the gap filling (src.eval.added_filling)
+        t = pd.read_csv(RES / "added_fc_filling_tests.csv").set_index(["filling", "sample", "target", "h"])
+        fills = pd.read_csv(RES / "added_fc_filling.csv", dtype={"origin": str}).sort_values(["origin", "fit"])
+        more = fills[fills.solution > 0].origin.unique()
+        best = fills.groupby("origin").first()
+        own = fills[fills.solution == 0].set_index("origin").fit
+        tags = {("the best fit", "all"): " (a)", ("the best of the others", "all"): " (b)", ("the best fit", both): " (c)", ("the best of the others", both): " (d)"}
+        table(pd.DataFrame([{"target": k[0], "h": k[1], **{"ratio" + g: r3(t["with over without"][(*v, *k)]) for v, g in tags.items()},
+                             **{"p" + g: f"{t['Clark-West p'][(*v, *k)]:.4f}" for v, g in tags.items()}} for k in cells]), GEN / "tab_added_fc_filling.tex",
+              "US, what the speeches add to the FAVAR on windows from 1997 when the gap filling ends in another solution: RMSE of the model with speeches divided by that of the model without them, and one-sided Clark-West p-value. "
+              "(a) at every origin the solution that fits the observed values best, (b) the best one other than the comparison's own, at the origins that have one, (c) and (d) the same without the origins May and June 2020. "
+              "The comparison's own numbers are in Table~\\ref{tab:addfcpairtests}.",
+              "tab:addfcfilling", "lrrrrrrrrr", r"\scriptsize")
+        month = lambda o: pd.Timestamp(o + "-01").strftime("%B %Y")      # noqa: E731
+        gap = own - best.fit
+        lowest = min(t["Clark-West p"][v].loc["all"].min() for v in ("the best fit", "the best of the others"))
+        if list(gap.index[gap > 0.01]) != ["2020-05", "2020-07", "2020-08"] or lowest < 0.05:
+            raise ValueError("the appendix names other origins with a clearly better filling, or a test now rejects with every origin")
+        words = ("none", "one", "two", "three", "four", "five", "six")
+        for k, v in {"addFillN": len(more), "addFillLast": month(more.max()), "addFillLooked": fills.origin.nunique(),
+                     "addFillMayOwn": r3(own["2020-05"]), "addFillMayBest": r3(best.fit["2020-05"]),
+                     **{"addFillIpP" + g: three([f"{t['Clark-West p'][(v, both, *k_)]:.4f}" for k_ in ip]) for g, v in (("Best", "the best fit"), ("Other", "the best of the others"))},
+                     **{"addFillRejects" + g: words[int((t["Clark-West p"][v].loc[both] < 0.05).sum())] for g, v in (("Best", "the best fit"), ("Other", "the best of the others"))},
+                     "addFillLowestP": f"{lowest:.4f}",
+                     "addFillInfOwn": f"{samples['all']['FAVAR_97'][('inflation', 12)]:,.0f}", "addFillInfBest": f"{t['FAVAR_97'][('the best fit', 'all', 'inflation', 12)]:.1f}",
+                     "addFillMayInf": f"{best['FAVAR_97 inflation 12']['2020-05']:,.0f}", "addFillMayUn": f"{best['FAVAR_97 unemployment 12']['2020-05']:,.0f}"}.items():
+            mac(k, str(v).replace("-", "$-$"))
         n = pd.read_csv(RES / "added_fc_test_counts.csv")
         rows = []
         for (c, mdl), g in n.groupby(["country", "model"], sort=False):
