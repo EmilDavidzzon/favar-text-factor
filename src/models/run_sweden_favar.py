@@ -73,6 +73,8 @@ def prepare(spec: dict, scfg, ecfg, lv, ea, frule):
     indicator = spec.get("indicator", scfg["policy"]["indicator"])
     start = spec.get("start", scfg["sample"]["start"])
     end = spec.get("end", scfg["sample"]["end"])
+    if spec.get("fill_factors"):      # sensitivity check: other numbers of factors in the gap filling than the configs have
+        scfg, ecfg = ({**c, "panel": {**c["panel"], "em_factors": spec["fill_factors"]}} for c in (scfg, ecfg))
     s2 = copy.deepcopy(scfg)
     s2["sample"].update({"start": start, "end": end})
     ids = {s["id"] for s in scfg["series"]}
@@ -139,7 +141,7 @@ def run_spec(name: str, spec: dict, inputs, frule, n_boot: int) -> tuple[pd.Data
                          Kf=0 if d["Zf"] is None else spec["Kf"], p=spec.get("p"), max_lags=spec.get("max_lags", 6),
                          lag_criterion="aic", horizon=spec["horizon"], impact=spec["impact"], n_boot=n_boot,
                          seed=spec["seed"], yd_names=[d["indicator"]], yf_names=[d["foreign"]] if d["foreign"] else None,
-                         instrument=d["instrument"])
+                         instrument=d["instrument"], restricted_bootstrap=spec.get("restricted_bootstrap", False))
     codes = [d["tcode"][c] for c in out.names]
     pt = to_levels(out.point, codes)
     dr = to_levels(out.draws, codes)

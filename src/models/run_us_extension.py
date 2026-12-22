@@ -27,9 +27,12 @@ RUNS = {
 }
 
 
-def main() -> None:
+def estimate(fill_factors: int | None = None) -> tuple[pd.DataFrame, dict]:
+    """Both runs; fill_factors replaces the number of factors in the gap filling (sensitivity check)."""
     warnings.simplefilter("ignore", RuntimeWarning)
     cfg0 = yaml.safe_load(CONFIG.read_text())
+    if fill_factors:
+        cfg0["panel"]["em_factors"] = fill_factors
     ref = yaml.safe_load(BBE_REFERENCE.read_text())
     data, tcodes = fred_md.load_current()
     appendix = fred_md.match_appendix(data.columns, fred_md.load_appendix())
@@ -50,7 +53,11 @@ def main() -> None:
         frames.append(df)
         metas[name] = meta
         print(name, meta["sample"], meta["p"], meta["policy_shock_share"], meta["point_max_root"], flush=True)
-    irf = pd.concat(frames, ignore_index=True)
+    return pd.concat(frames, ignore_index=True), metas
+
+
+def main() -> None:
+    irf, metas = estimate()
     irf.round(5).to_csv(RESULTS / "us_extension_irfs.csv", index=False)
     (RESULTS / "us_extension_meta.json").write_text(json.dumps(metas, indent=2, default=str) + "\n")
     show = ["GS1", "WUXIA", "FEDFUNDS", "INDPRO", "CPIAUCSL", "UNRATE", "PAYEMS", "TB3MS", "GS5", "M2SL", "EXJPUSx", "HOUST"]

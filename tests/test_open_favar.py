@@ -87,3 +87,38 @@ def test_proxy_identification_recovers_impact():
     assert abs(b[2] - 0.25) < 1e-12
     assert np.allclose(b[:2], [0.0, 0.0], atol=0.03)          # the policy shock moves only the last variable on impact
     assert info["first_stage_F"] > 100 and info["instrument_months"] == 3500
+
+
+def test_restricted_bootstrap_rebuilds_foreign_series_from_foreign_states():
+    """C4: the bands of the main runs rebuild the euro area series from all states, the domestic ones included."""
+    from src.models.favar import observation_loadings
+    from src.models.open_favar import rebuild_equations
+    rng = np.random.default_rng(11)
+    T = 200
+    S = rng.standard_normal((T, 5)).cumsum(axis=0) * 0.1       # two foreign states, three domestic
+    obs = 1 + S @ rng.standard_normal((5, 6)) + rng.standard_normal((T, 6))      # four domestic series, two foreign
+    c, L, e = rebuild_equations(obs, S, slice(4, 6), 2)
+    assert (L[4:, 2:] == 0).all() and (L[4:, :2] != 0).all()
+    np.testing.assert_allclose(c + S @ L.T + e, obs)
+    R = np.column_stack([np.ones(T), S[:, :2]])
+    np.testing.assert_allclose(np.column_stack([c, L[:, :2]])[4:].T, np.linalg.lstsq(R, obs[:, 4:], rcond=None)[0])
+    c0, L0, e0 = observation_loadings(obs, S)
+    np.testing.assert_array_equal(L[:4], L0[:4])
+
+
+def test_restricted_bootstrap_changes_the_bands_only():
+    rng = np.random.default_rng(12)
+    T, Nd, Nf = 160, 20, 10
+    f = np.zeros((T, 2)); ff = np.zeros((T, 2))
+    for t in range(1, T):
+        ff[t] = 0.7 * ff[t - 1] + rng.standard_normal(2)
+        f[t] = 0.6 * f[t - 1] + 0.3 * ff[t - 1] + rng.standard_normal(2)
+    std = lambda Z: (Z - Z.mean(0)) / Z.std(0)      # noqa: E731
+    Zd = std(f @ rng.standard_normal((2, Nd)) + ff @ rng.standard_normal((2, Nd)) + rng.standard_normal((T, Nd)))
+    Zf = std(ff @ rng.standard_normal((2, Nf)) + rng.standard_normal((T, Nf)))
+    R, Rf = f[:, 0] + 0.1 * rng.standard_normal(T), ff[:, 0] + 0.1 * rng.standard_normal(T)
+    tg = pd.DataFrame(Zd[:, :2], columns=["a", "b"])
+    a, b = (open_favar_irf(Zd, np.arange(Nd) < 10, R, Zf, Rf, tg, K=2, Kf=2, p=1, horizon=6, n_boot=20, seed=1, restricted_bootstrap=r)
+            for r in (False, True))
+    np.testing.assert_array_equal(a.point, b.point)
+    assert not np.allclose(a.draws, b.draws)
