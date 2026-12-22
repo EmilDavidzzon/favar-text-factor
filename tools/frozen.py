@@ -4,31 +4,36 @@
     python tools/frozen.py src.models.run_sweden_favar [arguments of the module]
 
 The corrections of 22 December 2026 (docs/SPEC.md, decisions log of that day) were all computed from one
-set of raw files. The files are not in the repository; data/frozen_2026-12-22.sha256 holds their hashes,
-one line per file under data/raw/. This script
+set of files. The files are not in the repository; data/frozen_2026-12-22.sha256 holds their hashes, one
+line per file under data/: every raw download of that day, and the two tables of levels that the fetch
+steps build from them (processed/*_levels.csv). The levels are frozen too because the SCB step asks the
+server for the description of each table on every run, so it cannot run without a network.
 
+The script
   1. compares every file with its hash and stops if one is missing, changed or not in the list,
-  2. sets today's date to 22 December 2026, so that the fetchers find the files of that day,
+  2. sets today's date to 22 December 2026 for the project's modules, so that the fetchers read the
+     files of that day,
   3. refuses every network connection,
-  4. runs the module as if it had been called with python -m.
+  4. runs the module's main(), as python -m would.
 
-It has no effect on the project's own code, so the old and the new code can be run in the same way.
+It changes nothing in the project's code, so old and new code can be run in the same way.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import importlib
 import os
-import runpy
 import socket
 import sys
+import types
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-RAW = REPO / "data" / "raw"
+DATA = REPO / "data"
 DAY = dt.date(2026, 12, 22)
-HASHES = REPO / "data" / f"frozen_{DAY.isoformat()}.sha256"
+HASHES = DATA / f"frozen_{DAY.isoformat()}.sha256"
 
 
 def sha256(path: Path) -> str:
@@ -39,36 +44,48 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def frozen_files() -> list[Path]:
-    return sorted(p for d in RAW.glob(f"*/{DAY.isoformat()}") for p in d.iterdir() if p.is_file())
+def frozen_files(data: Path = DATA) -> dict[str, Path]:
+    raw = [p for d in data.glob(f"raw/*/{DAY.isoformat()}") for p in d.iterdir() if p.is_file()]
+    return {p.relative_to(data).as_posix(): p for p in sorted(raw + list(data.glob("processed/*_levels.csv")))}
 
 
-def problems() -> list[str]:
-    """What differs between the raw files of the frozen day and the committed hashes; empty if nothing does."""
-    want = dict(reversed(line.split("  ", 1)) for line in HASHES.read_text().splitlines())
-    have = {p.relative_to(RAW).as_posix(): p for p in frozen_files()}
+def problems(data: Path = DATA, hashes: Path = HASHES) -> list[str]:
+    """What differs between the files and the committed hashes; empty if nothing does."""
+    want = {name: h for h, name in (line.split("  ", 1) for line in hashes.read_text().splitlines())}
+    have = frozen_files(data)
     return ([f"missing: {n}" for n in sorted(set(want) - set(have))]
             + [f"not in the list: {n}" for n in sorted(set(have) - set(want))]
             + [f"changed: {n}" for n in sorted(set(want) & set(have)) if sha256(have[n]) != want[n]])
 
 
+class _Meta(type):
+    """dt.date as the project's modules see it: real dates in every respect except today()."""
+
+    def __call__(cls, *args, **kwargs):
+        return dt.date(*args, **kwargs)
+
+    def __getattr__(cls, name):
+        return getattr(dt.date, name)
+
+    def __instancecheck__(cls, x):
+        return isinstance(x, dt.date)
+
+
+class _Date(metaclass=_Meta):
+    @staticmethod
+    def today():
+        return DAY
+
+
 def set_date() -> None:
-    real = dt.date
-
-    class Meta(type):
-        def __instancecheck__(cls, x):
-            return isinstance(x, real)
-
-        def __subclasscheck__(cls, c):
-            return issubclass(c, real)
-
-    class FrozenDate(real, metaclass=Meta):
-        @classmethod
-        def today(cls):
-            return DAY
-
-    dt.date = FrozenDate
+    """Only in the project's own modules: replacing datetime.date for everybody breaks pandas."""
     import pandas as pd
+    proxy = types.ModuleType("datetime")
+    proxy.__dict__.update(vars(dt))
+    proxy.date = _Date
+    for path in sorted((REPO / "src").rglob("*.py")):
+        if "dt.date.today()" in path.read_text(encoding="utf-8"):
+            importlib.import_module(".".join(path.relative_to(REPO).with_suffix("").parts)).dt = proxy
     pd.Timestamp.today = classmethod(lambda cls, tz=None: cls(DAY.isoformat()))
 
 
@@ -87,15 +104,15 @@ def block_network() -> None:
 def main() -> None:
     bad = problems()
     if bad:
-        raise SystemExit("The raw files are not the frozen ones:\n  " + "\n  ".join(bad[:20]))
+        raise SystemExit("The files are not the frozen ones:\n  " + "\n  ".join(bad[:20]))
     print(f"frozen inputs of {DAY}: {len(frozen_files())} files, all hashes match", flush=True)
     if sys.argv[1:] in ([], ["--check"]):
         return
+    sys.path.insert(0, str(REPO))
     set_date()
     block_network()
-    sys.path.insert(0, str(REPO))
     sys.argv = sys.argv[1:]
-    runpy.run_module(sys.argv[0], run_name="__main__", alter_sys=True)
+    importlib.import_module(sys.argv[0]).main()
 
 
 if __name__ == "__main__":
