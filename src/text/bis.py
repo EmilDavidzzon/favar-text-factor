@@ -315,7 +315,7 @@ def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb
         if path is None:
             continue
         df = read_year(path)
-        urls.append(df[["url"]].assign(file_year=y))
+        urls.append(df[["url", "title"]].assign(file_year=y))
         df = tag(clean_page_dumps(df), keep)
         df["file_year"] = y
         out.append(df)

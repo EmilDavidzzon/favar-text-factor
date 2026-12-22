@@ -63,7 +63,11 @@ class Bis:
     @staticmethod
     def zip(slugs):
         rows = [{"url": f"https://www.bis.org/speeches/{s}", "title": s, "description": description(s), "date": f"{SITE[s]} 00:00:00",
-                 "text": f"{s}. {FILLER}", "author": "Ann Author"} for s in slugs]
+                 "text": f"{s}. {FILLER}", "author": "Ann Author"} for s in slugs if not s.startswith("old:")]
+        for s in (s[4:] for s in slugs if s.startswith("old:")):   # as in the 2026 file up to August
+            day = published(s) - dt.timedelta(days=1)
+            rows.append({"url": f"https://www.bis.org/review/r{day:%y%m%d}a.htm", "title": f"Ann Author: {s}", "description": description(s),
+                         "date": f"{SITE[s]} 00:00:00", "text": f"The file's own version of {s}. {FILLER}", "author": "Ann Author"})
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as z:
             z.writestr("speeches.csv", pd.DataFrame(rows).to_csv(index=False))
@@ -127,8 +131,27 @@ def test_a_refreshed_old_file_leaves_the_turn_of_the_year_and_the_newest_days_to
     assert server.listing_requests == read
 
 
+def test_a_speech_that_a_file_has_under_an_old_address_is_not_read_again(corpus):
+    """The 2026 file gives speeches the addresses that the BIS used before (review/r260217a.htm), the website the new ones
+    (speeches/20260217-...). Text and publication day can differ a little between the two."""
+    files = {2026: ["20260929-fed-a", *WEBSITE_ONLY_2026, "20270120-ecb-g"], 2027: ["20270104-fed-d", "old:20270201-ecb-e"]}
+    c, _ = corpus(files, dt.date(2027, 2, 10))
+    assert "20270201-ecb-e" not in c.index and c.loc["r270131a", "source"] == "bulk"
+    assert (c.institution == "ecb").sum() == 3
+
+
+def test_an_old_address_counts_only_for_the_same_speaker_and_the_same_days():
+    """On 4 and 5 February 2026 two members of the Fed's board gave speeches with one title."""
+    bulk = pd.DataFrame({"url": ["https://www.bis.org/review/r260204a.htm"], "title": ["Ann Author: The outlook, in brief"]})
+    def one(slug, author, title="The outlook - in brief"):
+        return {"url": f"https://www.bis.org/speeches/{slug}", "author": author, "title": title}
+    cards = [one("20260205-same", "Ann Author"), one("20260205-other-speaker", "Bob Author"),
+             one("20260505-same-title-later", "Ann Author"), one("20260205-other-title", "Ann Author", "Another outlook")]
+    assert L.under_old_address(cards, bulk) == {cards[0]["url"]}
+
+
 def test_the_turn_of_2025_to_2026_is_left_as_it_was(corpus):
-    """Its hole (29 January to 10 February 2026) is known and left open: filling it changes scores (bis_listing.FIRST_TURN)."""
+    """Its hole (publications of 3 to 17 February 2026) is known and left open: filling it changes scores (bis_listing.FIRST_TURN)."""
     SITE.update({"20251230-fed-old": "2025-12-20", "20260205-fed-hole": "2026-01-30"})
     try:
         files = {2025: ["20251230-fed-old"], 2026: ["20260929-fed-a"]}
