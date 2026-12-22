@@ -110,3 +110,38 @@ def test_em_impute_no_missing_is_identity():
     res = fa.em_impute(X, r=2)
     assert res.n_iter == 0
     np.testing.assert_array_equal(res.filled, X)
+
+
+def _panel_with_an_emptied_month(seed=0):
+    """Monthly rates of change of a few per cent and one survey index around 100; one month has lost 14 series."""
+    X, *_ = simulate_panel(T=150, N=30, r=4, noise=0.7, seed=seed)
+    X = 0.01 * X
+    X[:, 0] = 100 + 1000 * X[:, 0]
+    X[100, 1:15] = np.nan
+    return X
+
+
+def test_em_impute_does_not_depend_on_the_units():
+    """C2: one index around 100 used to decide when the filling of all other series stopped."""
+    X = _panel_with_an_emptied_month()
+    unit = np.ones(X.shape[1])
+    unit[0] = 0.001
+    a, b = fa.em_impute(X, r=4), fa.em_impute(X * unit, r=4)
+    np.testing.assert_allclose(b.filled / unit / np.nanstd(X, axis=0), a.filled / np.nanstd(X, axis=0), atol=1e-4)
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_em_impute_stops_only_when_another_round_changes_nothing(seed):
+    """C2: the filled cells are the common component of the filled panel itself."""
+    X = _panel_with_an_emptied_month(seed)
+    miss = np.isnan(X)
+    Y = fa.em_impute(X, r=4).filled
+    Z, mu, sd = fa.standardize(Y)
+    again = fa.pca(Z, 4).common_component() * sd + mu
+    moved = np.abs((again - Y) / np.nanstd(X, axis=0))[miss].max()
+    assert moved < 1e-5
+
+
+def test_em_impute_raises_if_it_does_not_converge():
+    with pytest.raises(RuntimeError, match="converge"):
+        fa.em_impute(_panel_with_an_emptied_month(), r=4, max_iter=5)

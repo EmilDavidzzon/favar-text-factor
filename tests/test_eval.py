@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import pytest
 
 from src.eval import models as M
 from src.eval import stats as S
@@ -37,3 +38,23 @@ def test_tests_behave():
     L = pd.DataFrame({"good": (y - f_good) ** 2, "bad": (y - f_bad) ** 2})
     m = S.mcs(L, 1, reps=500)
     assert bool(m.set_index("model").loc["good", "in_mcs"]) and not bool(m.set_index("model").loc["bad", "in_mcs"])
+
+
+@pytest.mark.parametrize("h", [1, 3, 6, 12])
+def test_confidence_set_uses_blocks_of_length_h(monkeypatch, h):
+    """A6: the preregistration says "block bootstrap with block length h"; the stationary bootstrap draws the length."""
+    import arch.bootstrap
+    made = []
+    real = arch.bootstrap.MCS
+
+    def record(*args, **kwargs):
+        made.append(real(*args, **kwargs))
+        return made[-1]
+
+    monkeypatch.setattr(arch.bootstrap, "MCS", record)
+    T = 120
+    S.mcs(pd.DataFrame(np.random.default_rng(0).standard_normal((T, 3)) ** 2, columns=list("abc")), h, reps=200)
+    for _ in range(20):
+        idx = np.asarray(made[0].bootstrap.update_indices()).ravel()[:T]
+        within = (np.arange(1, T) % h != 0)
+        assert np.all(np.diff(idx)[within] % T == 1)      # inside a block the months follow each other
