@@ -62,9 +62,9 @@ USER_AGENT = "favar-text-factor/0.1 (research, non-commercial; https://github.co
 DELAY = 1.0
 OVERLAP_DAYS = 7
 # The first new year whose days between the two yearly files are read from the website. The files of 2025 and 2026
-# leave such a hole too: the website has 45 speeches published from 29 January to 10 February 2026 that are in
-# neither, 7 by the Fed and 1 by the Riksbank. Reading them changes the scores of January and February 2026, so
-# they are left out until that is decided; 2026 here adds them.
+# leave such a hole too: the website has 9 speeches published from 3 to 17 February 2026 that are in neither, 8 by
+# the Fed and 1 by the Riksbank. Reading them changes scores from January to March 2026, so they are left out until
+# that is decided; 2026 here adds them.
 FIRST_TURN = 2027
 MAX_PAGES = 300
 
@@ -307,6 +307,28 @@ def periods(bulk: pd.DataFrame) -> list[tuple[dt.date, dt.date | None]]:
     return [(old_end, (first[year] + overlap).date()), latest]
 
 
+def under_old_address(cards: list[dict], bulk: pd.DataFrame) -> set[str]:
+    """Addresses of the cards whose speech a bulk file has under an old address.
+
+    The BIS changed its addresses during 2026. The files use the old ones (review/r260217a.htm) up to August, the
+    website shows the new ones (speeches/20260217-...). A file's title then starts with the speaker's name, and the
+    day of publication and the text can differ a little, so bis.dedupe would keep both.
+    """
+    def key(title: str) -> str:
+        return re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
+    days: dict[str, list] = {}
+    for url, title in zip(bulk["url"], bulk["title"]):
+        day = bis.publication_date(url)
+        if "/review/" in url and day is not None:
+            days.setdefault(key(str(title)), []).append(day)
+    out = set()
+    for c in cards:
+        day = bis.publication_date(c["url"])
+        if day is not None and any(abs((day - d).days) <= OVERLAP_DAYS for d in days.get(key(f"{c['author']}: {c['title']}"), [])):
+            out.add(c["url"])
+    return out
+
+
 def load_new(bulk: pd.DataFrame, today: dt.date | None = None, keep=("riksbank", "ecb", "fed"),
              raw_root: Path = RAW_ROOT) -> pd.DataFrame:
     """Speeches by the kept institutions that the listing has and the bulk files do not, as bulk-style rows.
@@ -316,9 +338,9 @@ def load_new(bulk: pd.DataFrame, today: dt.date | None = None, keep=("riksbank",
     """
     today = today or dt.date.today()
     spans = periods(bulk)
-    have = set(bulk["url"])
     rows = []
     cards = list({c["url"]: c for start, end in spans for c in listing(start, today, raw_root, end)}.values())
+    have = set(bulk["url"]) | under_old_address(cards, bulk)
     for c in cards:
         inst = bis.institution(c["description"], c["title"])
         if inst not in keep or c["url"] in have or bis.publication_date(c["url"]) is None:

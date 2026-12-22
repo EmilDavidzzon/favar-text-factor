@@ -151,7 +151,7 @@ def test_an_old_address_counts_only_for_the_same_speaker_and_the_same_days():
 
 
 def test_the_turn_of_2025_to_2026_is_left_as_it_was(corpus):
-    """Its hole (29 January to 10 February 2026) is known and left open: filling it changes scores (bis_listing.FIRST_TURN)."""
+    """Its hole (publications of 3 to 17 February 2026) is known and left open: filling it changes scores (bis_listing.FIRST_TURN)."""
     SITE.update({"20251230-fed-old": "2025-12-20", "20260205-fed-hole": "2026-01-30"})
     try:
         files = {2025: ["20251230-fed-old"], 2026: ["20260929-fed-a"]}

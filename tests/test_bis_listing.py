@@ -213,7 +213,7 @@ def site(tmp_path, monkeypatch, pdf_lines=None, broken=()):
         return pdf if u.endswith(".pdf") else pages[slug].encode()
     monkeypatch.setattr(L, "_get", fake_get)
     bulk = pd.DataFrame({"url": ["https://www.bis.org/speeches/20260930-last-in-bulk", "https://www.bis.org/speeches/20260929-inbulk",
-                                 "https://www.bis.org/review/r260801a.htm"], "file_year": 2026})
+                                 "https://www.bis.org/review/r260801a.htm"], "title": "In bulk", "file_year": 2026})
     return bulk
 
 
