@@ -1,0 +1,122 @@
+{
+  "se_no_text": {
+    "T": 308,
+    "p": 6,
+    "state_names": [
+      "F*1",
+      "F*2",
+      "EURIBOR_12M",
+      "F1",
+      "F2",
+      "F3",
+      "POLICY_RATE"
+    ],
+    "policy_shock_share": 0.8767,
+    "point_max_root": 0.9809,
+    "n_boot": 500,
+    "sample": [
+      "2001-02-01",
+      "2026-09-01"
+    ]
+  },
+  "se_text_before": {
+    "T": 308,
+    "p": 6,
+    "state_names": [
+      "F*1",
+      "F*2",
+      "TEXT_ECB",
+      "EURIBOR_12M",
+      "F1",
+      "F2",
+      "F3",
+      "TEXT_RIKSBANK",
+      "POLICY_RATE"
+    ],
+    "policy_shock_share": 0.8684,
+    "point_max_root": 0.9758,
+    "n_boot": 500,
+    "sample": [
+      "2001-02-01",
+      "2026-09-01"
+    ]
+  },
+  "se_text_after": {
+    "T": 308,
+    "p": 6,
+    "state_names": [
+      "F*1",
+      "F*2",
+      "EURIBOR_12M",
+      "TEXT_ECB",
+      "F1",
+      "F2",
+      "F3",
+      "POLICY_RATE",
+      "TEXT_RIKSBANK"
+    ],
+    "policy_shock_share": 0.8684,
+    "point_max_root": 0.9758,
+    "n_boot": 500,
+    "sample": [
+      "2001-02-01",
+      "2026-09-01"
+    ]
+  },
+  "us_no_text": {
+    "T": 357,
+    "N": 125,
+    "p": 6,
+    "state_names": [
+      "F1",
+      "F2",
+      "F3",
+      "GS1"
+    ],
+    "policy_shock_share": 0.8298,
+    "point_max_root": 0.9735,
+    "n_boot": 500,
+    "sample": [
+      "1997-01-01",
+      "2026-09-01"
+    ]
+  },
+  "us_text_before": {
+    "T": 357,
+    "N": 125,
+    "p": 6,
+    "state_names": [
+      "F1",
+      "F2",
+      "F3",
+      "TEXT_FED",
+      "GS1"
+    ],
+    "policy_shock_share": 0.8232,
+    "point_max_root": 0.9735,
+    "n_boot": 500,
+    "sample": [
+      "1997-01-01",
+      "2026-09-01"
+    ]
+  },
+  "us_text_after": {
+    "T": 357,
+    "N": 125,
+    "p": 6,
+    "state_names": [
+      "F1",
+      "F2",
+      "F3",
+      "GS1",
+      "TEXT_FED"
+    ],
+    "policy_shock_share": 0.8247,
+    "point_max_root": 0.9735,
+    "n_boot": 500,
+    "sample": [
+      "1997-01-01",
+      "2026-09-01"
+    ]
+  }
+}
