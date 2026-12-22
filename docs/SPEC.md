@@ -398,3 +398,12 @@ The Swedish FAVARs, the US extension and the speech scores had been rerun when t
 4. **Left as it is.** The turn of 2025 to 2026 has the same hole: the website lists 45 speeches published from 29 January to 10 February 2026 that are in neither file, 7 by the Federal Reserve and 1 by the Riksbank. Reading them changes the scores of January and February 2026, so the new rule starts with 2027 (`FIRST_TURN`).
 5. **The ledger.** If the speech scores do not reach the origin, the step writes no row for that country, reports an error and tries again the next day; the other country and the scoring go on. The cost: should the speech step be down for a whole month, that month's Swedish forecasts are missing for every model and not only for the one with speeches.
 6. Tests: `tests/test_bis_new_year.py`, written before the fix. No result, no ledger row and nothing in `config/preregistration.yaml` changed.
+
+### 2026-12-22: what the reruns showed (seventh run)
+
+1. **US replication.** Every printed number for 1959 to 2001 is the same as before. The largest change in the main run is 0.0007 in a point estimate and 0.0015 at the end of a band.
+2. **Stability rule.** It selects the same Swedish model as before, with the policy rate: largest root 0.9804, was 0.9808. Six of the ten runs are stable, were seven; the sample from 2005 is now explosive (1.0126, was 0.9957).
+3. **One-step estimation (B1).** No run kept an explosive draw. With the approximate backward draw the four chains agree after the first months. With the exact draw they do in the US, but in Sweden 15 per cent of the responses still have a split R-hat above 1.1 (largest 2.00) after the 2,000 iterations planned.
+4. **Model confidence sets (A6).** With the corrected forecasts, 17 of the 24 sets keep every model with blocks of fixed length and 16 with blocks of random length. With the published forecasts it was 18 with blocks of random length, and blocks of fixed length would have given 15.
+5. **Labels (D1).** 285 of the 300 labelled speeches are still in the corpus, and 141 of the first 150. The label tests use those; no speech was labelled again.
+6. **Revised data.** Of the 192 rows in the comparison table, 59 differ between the published results and the uncorrected code on the frozen files, and 162 between the uncorrected and the corrected code on those files.
