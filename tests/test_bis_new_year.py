@@ -104,14 +104,27 @@ def test_an_old_years_speech_published_in_january_does_not_hide_the_new_years_sp
 
 # ------------------------------------------------------------------------------------- the day the new file appears
 def test_no_speech_is_lost_or_counted_twice_when_the_new_file_appears(corpus):
-    """The 2026 file still ends in September, so October to December come from the website, and so does what is newer than 2027's."""
+    """The 2026 file still ends in September. What it lacks comes from the website: October to December and g, given in
+    December and published on 20 January, which the 2027 file will never have."""
     today = dt.date(2027, 2, 10)
     before, _ = corpus({2026: ["20260929-fed-a"]}, today - dt.timedelta(days=1))
     after, server = corpus({2026: ["20260929-fed-a"], 2027: ["20270104-fed-d", "20270201-ecb-e"]}, today)
     want = sorted(s for s in SITE if "boe" not in s)
     assert sorted(before.index) == want and sorted(after.index) == want
     assert sorted(after.index[after.source == "bulk"]) == ["20260929-fed-a", "20270104-fed-d", "20270201-ecb-e"]
-    assert server.listing_requests == [("2026-09-22", "2027-01-11"), ("2027-01-25", None)]
+    assert server.listing_requests == [("2026-09-22", None)]
+
+
+@pytest.mark.parametrize("new_file, read", [
+    (["20270104-fed-d", "20270201-ecb-e"], [("2026-12-22", "2027-01-11"), ("2027-01-25", None)]),
+    (["20270201-ecb-e"], [("2026-12-22", None)])])
+def test_a_refreshed_old_file_leaves_the_turn_of_the_year_and_the_newest_days_to_read(corpus, new_file, read):
+    """In the second case the new file starts late, as the one for 2026 did (17 February): d is from before its start."""
+    files = {2026: ["20260929-fed-a", *WEBSITE_ONLY_2026, "20270120-ecb-g"], 2027: new_file}
+    c, server = corpus(files, dt.date(2027, 2, 10))
+    assert sorted(c.index) == sorted(s for s in SITE if "boe" not in s)
+    assert (c.source == "listing").sum() == len(c) - 4 - len(new_file)
+    assert server.listing_requests == read
 
 
 def test_the_turn_of_2025_to_2026_is_left_as_it_was(corpus):
