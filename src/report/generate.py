@@ -724,21 +724,23 @@ def added() -> None:
         # the same comparison with other solutions of the gap filling (src.eval.added_filling)
         t = pd.read_csv(RES / "added_fc_filling_tests.csv").set_index(["filling", "sample", "target", "h"])
         fills = pd.read_csv(RES / "added_fc_filling.csv", dtype={"origin": str}).sort_values(["origin", "fit"])
-        more = fills[fills.solution > 0].origin.unique()
+        month = lambda o: pd.Timestamp(o + "-01").strftime("%B %Y")      # noqa: E731
+        other = fills[fills.solution > 0].groupby("origin").fit.first()
+        more = other.index
         best = fills.groupby("origin").first()
         own = fills[fills.solution == 0].set_index("origin").fit
         tags = {("the best fit", "all"): " (a)", ("the best of the others", "all"): " (b)", ("the best fit", both): " (c)", ("the best of the others", both): " (d)"}
         table(pd.DataFrame([{"target": k[0], "h": k[1], **{"ratio" + g: r3(t["with over without"][(*v, *k)]) for v, g in tags.items()},
                              **{"p" + g: f"{t['Clark-West p'][(*v, *k)]:.4f}" for v, g in tags.items()}} for k in cells]), GEN / "tab_added_fc_filling.tex",
               "US, what the speeches add to the FAVAR on windows from 1997 when the gap filling ends in another solution: RMSE of the model with speeches divided by that of the model without them, and one-sided Clark-West p-value. "
-              "(a) at every origin the solution that fits the observed values best, (b) the best one other than the comparison's own, at the origins that have one, (c) and (d) the same without the origins May and June 2020. "
+              f"(a) at every origin the solution that fits the observed values best, (b) at the {len(more)} origins up to {month(more.max())} another solution than the comparison's own that fits about as well or better, "
+              "(c) and (d) the same without the origins May and June 2020. "
               "The comparison's own numbers are in Table~\\ref{tab:addfcpairtests}.",
               "tab:addfcfilling", "lrrrrrrrrr", r"\scriptsize")
-        month = lambda o: pd.Timestamp(o + "-01").strftime("%B %Y")      # noqa: E731
         gap = own - best.fit
         lowest = min(t["Clark-West p"][v].loc["all"].min() for v in ("the best fit", "the best of the others"))
-        if list(gap.index[gap > 0.01]) != ["2020-05", "2020-07", "2020-08"] or lowest < 0.05:
-            raise ValueError("the appendix names other origins with a clearly better filling, or a test now rejects with every origin")
+        if list(gap.index[gap > 0.01]) != ["2020-05", "2020-07", "2020-08"] or lowest < 0.05 or (other - own[more]).max() > 0.005 or list(more) != sorted(own.index)[:len(more)]:
+            raise ValueError("the appendix says something else about the solutions of the filling step or the tests with them")
         words = ("none", "one", "two", "three", "four", "five", "six")
         for k, v in {"addFillN": len(more), "addFillLast": month(more.max()), "addFillLooked": fills.origin.nunique(),
                      "addFillMayOwn": r3(own["2020-05"]), "addFillMayBest": r3(best.fit["2020-05"]),
