@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 import pytest
+import yaml
 
 from src.eval import run_forecasts as R
 from tests.toy_data import SWEDEN, SWEDEN_PREREG, US_PREREG, make_sweden, make_us, sweden_levels, us_levels
@@ -88,3 +89,41 @@ def test_a_missing_listed_series_stops_the_run(tmp_path, monkeypatch):
     D = make_us(tmp_path, monkeypatch, {"2010-06": lv.loc[:"2010-05"].drop(columns="HOUST")}, lv)
     with pytest.raises(ValueError, match="HOUST"):
         D.at("2010-06")
+
+
+# ------------------------------------------------------------------------------------------ checkpoints
+def fake_models(monkeypatch):
+    """Hyperparameters that name the origin they were chosen at, and forecasts that repeat them."""
+    monkeypatch.setattr(R, "select_hp", lambda d, tg, h: {m: d["date"].strftime("%Y-%m") for m in ("BVAR", "ENET", "RF", "LGBM")})
+    monkeypatch.setattr(R, "forecasts", lambda d, tg, h, hp, models, rolling=None: {m: h + len(d["idx"]) / 1000 for m in models})
+
+
+def test_an_interrupted_run_goes_on_where_it_stopped(tmp_path, monkeypatch):
+    prereg = tmp_path / "prereg.yaml"
+    monkeypatch.setattr(R, "PREREG", prereg)
+    fake_models(monkeypatch)
+    out = {}
+    for how in ("in one go", "interrupted"):
+        root = tmp_path / how
+        make_sweden(root, monkeypatch, prereg=SWEDEN_PREREG)
+        short = {**SWEDEN_PREREG, "samples": {"sweden": {**SWEDEN_PREREG["samples"]["sweden"], "end": "2011-03"}}}
+        prereg.write_text(yaml.safe_dump(short))
+        monkeypatch.setattr(R, "OUTDIR", root / "forecasts")
+        if how == "interrupted":
+            real, written = pd.DataFrame.to_csv, []
+
+            def killed(self, path, *a, **k):        # the fourteenth file is cut off half way
+                if str(path).endswith((".csv", ".part")) and "forecasts" in str(path):
+                    written.append(path)
+                    if len(written) == 14:
+                        path.write_text("country,origin\nswe")
+                        raise KeyboardInterrupt
+                return real(self, path, *a, **k)
+
+            with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):
+                m.setattr(pd.DataFrame, "to_csv", killed)
+                R.run("sweden", dev=False, max_origins=None)
+        R.run("sweden", dev=False, max_origins=None)
+        out[how] = {p.name: p.read_text() for p in sorted((root / "forecasts" / "sweden").glob("*.csv"))}
+    assert len(out["in one go"]) == 15 and out["interrupted"] == out["in one go"]
+    assert '"2011-01"' in out["interrupted"]["2011-02.csv"].replace('""', '"')      # chosen at the start of the cycle

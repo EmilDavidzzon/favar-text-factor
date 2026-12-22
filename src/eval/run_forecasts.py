@@ -302,6 +302,7 @@ def run(country: str, dev: bool, max_origins: int | None, shard: tuple[int, int]
             origins = [v for v in sorted(D.fred_md.list_vintages()) if "1999-08" <= v <= "1999-12"]
     roll_len = None
     hp_cache: dict = {}
+    d_cycle: dict = {}      # data at the origin that starts the current hyperparameter cycle, for a run that resumes inside one
     t0 = time.time()
     done = 0
     for i, o in enumerate(origins):
@@ -319,8 +320,9 @@ def run(country: str, dev: bool, max_origins: int | None, shard: tuple[int, int]
         for tg in targets:
             for h in horizons:
                 if (tg, h, cyc) not in hp_cache:
-                    dsel = d if cyc == i else D.at(origins[cyc])
-                    hp_cache[(tg, h, cyc)] = select_hp(dsel, tg, h)
+                    if cyc not in d_cycle:
+                        d_cycle = {cyc: d if cyc == i else D.at(origins[cyc])}
+                    hp_cache[(tg, h, cyc)] = select_hp(d_cycle[cyc], tg, h)
                 hp = hp_cache[(tg, h, cyc)]
                 # dev runs on US vintages before 2000 must not see outcomes from the evaluation period
                 truth = np.nan if (dev and country == "us") else D.truth(d["date"], tg, h)
@@ -345,7 +347,10 @@ def run(country: str, dev: bool, max_origins: int | None, shard: tuple[int, int]
                         rows.append({"country": country, "origin": key, "data_end": d97["date"].strftime("%Y-%m"), "target": tg, "h": h,
                                      "model": m + "_97", "window": "expanding_from_1997", "forecast": f97[m], "truth": truth,
                                      "hp": "", "error": f97.get(m + "_error", "")})
-        pd.DataFrame(rows).to_csv(path, index=False, float_format="%.6g")
+        # written under another name first: an interrupted run must not leave half a file that the next one skips
+        part = path.with_suffix(".part")
+        pd.DataFrame(rows).to_csv(part, index=False, float_format="%.6g")
+        os.replace(part, path)
         done += 1
         print(f"{country} {key} done ({done}, {time.time() - t0:.0f}s)", flush=True)
         if max_origins and done >= max_origins:
