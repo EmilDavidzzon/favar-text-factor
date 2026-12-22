@@ -64,10 +64,10 @@ def breakable(s: str) -> str:
     return s.replace(r"\_", r"\_\allowbreak{}").replace("/", r"/\allowbreak{}")
 
 
-def table(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str | None = None, fontsize: str = r"\small") -> None:
+def table(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: str | None = None, fontsize: str = r"\small", one_page: bool = False) -> None:
     cols = list(df.columns)
     colspec = colspec or ("l" * len(cols))
-    if len(df) > 35:   # too long for one float: break across pages
+    if len(df) > 35 and not one_page:   # too long for one float: break across pages
         longtable(df, path, caption, label, colspec)
         return
     lines = [r"\begin{table}[H]", r"\centering", fontsize, r"\begin{adjustbox}{max width=\linewidth}", rf"\begin{{tabular}}{{{colspec}}}", r"\toprule",
@@ -487,7 +487,8 @@ def corrections() -> None:
         return
     t = pd.read_csv(src, dtype=str).fillna("")
     head = r"quantity & finding & published & old code, frozen data & corrected \\"
-    lines = [r"{\scriptsize\setlength{\tabcolsep}{3pt}", r"\begin{longtable}{p{5.9cm}p{1.5cm}p{2.6cm}p{2.6cm}p{2.6cm}}",
+    lines = [r"{\scriptsize\setlength{\tabcolsep}{3pt}", r"\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}",
+             r"\begin{longtable}{R{5.3cm}R{1.35cm}R{2.75cm}R{2.75cm}R{2.75cm}}",
              r"\caption{Numbers before and after the corrections of 22 December 2026. Published: the report as it stood before them. Old code, frozen data: the uncorrected code on the data files frozen that day, so its difference from the published numbers is the effect of revised data. Corrected: the corrected code on the same files; bold where it differs from the old code. Finding: the corrections that touch the number.}\label{tab:corrections}\\",
              r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
     for part, g in t.groupby("part", sort=False):
@@ -520,7 +521,7 @@ def added() -> None:
             rows.append(r)
         table(pd.DataFrame(rows), GEN / "tab_added_filling.tex",
               "Swedish FAVARs with another gap filling: as reported (eight factors in the filling step for the Swedish panel, four for the euro area panel) / three factors in both panels or, where the row says so, in one. Per cent after a 25 basis point shock.",
-              "tab:addfilling", "llrrrrrr", r"\scriptsize")
+              "tab:addfilling", "llrrrrrr", r"\scriptsize\setlength{\tabcolsep}{3pt}")
         for tag, k in (("Rep", "as_reported"), ("Three", "fill3"), ("Euro", "fill3_euro")):
             mac("addGdp" + tag, f"{x.point[('main', k, 'GDP_IND', 24)]:+.2f}")
         stable = {v: [k for k in order if f"{k}|{v}" in meta and meta[f"{k}|{v}"]["point_max_root"] < 1] for v in ("as_reported", "fill3")}
@@ -636,23 +637,23 @@ def added() -> None:
     if f.exists():
         pol = json.loads(f.read_text())
         old = json.loads((RES / "text_policy_validity.json").read_text())
-        ci = lambda b: f"{b['auc']:.3f} [{b['lo']:.3f}, {b['hi']:.3f}]"      # noqa: E731
-        rows = []
+        ci = lambda b: (f"{b['auc']:.3f}", f"[{b['lo']:.3f}, {b['hi']:.3f}]")      # noqa: E731
+        lines = ("months before a change in the rate", "next change has the sign of the last one", "AUC, sign of the last change", "", "AUC, dictionary score", "", "AUC, FinBERT tone", "",
+                 "p-value of the dictionary score", "p-value with the last change added")
+        cols = {"": lines}
         for inst, name in (("riksbank", "Riksbank"), ("ecb", "ECB"), ("fed", "Federal Reserve"), ("pooled", "pooled")):
             q = pol[inst]
-            rows.append({"institution": name, "months before a change": q["months_before_a_change"], "same sign as the last one": q["same_sign_as_last_change"],
-                         "AUC, last change": ci(q["last_change"]["hike_vs_cut"]), "AUC, hawkishness": ci(q["hawk"]["hike_vs_cut"]), "AUC, tone": ci(q["tone"]["hike_vs_cut"]),
-                         "p, hawkishness": f"{old[inst]['hawk']['ordered_logit']['p']:.4f}", "p with last change": f"{q['hawk']['logit_with_last_change']['p']:.4f}"})
+            cols[name] = (q["months_before_a_change"], q["same_sign_as_last_change"], *ci(q["last_change"]["hike_vs_cut"]), *ci(q["hawk"]["hike_vs_cut"]), *ci(q["tone"]["hike_vs_cut"]),
+                          f"{old[inst]['hawk']['ordered_logit']['p']:.4f}", f"{q['hawk']['logit_with_last_change']['p']:.4f}")
             tag = {"riksbank": "Rb", "ecb": "Ecb", "fed": "Fed", "pooled": "Pool"}[inst]
             mac("addLastAuc" + tag, f"{q['last_change']['hike_vs_cut']['auc']:.3f}")
             mac("addLastP" + tag, f"{q['hawk']['logit_with_last_change']['p']:.4f}")
         q = pol["riksbank_meetings"]
-        rows.append({"institution": "Riksbank, meeting dates", "months before a change": "", "same sign as the last one": "", "AUC, last change": "",
-                     "AUC, hawkishness": ci(q["hawk"]["hike_vs_cut"]), "AUC, tone": ci(q["tone"]["hike_vs_cut"]), "p, hawkishness": "", "p with last change": ""})
-        table(pd.DataFrame(rows), GEN / "tab_added_policy.tex",
-              "The policy test next to a rule that needs no speeches: the next change has the same sign as the last one of at least 5 basis points. AUC for hikes against cuts, with 95\\% intervals from a block bootstrap over calendar months (blocks of 24 months, 5,000 draws). "
-              "The two last columns are p-values of the hawkishness score in the ordered logit of Table~\\ref{tab:textpolicy}, as reported there and with the sign of the last change added.",
-              "tab:addpolicy", "lrrrrrrr", r"\scriptsize")
+        cols["Riksbank, by meeting"] = ("", "", "", "", *ci(q["hawk"]["hike_vs_cut"]), *ci(q["tone"]["hike_vs_cut"]), "", "")
+        table(pd.DataFrame(cols), GEN / "tab_added_policy.tex",
+              "The policy test next to a rule that needs no speeches: the next change has the same sign as the last one of at least 5 basis points. AUC for hikes against cuts, with 95\\% intervals below them from a block bootstrap over calendar months (blocks of 24 months, 5,000 draws). "
+              "The last two rows are p-values of the dictionary score in the ordered logit of Table~\\ref{tab:textpolicy}, as reported there and with the sign of the last change added.",
+              "tab:addpolicy", "lrrrrr", r"\scriptsize")
     f = RES / "added_fc_splits.csv"
     if f.exists():
         d = pd.read_csv(f)
@@ -661,13 +662,15 @@ def added() -> None:
             g = d[(d.country == c) & (d["sample"] != "all")].dropna(axis=1, how="all").drop(columns="country")
             g = g[["target", "h", "sample"] + [k for k in g.columns if k not in ("target", "h", "sample")]]
             g = g.assign(o=g["sample"].map({"before 2020": 0, "from 2020": 1, "without the pandemic": 2})).sort_values(["target", "h", "o"]).drop(columns="o")
-            table(g.fillna(""), GEN / f"tab_added_fc_{c}.tex",
+            g = g.assign(**{k: g[k].map(lambda v: "" if pd.isna(v) else f"{v:.3f}") for k in g.columns if k not in ("target", "h", "sample", "origins")})
+            table(g, GEN / f"tab_added_fc_{c}.tex",
                   f"{names[c]}: RMSE relative to the autoregression (AR RMSE in the target's units), expanding window, for forecasts made before January 2020 and from January 2020"
                   + (", and without the targets that hold a month between March 2020 and June 2021" if c == "us" else "") + ". Below 1: more accurate than AR.",
-                  f"tab:addfc{c}", "lrl" + "r" * (len(g.columns) - 3), r"\scriptsize")
+                  f"tab:addfc{c}", "lrl" + "r" * (len(g.columns) - 3), r"\scriptsize", one_page=True)
         full = d[d["sample"] == "before 2020"].set_index(["country", "target", "h"])
         cells = [full.FAVAR[("sweden", t, h)] for t in ("inflation", "unemployment") for h in (1, 3, 6, 12)]
-        mac("addSeBeforeAbove", str(sum(c > 1 for c in cells)))
+        above = sum(c > 1 for c in cells)
+        mac("addSeBeforeAbove", "all eight of its ratios" if above == 8 else f"{above} of its eight ratios")
         q = pd.read_csv(RES / "added_fc_pair.csv")
         a_, m_, b_, c_ = (q[q["sample"] == k].set_index(["target", "h"]) for k in ("all", "without 2020-05", "before 2020", "without the pandemic"))
         r3 = lambda x: f"{x:.3f}"      # noqa: E731
