@@ -22,6 +22,8 @@ An audit of the code on 22 December 2026 found nine errors that affected results
 
 Table~\ref{tab:corrections} gives the numbers before and after. The data files were frozen once, and the uncorrected code was run on them as well, so that the effect of revised data can be told from the effect of the corrections. With the uncorrected code the US forecasts were rerun only at every 24th origin and at all origins of 2026; apart from the speech model at the last two origins, they equal the published ones. The files behind the table are in \texttt{reports/results/before\_corrections\_2026-12-22}.
 
+The US replication for 1959 to 2001 is unchanged. The gap filling converges for its panels as well, but there it was already close: no estimated response of the main run moves by more than 0.0007 (per cent or percentage points), and no end of a 90 per cent band by more than 0.0016.
+
 \input{generated/tab_corrections}
 
 \section{Checks added after the results}\label{app:added}
@@ -34,7 +36,7 @@ The outlier rule takes out values more than ten interquartile ranges from the me
 
 The signs depend on these cells too. In the main tables the \seStableAsReported{} stable runs agree on the signs for GDP and CPIF four years after the shock. With three factors in both panels \addStableThree{} runs are stable, and their estimates run from \addGdpFourLow{} to \addGdpFourHigh{} per cent for GDP and from \addCpifFourLow{} to \addCpifFourHigh{} for CPIF.
 
-In the US extension with the one-year yield, the 90 per cent band for industrial production lies below zero at \addUsIpRep{} horizons with eight factors and at \addUsIpThree{} with three (Table~\ref{tab:addusfilling}). The US forecasts use the same filling. The outlier rule empties up to 48 series in April 2020, and in three vintages of that year the values filled in with eight factors reach 69 to 110 standard deviations.
+In the US extension with the one-year yield, the 90 per cent band for industrial production lies below zero at \addUsIpRep{} horizons with eight factors and at \addUsIpThree{} with three (Table~\ref{tab:addusfilling}). The US forecasts use the same filling, and were not rerun with three factors. The outlier rule empties up to 48 series in April 2020. In the panels that start in 1997, which serve the comparison with speeches, eight factors then put back values of 69 to 110 standard deviations in the vintages of May, July and August 2020.
 
 \input{generated/tab_added_filling}
 \input{generated/tab_added_cells}
@@ -59,6 +61,8 @@ Table~\ref{tab:addrtwo} gives the share of variance that the model's states expl
 \input{generated/tab_added_r2}
 
 \subsection{One-step estimation with the exact draw}
+
+The one-step sampler draws the factors month by month, backwards from the end of the sample. \citet{bernanke2005measuring} condition each month on the next one only, which is an approximation when the VAR has more than one lag. The main one-step runs keep it. Table~\ref{tab:addgibbs} sets them against runs that draw the factors from their exact joint distribution, and against the two-step estimates.
 
 \input{generated/tab_added_gibbs}
 

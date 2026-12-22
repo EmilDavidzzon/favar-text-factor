@@ -251,6 +251,8 @@ Settled by the runbook's rule (section 5 of `docs/RUNBOOK.md`): take the first c
 
 **Update, 19 December 2026.** The VAR with the 2-year yield turned out to be explosive (largest root 1.016). Under a stability rule added afterwards (decisions log in `docs/SPEC.md`, 2026-12-19), the main structural result now uses the policy rate, the first of four fixed candidates whose VAR has all roots below 1. The 2-year yield remains the indicator of the preregistered forecasting models and of the structural robustness runs that use it. The rest of this section describes the choice as it was made at the time.
 
+**Update, 22 December 2026.** After the corrections of that day (decisions log) the largest root with the 2-year yield is 1.025. The policy rate is still the first candidate that passes.
+
 The indicator is the 2-year government bond yield. Robustness runs: the policy rate as indicator, and the 12-month T-bill over 2001-02 to 2010-09, the only span it covers. The runbook's basis: Gertler and Karadi (2015) for a roughly one-year yield under forward guidance, Riksbank Working Paper 445 for the warning that Swedish 2-year rates move with euro-area news, and the absence of a published Swedish shadow rate series. The choice was frozen before any Swedish impulse response was computed. Results are in `reports/results/sweden_policy_rule.csv`.
 
 ### Proposal at the checkpoint
