@@ -8,9 +8,9 @@ module fills the gap from the website and nothing else:
   listing  https://www.bis.org/speeches/central-bank?start_date=YYYY-MM-DD&page=N
            10 speeches per page, newest first, with URL, publication date, title, description
            and author. Read from OVERLAP_DAYS before the newest publication in the bulk files.
-  speech   https://www.bis.org/speeches/<YYYYMMDD>-<slug>, read only for speeches that the
-           description assigns to one of the kept institutions (the bulk rule, bis.institution)
-           and whose URL is not in the bulk files.
+  speech   https://www.bis.org/speeches/<YYYYMMDD>-<slug>, read only for speeches whose speaker works
+           for one of the kept institutions (the bulk rule, bis.affiliations) and whose URL is not in
+           the bulk files.
   PDF      https://www.bis.org/speeches/<YYYYMMDD>-<slug>.pdf, when the speech page links it.
 
 Each speech becomes a row with the bulk CSV's columns (url, title, description, date, text, author),
@@ -293,13 +293,13 @@ def load_new(bulk: pd.DataFrame, today: dt.date | None = None, keep=("riksbank",
     have = set(bulk["url"])
     rows = []
     cards = listing(start, today, raw_root)
-    for c in cards:
-        inst = bis.institution(c["description"], c["title"])
-        if inst not in keep or c["url"] in have or bis.publication_date(c["url"]) is None:
+    banks = bis.affiliations(pd.DataFrame(cards, columns=["url", "description", "author"]))
+    for c, bank in zip(cards, banks):
+        if bank not in keep or c["url"] in have or bis.publication_date(c["url"]) is None:
             continue
         try:
-            rows.append(speech_row(c["url"], today, c, raw_root))
+            rows.append({**speech_row(c["url"], today, c, raw_root), "institution": bank})
         except (requests.RequestException, RuntimeError) as e:
             print(f"BIS speech skipped for now: {c['url']}: {e}")
     print(f"BIS listing from {start}: {len(cards)} speeches, {len(rows)} new by {', '.join(keep)}")
-    return pd.DataFrame(rows, columns=["url", "title", "description", "date", "text", "author", "pdf"])
+    return pd.DataFrame(rows, columns=["url", "title", "description", "date", "text", "author", "pdf", "institution"])
