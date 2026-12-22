@@ -862,7 +862,7 @@ Sorted by severity, then by area: A forecasts and ledger, B US replication, C Sw
 - Every generated number traced agrees with its result file, and all 23 groups of hand-typed numbers that could be checked are right today except one (E2).
 - All 47 cited keys exist, none is undefined, and page references agree with `report/citation_audit.md`. "Rule of thumb of 10" for the first-stage F has no citation.
 - The build gives 75 pages, no LaTeX warnings and no undefined references, with three overfull boxes (28, 8 and 6 pt, nothing cut off).
-- A fresh build differs from the committed PDF only in its date lines, and `site/report.pdf` is the same file as `report/report.pdf`.
+- A fresh build differs from the committed PDF only in its date lines, and `site/report.pdf` is the same file as `report/report.pdf`. The PDF on the live site is the one the daily job committed on 22 December, and its text is identical to a fresh build of that commit.
 
 ### F. Reproducibility and code
 
@@ -874,6 +874,7 @@ Sorted by severity, then by area: A forecasts and ledger, B US replication, C Sw
 
 ### G. Pipeline
 
+- The daily job ran once while this audit was open (a1979d8, 22 December). All five steps passed, the site was deployed a minute later, and only dates, the download log and the rebuilt PDF changed. No result file and no ledger row did.
 - I found no way for the daily code to change or delete a ledger row that is already written.
 - Overlapping runs are handled: a second run waits for the first, and if `main` moves during a run the commit is rebased or the run is queued once more. Two runs that both add the same origin end with one set of rows.
 - The failed run on 20 December had a harmless cause: pull request 5 was merged while it was running, and the push was rejected. `scripts/commit_daily.sh`, added afterwards, handles that case.
@@ -885,14 +886,13 @@ Sorted by severity, then by area: A forecasts and ledger, B US replication, C Sw
 
 ### H. Public pages
 
-- The dashboard's three data files are reproduced byte for byte from the committed results, and GitHub's deployment records show that the live site was built from the same `site/` folder.
-- All 37 response charts and the three speech charts draw without errors. There is no page overflow at 1280, 768, 375 or 320 px, and heading order, labels and keyboard focus are fine.
-- 91 links were tested. All 40 DOIs resolve and every BIS link on the page works.
+- The dashboard's three data files are reproduced byte for byte from the committed results. All seven files of the live site are identical to `site/` on `main` (a1979d8, 22 December), and your live portfolio page is identical to its repository.
+- All 37 response charts and the three speech charts draw without errors, and the live page loads without a failed request. There is no page overflow at 1280, 768, 375 or 320 px, and heading order, labels and keyboard focus are fine.
+- About 100 links were tested. All 40 DOIs resolve, and every BIS link on the page and every link to the dashboard and the PDF works.
 - The other shared numbers agree between README, dashboard, report and cards.
 
 ## Not checked
 
-- **The live pages.** This environment can't reach `emildavidzzon.github.io`. The site was judged from `site/` in the repository, and GitHub's deployment records show that the same folder was published.
 - **The full backtests.** 484 of the 488 forecast origins were not recomputed as published. That takes hours, and it is why the size of A2 is known for four models and not for the BVAR, the elastic net, the random forest, LightGBM or the confidence sets.
 - **What the wrong speaker tags do to the speech FAVAR and the speech forecasts.** Only the three AUCs were recomputed without them (D1).
 - **What the gap filling does elsewhere.** C2 covers the Swedish runs, the US extension with the one-year yield, and the two factor models in both backtests. The speech FAVAR, the Wu-Xia extension, the BVAR and the elastic net were not tried.
@@ -931,4 +931,4 @@ One group, none of it checked by a second person. All are small, and none touche
 
 ## What was downloaded
 
-One FRED-MD download with its archives (about 90 MB), the Swedish and euro area series once, plus a second try for the euro area after a timeout, and one BIS bulk download (about 137 MB). Smaller requests: a few FRED series and release dates, some Riksbank and ECB files, Working Paper 445, two methods papers and the free version of the replicated paper (three times, by separate checkers), about 90 link tests, and read-only calls to GitHub's API. Nothing in the repository was changed and no workflow was started.
+One FRED-MD download with its archives (about 90 MB), the Swedish and euro area series once, plus a second try for the euro area after a timeout, and one BIS bulk download (about 137 MB). Smaller requests: a few FRED series and release dates, some Riksbank and ECB files, Working Paper 445, two methods papers and the free version of the replicated paper (three times, by separate checkers), about 100 link tests, the seven files of the live dashboard, your portfolio page, and read-only calls to GitHub's API. Nothing in the repository was changed. The only workflow this started is the test run that every pull request gets.
