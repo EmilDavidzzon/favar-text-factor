@@ -10,8 +10,9 @@ foreign block.
 Four chains per model, each 2000 iterations, the first 1000 burned, every second kept (500 draws), pooled.
 The main runs (us_gibbs, se_gibbs_closed) use the backward draw that BBE describe; the runs that end in
 "_exact" use the exact joint draw of the factors and are a check (src/models/gibbs_favar.py). The split R-hat
-of every response is in gibbs_irf.csv. Decisions log, 2026-12-22, point 3 (B1). --jobs runs chains side by
-side and changes no number: every chain has its own seed.
+of every response is in gibbs_irf.csv. Decisions log, 2026-12-22, point 3 (B1). With the exact draw the Swedish
+chains need more iterations (LONGER; decisions log of the same day). --jobs runs chains side by side and changes
+no number: every chain has its own seed.
 """
 
 from __future__ import annotations
@@ -29,6 +30,8 @@ from src.models.gibbs_favar import gibbs_favar
 from src.models.open_favar import standardize_cols
 
 N_ITER, BURN, THIN, SEED, CHAINS = 2000, 1000, 2, 20261218, 4
+# iterations, burn-in and thinning of runs whose chains had not settled on one distribution after N_ITER iterations
+LONGER = {"se_gibbs_closed_exact": (10000, 2000, 4)}
 
 
 def split_rhat(draws: np.ndarray) -> np.ndarray:
@@ -81,9 +84,9 @@ def sweden_data() -> dict:
             "codes": [d["tcode"][c] for c in names], "indicator": d["indicator"]}
 
 
-def one_chain(d: dict, seed: int, backward: str):
+def one_chain(d: dict, seed: int, backward: str, n_iter: int = N_ITER, burn: int = BURN, thin: int = THIN):
     warnings.simplefilter("ignore", RuntimeWarning)
-    r = gibbs_favar(d["Z"], d["slow"], d["Y"], d["targets"], K=d["K"], p=d["p"], n_iter=N_ITER, burn=BURN, thin=THIN,
+    r = gibbs_favar(d["Z"], d["slow"], d["Y"], d["targets"], K=d["K"], p=d["p"], n_iter=n_iter, burn=burn, thin=thin,
                     seed=seed, backward=backward)
     return sw.to_levels(r.irf_draws, d["codes"]), r.policy_draws, r.explosive_kept
 
@@ -107,7 +110,8 @@ def main(argv=None) -> None:
                     frames.append(old[old.run.isin(runs)])
                 continue
             d = data()
-            jobs = {r: [pool.submit(one_chain, d, s, how) for s in seeds] for r, how in runs.items()}
+            length = {r: LONGER.get(r, (N_ITER, BURN, THIN)) for r in runs}
+            jobs = {r: [pool.submit(one_chain, d, s, how, *length[r]) for s in seeds] for r, how in runs.items()}
             for r, how in runs.items():
                 res = [j.result() for j in jobs[r]]
                 df = summarise(r, d["names"], np.stack([x[0] for x in res]), np.stack([x[1] for x in res]))
@@ -116,7 +120,7 @@ def main(argv=None) -> None:
                 rh = df.rhat.dropna()     # the policy rate's own response on impact is fixed at 0.25, so it has no R-hat
                 meta[r] = {"draws": int(sum(x[0].shape[0] for x in res)), "explosive_kept": int(sum(x[2] for x in res)),
                            "T": len(d["Z"]), "N": d["Z"].shape[1], "indicator": d["indicator"], "backward_draw": how,
-                           "chains": CHAINS, "seeds": seeds, "n_iter": N_ITER, "burn": BURN, "thin": THIN,
+                           "chains": CHAINS, "seeds": seeds, **dict(zip(("n_iter", "burn", "thin"), length[r])),
                            "rhat_max": round(float(rh.max()), 3), "rhat_share_above_1.1": round(float((rh > 1.1).mean()), 3)}
                 print(r, meta[r], flush=True)
     pd.concat(frames, ignore_index=True).round(6).to_csv(sw.RESULTS / "gibbs_irf.csv", index=False)
@@ -156,7 +160,7 @@ def figure() -> None:
     fig.legend(h, l, loc="upper left", bbox_to_anchor=(0.003, 0.955), ncol=3, fontsize=10, frameon=False)
     fig.suptitle("One-step Bayesian FAVAR against the two-step estimates", x=0.01, ha="left", fontweight="bold", color=INK)
     fig.text(0.01, 0.005, "US: BBE sample, K = 3, 13 lags. Sweden: no foreign block, compared with the two-step 'closed' run. "
-             "Four chains, 2000 kept draws.",
+             "Four chains per run.",
              fontsize=10, color=INK2)
     fig.tight_layout(rect=(0, 0.02, 0.995, 0.97))
     fig.savefig(sw.FIGURES / "gibbs_vs_two_step.png", dpi=150)

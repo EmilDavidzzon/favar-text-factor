@@ -407,3 +407,8 @@ The Swedish FAVARs, the US extension and the speech scores had been rerun when t
 4. **Model confidence sets (A6).** With the corrected forecasts, 17 of the 24 sets keep every model with blocks of fixed length and 16 with blocks of random length. With the published forecasts it was 18 with blocks of random length, and blocks of fixed length would have given 15.
 5. **Labels (D1).** 285 of the 300 labelled speeches are still in the corpus, and 141 of the first 150. The label tests use those; no speech was labelled again.
 6. **Revised data.** Of the 192 rows in the comparison table, 59 differ between the published results and the uncorrected code on the frozen files, and 162 between the uncorrected and the corrected code on those files.
+
+### 2026-12-22: longer Swedish chains for the exact draw (after the one-step results were known)
+
+1. **Why (B1).** With the exact backward draw the four Swedish chains had not settled on one distribution after 2,000 iterations: split R-hat above 1.1 for 15 per cent of the responses, and up to 2.00. Counts from that run say little (its 90% band excludes zero at 19 of 49 horizons for GDP, 1 for KIX and 2 for CPIF). It is repeated with the same data, prior and seeds and 10,000 iterations per chain, the first 2,000 dropped and every fourth one kept.
+2. **Not blind.** The short run was known, and two of the four longer chains had been looked at when this was written (22 horizons for GDP, 16 for KIX, 0 for CPIF). The longer run replaces the short one in this check whatever the other two chains show. The main run with the approximate draw and both US runs keep 2,000 iterations: their chains agree after the first months.
