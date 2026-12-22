@@ -81,8 +81,10 @@ def evaluate_country(d: pd.DataFrame, country: str, windows=("expanding",)) -> d
                     out["tests"].append({"target": TARGET_LABEL[tg], "h": int(h), "model": f"{big} vs {small}", "test": "Clark-West", "stat": round(r["stat"], 3), "p": round(r["p"], 4), "n": r["n"]})
             losses = pd.DataFrame({m: e[m] ** 2 for m in models})
             mc = S.mcs(losses, int(h))
+            old = S.mcs(losses, int(h), bootstrap="stationary").set_index("model")      # the bootstrap used until 22 December 2026
             for _, r in mc.iterrows():
-                out["mcs"].append({"target": TARGET_LABEL[tg], "h": int(h), "model": r.model, "mcs_p": round(float(r.mcs_p), 3), "in_mcs": bool(r.in_mcs), "origins": len(w)})
+                out["mcs"].append({"target": TARGET_LABEL[tg], "h": int(h), "model": r.model, "mcs_p": round(float(r.mcs_p), 3), "in_mcs": bool(r.in_mcs), "origins": len(w),
+                                   "mcs_p_stationary": round(float(old.mcs_p[r.model]), 3), "in_mcs_stationary": bool(old.in_mcs[r.model])})
             # rolling window, linear models
             wr = wide(d, "rolling", tg, int(h))
             if "AR" in wr:
@@ -146,7 +148,13 @@ def main() -> None:
         piv = piv.map(lambda v: "in" if v is True else ("" if v is False else "")).reset_index()
         piv.to_csv(RES / "tab_fc_mcs.csv", index=False)
         mc.to_csv(RES / "forecast_mcs_long.csv", index=False)
-        summary["captions"]["tab_fc_mcs"] = "Models in the 90\\% model confidence set (squared error, range statistic, block bootstrap). US: origins from 2005-01, all models including the 1997-window pair."
+        # sets that exclude no model, under the preregistered fixed blocks and under the random blocks used before
+        sets = mc.groupby(["country", "target", "h"])
+        summary["macros"]["mcsSets"] = int(sets.ngroups)
+        summary["macros"]["mcsAllIn"] = int(sets.in_mcs.all().sum())
+        summary["macros"]["mcsAllInStationary"] = int(sets.in_mcs_stationary.all().sum())
+        summary["captions"]["tab_fc_mcs"] = ("Models in the 90\\% model confidence set (squared error, range statistic, circular block bootstrap with blocks of h months, 10,000 draws). "
+                                             "US: origins from 2005-01, all models including the 1997-window pair.")
     if pairs:
         pd.concat(pairs, ignore_index=True).to_csv(RES / "tab_fc_text_pair.csv", index=False)
         summary["captions"]["tab_fc_text_pair"] = "FAVAR with the speech factor against the same FAVAR without it: RMSE ratio and one-sided Clark-West p-value. US pair on windows from 1997-01, origins from 2005-01."
