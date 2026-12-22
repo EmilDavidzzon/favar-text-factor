@@ -489,7 +489,7 @@ def corrections() -> None:
     head = r"quantity & finding & published & old code, frozen data & corrected \\"
     lines = [r"{\scriptsize\setlength{\tabcolsep}{3pt}", r"\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}",
              r"\begin{longtable}{R{5.3cm}R{1.35cm}R{2.75cm}R{2.75cm}R{2.75cm}}",
-             r"\caption{Numbers before and after the corrections of 22 December 2026. Published: the report as it stood before them. Old code, frozen data: the uncorrected code on the data files frozen that day, so its difference from the published numbers is the effect of revised data. Corrected: the corrected code on the same files; bold where it differs from the old code. Finding: the corrections that touch the number.}\label{tab:corrections}\\",
+             r"\caption{Numbers before and after the corrections of 22 December 2026. Published: the report as it stood before them. Old code, frozen data: the uncorrected code on the data files frozen that day, so its difference from the published numbers is the effect of revised data (in the one-step rows also of another processor, see the text). Corrected: the corrected code on the same files; bold where it differs from the old code. Finding: the corrections that touch the number.}\label{tab:corrections}\\",
              r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
     for part, g in t.groupby("part", sort=False):
         lines.append(rf"\multicolumn{{5}}{{l}}{{\textit{{{tex_escape(part)}}}}} \\*")
@@ -625,9 +625,10 @@ def added() -> None:
                     a, b = g.loc[(run, sid, h)], g.loc[(run + "_exact", sid, h)]
                     rows.append({"response": f"{l2}, {h}m", "BBE's draw (main)": f"{a['median']:+.2f} [{a.q05:+.2f}, {a.q95:+.2f}]", "R-hat": f"{a.rhat:.2f}",
                                  "exact joint draw": f"{b['median']:+.2f} [{b.q05:+.2f}, {b.q95:+.2f}]", "R-hat ": f"{b.rhat:.2f}"})
-        u, sx = gm["us_gibbs"], gm["se_gibbs_closed"]
+        u, sx, sxe = gm["us_gibbs"], gm["se_gibbs_closed"], gm["se_gibbs_closed_exact"]
+        long_run = f"in the Swedish run with the exact draw {sxe['n_iter']:,} iterations, the first {sxe['burn']:,} dropped and every {({2: 'second', 4: 'fourth'})[sxe['thin']]} one kept"
         table(pd.DataFrame(rows), GEN / "tab_added_gibbs.tex",
-              f"One-step estimation: posterior medians with 90\\% bands under the backward draw of the factors that BBE describe and under the exact joint draw. {u['chains']} chains of {u['n_iter']} iterations each, the first {u['burn']} dropped, every second one kept. "
+              f"One-step estimation: posterior medians with 90\\% bands under the backward draw of the factors that BBE describe and under the exact joint draw. {u['chains']} chains of {u['n_iter']} iterations each, the first {u['burn']} dropped, every second one kept; {long_run}. "
               "Split R-hat compares the chains: values above about 1.1 mean that they have not settled on the same distribution. The largest value over all responses and horizons is "
               f"{u['rhat_max']:.2f} for the US and {sx['rhat_max']:.2f} for Sweden under BBE's draw, and {gm['us_gibbs_exact']['rhat_max']:.2f} and {gm['se_gibbs_closed_exact']['rhat_max']:.2f} under the exact draw.",
               "tab:addgibbs", "lrrrr", r"\scriptsize")
@@ -642,8 +643,6 @@ def added() -> None:
         for t2, x in (("Bbe", g.loc[("us_gibbs", "CPIAUCSL", 48)]["median"]), ("Exact", g.loc[("us_gibbs_exact", "CPIAUCSL", 48)]["median"]),
                       ("TwoStep", pd.read_csv(RES / "us_bbe_irfs.csv").query("run == 'main' and series == 'CPIAUCSL' and horizon == 48").point.iloc[0])):
             mac("gibbsUsCpi" + t2, f"{x:+.2f}")
-        b = g.loc["se_gibbs_closed_exact"].rhat.dropna()
-        mac("gibbsRhatShare", f"{100 * (b > 1.1).mean():.0f}")
         for t2, run in (("", "se_gibbs_closed"), ("Exact", "se_gibbs_closed_exact")):
             for tag, sid in (("Gdp", "GDP_IND"), ("Kix", "KIX")):
                 x = g.loc[(run, sid)]
