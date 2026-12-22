@@ -46,6 +46,17 @@ class GibbsResult:
     n_draws: int
 
 
+def _multivariate_normal(mean, cov, rng):
+    """One draw. numpy decomposes the covariance with LAPACK's SVD, which on some processors does not converge for a sound
+    matrix, about once in a few million draws; the draw then uses the eigenvalues instead."""
+    try:
+        return rng.multivariate_normal(mean, cov)
+    except np.linalg.LinAlgError:
+        if not np.isfinite(cov).all():
+            raise
+        return rng.multivariate_normal(mean, cov, method="eigh")
+
+
 def _draw_loadings(X, S, rng, fixed_rows, K, a0=3.0, b0=0.001):
     T, N = X.shape
     k = S.shape[1]
@@ -63,7 +74,7 @@ def _draw_loadings(X, S, rng, fixed_rows, K, a0=3.0, b0=0.001):
         m = V @ S.T @ y
         e = y - S @ m
         r[i] = 1.0 / rng.gamma(a0 + T / 2, 1.0 / (b0 + (e @ e + m @ m) / 2))
-        L[i] = rng.multivariate_normal(m, r[i] * V)
+        L[i] = _multivariate_normal(m, r[i] * V, rng)
     return L, r
 
 
@@ -88,7 +99,7 @@ def _draw_var(S, p, rng, max_tries=50):
 
 
 def _draw_normal(mean, cov, rng):
-    return rng.multivariate_normal(mean, (cov + cov.T) / 2 + 1e-10 * np.eye(len(mean)))
+    return _multivariate_normal(mean, (cov + cov.T) / 2 + 1e-10 * np.eye(len(mean)), rng)
 
 
 def _carter_kohn(Xo, L, r, var: VarResult, rng, K, m_obs, y_var=1e-6, backward="bbe"):

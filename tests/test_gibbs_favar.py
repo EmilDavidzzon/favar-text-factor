@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from src.models import run_gibbs
-from src.models.gibbs_favar import _carter_kohn, gibbs_favar
+from src.models.gibbs_favar import _carter_kohn, _draw_normal, gibbs_favar
 from src.models.var import VarResult
 
 
@@ -108,6 +108,37 @@ def test_the_two_backward_draws_agree_with_one_lag_only():
         c = _carter_kohn(*args, TakeTheMean(), K, 1, backward="bbe")
         assert np.isfinite(a).all()
         assert bool(np.abs(b - c).max() < 1e-6) == same
+
+
+def svd_that_fails(every, first=0):
+    """numpy's normal draws call np.linalg.svd. On some processors LAPACK does not converge for a sound matrix, about
+    once in a few million draws; here it fails at every `every`-th call after the first `first`."""
+    real, calls = np.linalg.svd, [0]
+
+    def svd(*args, **kwargs):
+        calls[0] += 1
+        if calls[0] > first and calls[0] % every == 0:
+            raise np.linalg.LinAlgError("SVD did not converge")
+        return real(*args, **kwargs)
+    return svd, calls
+
+
+def test_a_draw_whose_decomposition_fails_still_has_the_right_distribution(monkeypatch):
+    mean, cov, rng = np.array([1.0, -1.0]), np.array([[2.0, 0.6], [0.6, 1.0]]), np.random.default_rng(3)
+    monkeypatch.setattr(np.linalg, "svd", svd_that_fails(1)[0])
+    x = np.array([_draw_normal(mean, cov, rng) for _ in range(20000)])
+    np.testing.assert_allclose(x.mean(axis=0), mean, atol=0.05)
+    np.testing.assert_allclose(np.cov(x.T), cov, atol=0.08)
+    with pytest.raises(np.linalg.LinAlgError):      # a matrix with a hole in it is an error and stays one
+        _draw_normal(mean, np.full((2, 2), np.nan), rng)
+
+
+def test_the_sampler_does_not_stop_when_a_decomposition_fails(monkeypatch):
+    Z, y = small_panel()
+    svd, calls = svd_that_fails(97, first=50)
+    monkeypatch.setattr(np.linalg, "svd", svd)
+    r = gibbs_favar(Z, np.ones(Z.shape[1], bool), y, Z[:, :3], K=2, p=2, n_iter=30, burn=10, thin=2, horizon=12, seed=5)
+    assert calls[0] > 1000 and r.n_draws == 10 and np.isfinite(r.irf_draws).all()
 
 
 def test_split_rhat_sees_chains_that_disagree_and_chains_that_drift():
