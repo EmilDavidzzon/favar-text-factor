@@ -35,6 +35,25 @@ def test_a_slow_series_value_of_the_origin_month_is_never_used(tmp_path, monkeyp
     assert moved == 0
 
 
+def test_only_outliers_are_filled_at_an_origin(tmp_path, monkeypatch):
+    """Cut at t-1, the slow series are empty in month t. They are lagged before the gaps are filled, so the filling
+    step never sees a month that is mostly empty (it does not settle on one)."""
+    from src.panel import sweden_panel
+    seen = []
+    real = sweden_panel.em_impute
+
+    def record(X, **kwargs):
+        seen.append(np.array(X))
+        return real(X, **kwargs)
+
+    D = make_sweden(tmp_path, monkeypatch)
+    monkeypatch.setattr(sweden_panel, "em_impute", record)
+    d = D.at(pd.Timestamp("2011-06"))
+    empty = pd.DataFrame(np.isnan(seen[-1]), index=d["idx"]).sum(axis=1)
+    # the made-up outlier in new orders, up in October 2008 and down again in November, one month later in the panel
+    assert empty[empty > 0].to_dict() == {pd.Timestamp("2008-11-01"): 1, pd.Timestamp("2008-12-01"): 1}
+
+
 # ------------------------------------------------------------------------------------- Bayesian VAR
 def record_bvar(monkeypatch, path=None):
     """Replace the BVAR by one that notes the data it was given and returns a known path: column j is 10 j + step."""

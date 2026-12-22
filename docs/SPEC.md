@@ -373,3 +373,10 @@ A fresh agent that had not seen the work checked every changed claim and page re
    - A restricted bootstrap for the Swedish FAVARs, in which the euro area series are rebuilt from the euro area states only, as the model assumes (C4). The main bands keep the bootstrap used so far.
    - Bai-Ng counts and R2 values for Sweden, which existed in the result files and were not shown (C7).
    - Tests for the forecast data alignment, `truth()`, `evaluate` and the hash of the preregistration file (F3).
+
+### 2026-12-22: two points of the entry above that did not work as written (before any corrected forecast)
+
+The Swedish FAVARs, the US extension and the speech scores had been rerun when this was written. Both backtests stopped in the filling step before they had computed a forecast. Rule 1.
+
+1. **Order of lag and filling at a Swedish origin (A2 and C2 together).** Once the slow-moving series end at t-1, month t holds only the fast ones: 62 of 99 series are empty. The code filled first and lagged afterwards, so the filling step tried to reconstruct those 62 values, which the lag then threw away, and it had not settled after 10,000 rounds. The slow-moving series are now lagged before the filling. Row t then holds the slow series of t-1 and the fast series of t, as the preregistration describes the predictors, and only cells that the outlier rule emptied are filled. At the 165 origins these are 0 to 16 cells, and the step needs at most 62 rounds. The panels of the FAVARs have no such month and stay as they are.
+2. **Limit on the number of rounds (C2).** The limit of 10,000 is too low for 3 of the 586 US panels, the windows from 1997 in the vintages of May, July and August 2020: the outlier rule empties up to 48 series in one month there. They converge after 13,143 to 17,789 rounds. The limit is now 100,000. It decides only when the step gives up with an error, not what it returns; the other 583 US panels need at most 3,150 rounds.
