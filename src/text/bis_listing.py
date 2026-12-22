@@ -26,6 +26,10 @@ the same hawkish and dovish counts as the bulk text for all 26 (token counts wit
 with a PDF). For the 6 without a PDF the bulk text is the whole web page, including about 15,000
 characters of site navigation, which this module leaves out.
 
+Turn of the year: the BIS posts a year's first file some time into the year, perhaps before the old year's file
+is complete. Until then the listing is read from the end of the old file. What it is read for afterwards is in
+periods.
+
 Politeness: one request at a time with DELAY seconds between requests, a user agent that names the
 project, and nothing under the paths robots.txt disallows. Caching: listing pages are kept for the
 day (data/raw/bis_listing/<date>/); speech pages (gzipped) and PDFs are kept for good
@@ -57,6 +61,11 @@ PAGE_SOURCE = bis.SOURCE         # data/raw/bis, kept by the workflow cache
 USER_AGENT = "favar-text-factor/0.1 (research, non-commercial; https://github.com/EmilDavidzzon/favar-text-factor)"
 DELAY = 1.0
 OVERLAP_DAYS = 7
+# The first new year whose days between the two yearly files are read from the website. The files of 2025 and 2026
+# leave such a hole too: the website has 45 speeches published from 29 January to 10 February 2026 that are in
+# neither, 7 by the Fed and 1 by the Riksbank. Reading them changes the scores of January and February 2026, so
+# they are left out until that is decided; 2026 here adds them.
+FIRST_TURN = 2027
 MAX_PAGES = 300
 
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
@@ -200,25 +209,25 @@ def _get(url: str, params: dict | None = None) -> bytes:
     return r.content
 
 
-def listing_page(start: dt.date, page: int, today: dt.date, raw_root: Path = RAW_ROOT) -> str:
+def listing_page(start: dt.date, page: int, today: dt.date, raw_root: Path = RAW_ROOT, end: dt.date | None = None) -> str:
     """One listing page, downloaded at most once a day."""
-    fname = f"listing-from-{start.isoformat()}-p{page:03d}.html"
+    fname = f"listing-from-{start.isoformat()}{f'-to-{end.isoformat()}' if end else ''}-p{page:03d}.html"
     hit = cached_today(LISTING_SOURCE, fname, today, raw_root=raw_root)
     if hit is not None:
         return hit.read_text(encoding="utf-8", errors="replace")
-    params = {"start_date": start.isoformat(), "page": page}
+    params = {"start_date": start.isoformat(), **({"end_date": end.isoformat()} if end else {}), "page": page}
     content = _get(LISTING, params)
     url = requests.Request("GET", LISTING, params=params).prepare().url
     save_raw(LISTING_SOURCE, fname, content, url, "speech listing", today, raw_root=raw_root)
     return content.decode("utf-8", errors="replace")
 
 
-def listing(start: dt.date, today: dt.date, raw_root: Path = RAW_ROOT) -> list[dict]:
-    """Every speech the listing shows as published on or after start, newest first."""
+def listing(start: dt.date, today: dt.date, raw_root: Path = RAW_ROOT, end: dt.date | None = None) -> list[dict]:
+    """Every speech the listing shows as published from start to end (or to today), newest first."""
     uniq: dict[str, dict] = {}   # a speech published while paging shifts cards to the next page
     total = None
     for page in range(MAX_PAGES):
-        cards, n = parse_listing(listing_page(start, page, today, raw_root))
+        cards, n = parse_listing(listing_page(start, page, today, raw_root, end))
         if page == 0 and (n is None or (n > 0 and not cards)):
             raise RuntimeError("BIS listing: no speeches or no total found on the first page; has the page layout changed?")
         total = n if n is not None else total
@@ -228,7 +237,7 @@ def listing(start: dt.date, today: dt.date, raw_root: Path = RAW_ROOT) -> list[d
             break
     else:
         raise RuntimeError(f"BIS listing: more than {MAX_PAGES} pages from {start}")
-    return [c for c in uniq.values() if c["pub_date"] is None or c["pub_date"].date() >= start]
+    return [c for c in uniq.values() if c["pub_date"] is None or start <= c["pub_date"].date() <= (end or dt.date.max)]
 
 
 def speech_page(url: str, today: dt.date, raw_root: Path = RAW_ROOT) -> str:
@@ -273,12 +282,29 @@ def speech_row(url: str, today: dt.date, card: dict | None = None, raw_root: Pat
     return row
 
 
-def bulk_cutoff(bulk: pd.DataFrame) -> dt.date:
-    """Newest publication date (from the URL) among the bulk speeches."""
-    pubs = [d for d in map(bis.publication_date, bulk["url"]) if d is not None]
-    if not pubs:
+def periods(bulk: pd.DataFrame) -> list[tuple[dt.date, dt.date | None]]:
+    """The publication dates to read from the website, as (first day, last day), where None means until today.
+
+    bulk has the url and the file_year of every speech in the bulk files. A yearly file holds the speeches given in
+    its year, and the BIS publishes some of them in the next, so only the publications in a file's own year say which
+    days it covers. The website is read from the end of the latest file and, from FIRST_TURN on, also between the end
+    of the file before it and its start. While the older file holds nothing published after that start, it may lack
+    late speeches, which can be anywhere after its end, and everything since then is read. Each period reaches
+    OVERLAP_DAYS into the files.
+    """
+    pub = pd.to_datetime(pd.Series([bis.publication_date(u) for u in bulk["url"]], index=bulk.index))
+    own = pub[pub.dt.year == bulk["file_year"]].groupby(bulk["file_year"])
+    first, last = own.min(), own.max()
+    if last.empty:
         raise ValueError("no publication date in the bulk speeches")
-    return max(pubs).date()
+    year, overlap = last.index.max(), pd.Timedelta(days=OVERLAP_DAYS)
+    latest = ((last[year] - overlap).date(), None)
+    if year < FIRST_TURN or year - 1 not in last.index:
+        return [latest]
+    old_end = (last[year - 1] - overlap).date()
+    if pub[bulk["file_year"] == year - 1].max() < first[year]:
+        return [(old_end, None)]
+    return [(old_end, (first[year] + overlap).date()), latest]
 
 
 def load_new(bulk: pd.DataFrame, today: dt.date | None = None, keep=("riksbank", "ecb", "fed"),
@@ -289,10 +315,10 @@ def load_new(bulk: pd.DataFrame, today: dt.date | None = None, keep=("riksbank",
     a listing that cannot be read raises, so the text step fails and the site keeps the last good data.
     """
     today = today or dt.date.today()
-    start = bulk_cutoff(bulk) - dt.timedelta(days=OVERLAP_DAYS)
+    spans = periods(bulk)
     have = set(bulk["url"])
     rows = []
-    cards = listing(start, today, raw_root)
+    cards = list({c["url"]: c for start, end in spans for c in listing(start, today, raw_root, end)}.values())
     banks = bis.affiliations(pd.DataFrame(cards, columns=["url", "description", "author"]))
     for c, bank in zip(cards, banks):
         if bank not in keep or c["url"] in have or bis.publication_date(c["url"]) is None:
@@ -301,5 +327,6 @@ def load_new(bulk: pd.DataFrame, today: dt.date | None = None, keep=("riksbank",
             rows.append({**speech_row(c["url"], today, c, raw_root), "institution": bank})
         except (requests.RequestException, RuntimeError) as e:
             print(f"BIS speech skipped for now: {c['url']}: {e}")
-    print(f"BIS listing from {start}: {len(cards)} speeches, {len(rows)} new by {', '.join(keep)}")
+    days = " and ".join(f"from {start}" + (f" to {end}" if end else "") for start, end in spans)
+    print(f"BIS listing {days}: {len(cards)} speeches, {len(rows)} new by {', '.join(keep)}")
     return pd.DataFrame(rows, columns=["url", "title", "description", "date", "text", "author", "pdf", "institution"])
