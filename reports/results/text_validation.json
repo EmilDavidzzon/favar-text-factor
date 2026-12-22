@@ -135,6 +135,11 @@
     "dovish": 50,
     "hawkish": 39
   },
+  "labels_used": {
+    "neutral": 199,
+    "dovish": 47,
+    "hawkish": 39
+  },
   "labeller": "Claude, from text excerpts (first 150 in the first run, 150 more in the second run); not human labels",
   "second_pass": {
     "n": 100,

@@ -73,8 +73,8 @@ def prepare(spec: dict, scfg, ecfg, lv, ea, frule):
     indicator = spec.get("indicator", scfg["policy"]["indicator"])
     start = spec.get("start", scfg["sample"]["start"])
     end = spec.get("end", scfg["sample"]["end"])
-    if spec.get("fill_factors"):      # sensitivity check: other numbers of factors in the gap filling than the configs have
-        scfg, ecfg = ({**c, "panel": {**c["panel"], "em_factors": spec["fill_factors"]}} for c in (scfg, ecfg))
+    if spec.get("fill_factors"):      # sensitivity check: numbers of factors in the gap filling (Swedish, euro area panel) other than in the configs
+        scfg, ecfg = ({**c, "panel": {**c["panel"], "em_factors": r}} for c, r in zip((scfg, ecfg), spec["fill_factors"]))
     s2 = copy.deepcopy(scfg)
     s2["sample"].update({"start": start, "end": end})
     ids = {s["id"] for s in scfg["series"]}
