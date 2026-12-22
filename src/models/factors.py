@@ -96,7 +96,7 @@ class EMResult:
     r: int
 
 
-def em_impute(X: np.ndarray, r: int = 8, tol: float = 1e-6, max_iter: int = 10_000) -> EMResult:
+def em_impute(X: np.ndarray, r: int = 8, tol: float = 1e-6, max_iter: int = 100_000) -> EMResult:
     """Fill missing values with the factor common component (Stock-Watson / McCracken-Ng EM).
 
     Start from column means, then repeat: standardise, take r principal

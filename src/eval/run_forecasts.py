@@ -80,15 +80,13 @@ class SwedenData:
         cfg = copy.deepcopy(self.cfg)
         cfg["sample"].update({"start": self.start, "end": t.strftime("%Y-%m")})
         cfg.setdefault("policy", {})["exclude_from_panel"] = [self.ind]
+        slow = [c for c, sp in self.speed.items() if sp == "slow"]
         known = self.lv.loc[:t].copy()
-        known.loc[t, [c for c, sp in self.speed.items() if sp == "slow"]] = np.nan
+        known.loc[t, slow] = np.nan
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            P = self.build(known, cfg)
-        X = P.X.copy()
-        slow = [c for c in X.columns if self.speed[c] == "slow"]
-        X[slow] = X[slow].shift(1)      # the filled-in row t of the slow series drops out here
-        X = X.iloc[1:]
+            P = self.build(known, cfg, lagged=slow)
+        X = P.X
         idx = X.index
         months = pd.date_range(known.index[0], t, freq="MS")
         xs = {}
@@ -103,8 +101,10 @@ class SwedenData:
         """The preregistered BVAR series with their panel transformations, slow ones lagged like the panel."""
         cols = []
         for v in self.bvar_vars:
-            s = P.X[v] if v in P.X.columns else P.transformed[v]
-            cols.append((s.shift(1) if self.speed[v] == "slow" else s).reindex(idx))
+            if v in P.X.columns:
+                cols.append(P.X[v])
+            else:
+                cols.append((P.transformed[v].shift(1) if self.speed[v] == "slow" else P.transformed[v]).reindex(idx))
         return bvar_block(cols, self.bvar_vars, self.targets, {v: int(P.meta.loc[v, "tcode"]) for v in self.targets.values()})
 
     def truth(self, t: pd.Timestamp, target: str, h: int) -> float:
