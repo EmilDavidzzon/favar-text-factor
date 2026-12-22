@@ -21,7 +21,7 @@ main_candidates:
   - {name: cand_c_gvb2y_pre2015, indicator: GVB_2Y, end: "2014-12", note: "(c) 2-year yield, sample ending 2014-12"}
   - {name: cand_d_gvb2y_p4, indicator: GVB_2Y, p: 4, note: "(d) 2-year yield, 4 lags"}
 
-# The first main run (2-year yield, 6 lags, recursive): explosive (largest root 1.016); kept as a reported
+# The first main run (2-year yield, 6 lags, recursive): explosive (largest root 1.016 then, 1.025 after the corrections of 22 December 2026); kept as a reported
 # robustness result with the diagnosis.
 original: {name: first_main_gvb2y, indicator: GVB_2Y, note: "first main run: 2-year yield, 6 lags (explosive)"}
 

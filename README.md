@@ -7,12 +7,12 @@ Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz for the United
 
 ## Headline results
 
-As of 19 December 2026. The report has the tables, the bands and the caveats.
+As of 22 December 2026, after an audit of the code found nine errors that affected results. The report's appendix has the numbers before and after the corrections, and the decisions log gives the reason for each. The report has the tables, the bands and the caveats.
 
-- **Speech factor.** The dictionary hawkishness score predicts the direction of the next policy rate change (AUC for hikes against cuts: Riksbank 0.73, ECB 0.86, Fed 0.62). Adding it to the FAVAR leaves the identified shock almost unchanged (correlation 0.97 in Sweden, 0.99 in the US) and does not improve any forecast significantly. All validation labels were made by Claude, not by human annotators. Human labels are optional future work: `data/scores/human_labels_template.csv` holds 100 speeches to label, and `python -m src.text.agreement` compares them with the Claude labels.
+- **Speech factor.** In the months just before a policy rate change, the dictionary hawkishness score separates hikes from cuts (AUC: Riksbank 0.75, ECB 0.85, Fed 0.61, where the 95% interval includes 0.5). The sign of the last change, a rule that needs no speeches, does about as well or better (0.81, 0.84 and 0.86). Adding the score to the FAVAR leaves the identified shock almost unchanged (correlation 0.98 in Sweden, 0.99 in the US) and does not improve any forecast significantly. All validation labels were made by Claude, not by human annotators. Human labels are optional future work: `data/scores/human_labels_template.csv` holds 100 speeches to label, and `python -m src.text.agreement` compares them with the Claude labels.
 - **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR reproduces the published results: for 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table I (the working paper's Table 1 has the same values).
-- **Forecasts.** In Sweden the FAVAR beats the autoregression for inflation and unemployment at every horizon. In the US the random forest and LightGBM do best for inflation 6 and 12 months ahead. Most differences between models are not significant, and the speech factor improves no forecast significantly.
-- **Sweden.** No stable specification identifies a policy shock whose effects on output, prices or the krona are significant or robust in sign. The first main run, with the 2-year government bond yield as policy indicator, has an explosive VAR (largest root 1.016); under a stability rule added after that run, the main result uses the policy rate (largest root 0.981), and local projections disagree with it on CPIF and the krona. The selection under the rule was not blind; the decisions log says why.
+- **Forecasts.** In Sweden the FAVAR has a lower error than the autoregression for inflation and unemployment at every horizon over 2013 to 2026, but all of the gain comes from forecasts made since 2020; before that its error is higher at every horizon. In the US the random forest and LightGBM do best for inflation 6 and 12 months ahead. Most differences between models are not significant, and the speech factor improves no forecast significantly.
+- **Sweden.** No stable specification identifies a policy shock with significant effects on output, prices or the krona. The first main run, with the 2-year government bond yield as policy indicator, has an explosive VAR (largest root 1.025); under a stability rule added after that run, the main result uses the policy rate (largest root 0.980), and local projections disagree with it on CPIF and the krona. The stable runs agree on the signs, but both signs and size depend on how a few empty cells in the panels are filled, mostly euro area production in April 2020: with three factors in that step instead of eight and four, the main estimate for GDP after two years is -0.28 per cent instead of -1.08, and the signs vary between the stable runs. The selection under the rule was not blind; the decisions log says why.
 
 ## Forecast targets and units
 
@@ -46,9 +46,13 @@ The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in 
 .venv/bin/python -m src.text.run_text && .venv/bin/python -m src.text.validate && .venv/bin/python -m src.text.validity
 .venv/bin/python -m src.models.run_text_favar
 .venv/bin/python -m src.eval.run_forecasts --country sweden && .venv/bin/python -m src.eval.run_forecasts --country us && .venv/bin/python -m src.eval.evaluate
+.venv/bin/python -m src.models.run_us_extension && .venv/bin/python -m src.models.run_subsample && .venv/bin/python -m src.models.run_gibbs --jobs 4
+.venv/bin/python -m src.models.run_added --jobs 4 && .venv/bin/python -m src.text.policy_added && .venv/bin/python -m src.eval.added
 .venv/bin/python -m src.report.generate && .venv/bin/python -m src.report.site_data && make -C report
 .venv/bin/python -m pytest -o addopts=""
 ```
+
+The results of 22 December 2026 were computed on input files frozen that day. The files are not in the repository; `data/frozen_2026-12-22.sha256` has their hashes, and `python tools/frozen.py <module>` runs a module on them without network access. New downloads give slightly different numbers.
 
 The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. If something is merged into `main` while it runs, `scripts/commit_daily.sh` rebases its commit onto the new `main`, or, when both changed the same files, queues one fresh run instead of pushing outputs built from the old code. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online. A check it cannot run (no admin rights, no network) is reported as "could not check", not as a problem.
 

@@ -388,7 +388,8 @@ def forecasts() -> None:
                     cap += " AR RMSE is in the target's units; the other columns are ratios to it."
                 cap += " " + target_units.caption_note()
             if name == "tab_fc_mcs":
-                cap += " Out: excluded from the set; blank: model not run for that country."
+                cap += (" Out: excluded from the set; blank: model not run for that country. The set keeps every model in \\mcsAllIn{} of the \\mcsSets{} "
+                        "comparisons; with blocks of random length, which were used until 22 December 2026, it would do so in \\mcsAllInStationary{}.")
             table(df, GEN / f"{name}.tex", cap, "tab:" + name.replace("_", ""), None, r"\scriptsize")
     for k, v in summ.get("macros", {}).items():
         mac(k, v)
@@ -516,6 +517,15 @@ def added() -> None:
               "tab:addfilling", "llrrrrrr", r"\scriptsize")
         for tag, k in (("Rep", "as_reported"), ("Three", "fill3"), ("Euro", "fill3_euro")):
             mac("addGdp" + tag, f"{x.point[('main', k, 'GDP_IND', 24)]:+.2f}")
+        stable = {v: [k for k in order if f"{k}|{v}" in meta and meta[f"{k}|{v}"]["point_max_root"] < 1] for v in ("as_reported", "fill3")}
+        mac("seStableAsReported", {6: "six", 7: "seven"}.get(len(stable["as_reported"]), len(stable["as_reported"])))
+        mac("addStableThree", {6: "six", 7: "seven"}.get(len(stable["fill3"]), len(stable["fill3"])))
+        for sid, tag in (("GDP_IND", "addGdpFour"), ("CPIF", "addCpifFour")):
+            v = [x.point[(k, "fill3", sid, 48)] for k in stable["fill3"]]
+            mac(tag + "Low", f"{min(v):+.2f}")
+            mac(tag + "High", f"{max(v):+.2f}")
+            if len({np.sign(x.point[(k, "as_reported", sid, 48)]) for k in stable["as_reported"]}) != 1:
+                raise ValueError(f"{sid}: the appendix says that the stable runs agree on its sign after 48 months")
         cells = pd.read_csv(RES / "added_filled_cells.csv")
         mac("addCellsSe", int((cells.panel == "Sweden").sum()))
         mac("addCellsEa", int((cells.panel == "euro area").sum()))

@@ -1,6 +1,6 @@
 # Live forecast ledger
 
-Written by `src/eval/live.py` in the daily workflow. Rows are only ever appended; `tests/test_ledger.py` fails if a row already written changes (each row's hash is in `forecasts.sha256`).
+Written by `src/eval/live.py` in the daily workflow. Rows are only ever appended; `tests/test_ledger.py` fails if a row already written changes (each row's hash is in `forecasts.sha256`). The forecasting code was corrected on 22 December 2026 (`docs/SPEC.md`, entry of that day: Swedish data lag, gap filling, Bayesian VAR, speakers' affiliations). Rows written before the correction was merged come from the old code and stay as they are.
 
 ## forecasts.csv
 

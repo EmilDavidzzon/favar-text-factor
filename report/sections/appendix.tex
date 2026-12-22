@@ -32,6 +32,8 @@ These checks were added on 22 December 2026, when the results and the audit's ap
 
 The outlier rule takes out values more than ten interquartile ranges from the median, and a factor model fills the empty cells. In the main Swedish run these are \addCellsSe{} cells of the Swedish panel and \addCellsEa{} of the euro area panel (Table~\ref{tab:addcells}). They are few, but the size of the Swedish responses depends on them. With three factors in the filling step instead of eight and four, GDP is \addGdpThree{} per cent two years after the shock instead of \addGdpRep{} (Table~\ref{tab:addfilling}), and nearly all of the difference comes from the euro area panel (\addGdpEuro{} with three factors there and eight in the Swedish panel). In April 2020 euro area industrial production was \addIpOut{} standard deviations from its mean. The rule takes that value out, the filling with four factors puts \addIpRep{} back, and the filling with three puts \addIpThree{}.
 
+The signs depend on these cells too. In the main tables the \seStableAsReported{} stable runs agree on the signs for GDP and CPIF four years after the shock. With three factors in both panels \addStableThree{} runs are stable, and their estimates run from \addGdpFourLow{} to \addGdpFourHigh{} per cent for GDP and from \addCpifFourLow{} to \addCpifFourHigh{} for CPIF.
+
 In the US extension with the one-year yield, the 90 per cent band for industrial production lies below zero at \addUsIpRep{} horizons with eight factors and at \addUsIpThree{} with three (Table~\ref{tab:addusfilling}). The US forecasts use the same filling. The outlier rule empties up to 48 series in April 2020, and in three vintages of that year the values filled in with eight factors reach 69 to 110 standard deviations.
 
 \input{generated/tab_added_filling}
@@ -40,7 +42,7 @@ In the US extension with the one-year yield, the 90 per cent band for industrial
 
 \subsection{A bootstrap with a closed euro area block}
 
-The main bootstrap rebuilds the euro area series from all states of the model, the Swedish ones included. When they are rebuilt from the euro area states only, as the model assumes, \addExplRestr{} of the draws of the main run are explosive instead of \addExplRep{}, and the bands get narrower (Table~\ref{tab:addbootstrap}).
+The main bootstrap rebuilds the euro area series from all states of the model, the Swedish ones included. When they are rebuilt from the euro area states only, as the model assumes, \addExplRestr{} of the draws of the main run are explosive instead of \addExplRep{}. Its bands get a little narrower for GDP, CPIF and KIX and about half as wide for unemployment (Table~\ref{tab:addbootstrap}).
 
 \input{generated/tab_added_bootstrap}
 

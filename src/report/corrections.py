@@ -17,6 +17,7 @@ newer data, so the comparison has to stay as it was.
 from __future__ import annotations
 
 import json
+import tempfile
 from functools import cached_property
 from pathlib import Path
 
@@ -267,34 +268,55 @@ def rows(r: Results) -> list[tuple[str, str, str, str]]:
     return out
 
 
-def confidence_sets() -> list[tuple[str, str, str, str, str, str]]:
-    """Sets that keep every model, by bootstrap. The old files only hold the random blocks, so the fixed blocks are
-    computed here for the published forecasts too, with the outcomes in the frozen data."""
+def forecast_files(folders: list[Path], into: Path) -> Path:
+    """One set of forecast files as links in a folder; the first folder that has a file wins."""
+    for country in ("sweden", "us"):
+        (into / country).mkdir(parents=True)
+        for f in reversed(folders):
+            for src in (f / "forecasts" / country).glob("*.csv"):
+                link = into / country / src.name
+                link.unlink(missing_ok=True)
+                link.symlink_to(src)
+    return into
+
+
+def sets_with_every_model(folders: list[Path]) -> tuple[dict[str, int], int]:
+    """Number of 90% model confidence sets that keep every model, with each of the two bootstraps, and number of sets.
+
+    The files from before the corrections only hold the random blocks, so the sets are computed again here."""
     from src.eval import evaluate as E
     from src.eval import stats as S
-    counts = {}
-    for name, folder in (("published", BEFORE / "published" / "forecasts"), ("corrected", RES / "forecasts")):
-        E.FC = folder
-        n = {"stationary": 0, "circular": 0}
-        sets = 0
-        for country in ("sweden", "us"):
-            d = E.load(country)
-            windows = ["expanding"]
-            if country == "us":
-                d, windows = d[d.origin >= "2005-01"], ["expanding", "expanding_from_1997"]
-            for tg in ("ip", "inflation", "unemployment"):
-                for h in HORIZONS:
-                    w = E.wide(d, windows, tg, h)
-                    losses = pd.DataFrame({m: (w["truth"] - w[m]) ** 2 for m in w.columns if m != "truth"})
-                    sets += 1
-                    for b in n:
-                        n[b] += int(S.mcs(losses, h, bootstrap=b).in_mcs.all())
-        counts[name] = (n, sets)
-    old, sets = counts["published"]
-    new, _ = counts["corrected"]
-    p = "Model confidence sets"
-    return [(p, f"sets that keep every model (of {sets}), blocks of random length", "A6", str(old["stationary"]), str(old["stationary"]), str(new["stationary"])),
-            (p, f"sets that keep every model (of {sets}), blocks of h months", "A6", str(old["circular"]), str(old["circular"]), str(new["circular"]))]
+    n, total = {"stationary": 0, "circular": 0}, 0
+    stored = E.FC
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            E.FC = forecast_files(folders, Path(tmp) / "forecasts")
+            data = {c: E.load(c) for c in ("sweden", "us")}
+        finally:
+            E.FC = stored
+    data["us"] = data["us"][data["us"].origin >= "2005-01"]
+    for country, windows in (("sweden", ["expanding"]), ("us", ["expanding", "expanding_from_1997"])):
+        for tg in ("ip", "inflation", "unemployment"):
+            for h in HORIZONS:
+                w = E.wide(data[country], windows, tg, h)
+                losses = pd.DataFrame({m: (w["truth"] - w[m]) ** 2 for m in w.columns if m != "truth"})
+                total += 1
+                for b in n:
+                    n[b] += int(S.mcs(losses, h, bootstrap=b).in_mcs.all())
+    return n, total
+
+
+def confidence_sets() -> list[tuple[str, str, str, str, str, str]]:
+    counts = {k: sets_with_every_model(v) for k, v in SETS.items()}
+    keys = ["country", "target", "h"]
+    checks = (("corrected", "in_mcs", "circular"), ("corrected", "in_mcs_stationary", "stationary"), ("published", "in_mcs", "stationary"))
+    for name, column, b in checks:      # what the evaluation itself stored
+        stored = int(Results(SETS[name]).csv("forecast_mcs_long.csv").groupby(keys)[column].all().sum())
+        if stored != counts[name][0][b]:
+            raise RuntimeError(f"{name}, {b} blocks: {counts[name][0][b]} sets keep every model here, {stored} in the stored file")
+    p, total = "Model confidence sets", counts["corrected"][1]
+    return [(p, f"sets that keep every model (of {total}), {lab}", codes, *(str(counts[k][0][b]) for k in SETS))
+            for b, lab, codes in (("stationary", "blocks of random length", "A2, C2, A5"), ("circular", "blocks of h months", "A6, A2, C2, A5"))]
 
 
 def main() -> None:
