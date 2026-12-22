@@ -115,3 +115,25 @@ def test_a_band_excludes_zero_on_either_side(series, row, sign):
         frames.append(pd.DataFrame({"spec": "main", "series": s, "h": h, "point": point, "q05": point - half, "q95": point + half}))
     ext = external_check(pd.concat(frames)).set_index("item").band_excludes_zero
     assert ext[row] and ext.sum() == 1
+
+
+def test_every_change_belongs_to_the_announcement_that_decided_it():
+    """The cases that need more than "the next change after the announcement", with the real dates."""
+    from src.text.validity import riksbank_decisions
+    d = pd.to_datetime
+    changes = {"2008-10-15": -0.50,     # decided on 8 October; an announcement on liquidity on the 13th
+               "2008-10-29": -0.50,     # decided on 23 October, by the implementation date
+               "2015-03-25": -0.15,     # extra announcement of 18 March, not in the list of implementation dates
+               "2025-10-01": -0.25,     # announced on 23 September; the database has 24 September, a day without a change
+               "2026-11-11": 0.25}      # after the end of the database: belongs to no announcement in it
+    ann = pd.DatetimeIndex(d(["2008-09-04", "2008-10-08", "2008-10-13", "2008-10-23", "2015-02-12", "2015-03-18", "2015-04-29",
+                              "2025-08-20", "2025-09-23", "2025-11-05"]))
+    implemented = pd.Series(d(["2008-09-10", "2008-10-29", "2015-02-18", "2015-05-06", "2025-08-27", "2025-09-24", "2025-11-12"]),
+                            index=d(["2008-09-04", "2008-10-23", "2015-02-12", "2015-04-29", "2025-08-20", "2025-09-23", "2025-11-05"]))
+    days = pd.bdate_range("2008-09-01", "2026-12-18")
+    rate = pd.Series(4.75, index=days)
+    for day, size in changes.items():
+        rate[days >= day] += size
+    got = riksbank_decisions(rate, ann, implemented)
+    want = {"2008-10-08": -0.50, "2008-10-23": -0.50, "2015-03-18": -0.15, "2025-09-23": -0.25}
+    assert {str(k.date()): round(v, 2) for k, v in got[got.abs() > 1e-9].items()} == want

@@ -19,7 +19,7 @@ import pandas as pd
 from scipy import stats
 
 from src.fetch import ecb, fred_api, riksbank
-from src.fetch.riksbank_events import fetch_events
+from src.fetch.riksbank_events import fetch_events, fetch_implementation_dates
 from src.text.validate import auc
 
 REPO = Path(__file__).resolve().parents[2]
@@ -28,6 +28,9 @@ OUT = REPO / "reports" / "results"
 THRESHOLD = 0.05          # percentage points
 INSTITUTIONS = ("riksbank", "ecb", "fed")
 LABELS = {-1: "cut", 0: "hold", 1: "hike"}
+# The cut of 15 October 2008 was decided on 8 October (Riksbank press release "Repo rate cut to 4.25 per cent"). The event
+# database gives no implementation date for it, and an announcement on liquidity of 13 October lies in between.
+DECIDED_ON = {pd.Timestamp("2008-10-15"): pd.Timestamp("2008-10-08")}
 
 
 def policy_rates() -> dict[str, pd.Series]:
@@ -121,21 +124,38 @@ def policy_monthly(mf: pd.DataFrame, rates: dict) -> tuple[dict, pd.DataFrame, p
     return res, pd.concat(conf, ignore_index=True), d
 
 
+def riksbank_decisions(rate: pd.Series, announcements: pd.DatetimeIndex, implemented: pd.Series) -> pd.Series:
+    """The change in the policy rate decided at each announcement, in percentage points (0: a hold).
+
+    A change belongs to the announcement whose implementation date is the day of the change, otherwise to the latest
+    announcement before that day, with one exception by hand (DECIDED_ON). Changes after the last implementation date
+    in the database belong to announcements that the database doesn't have yet.
+    """
+    out = pd.Series(0.0, index=announcements)
+    change = rate.diff()
+    change = change[(change.abs() > 1e-9) & (change.index > announcements.min()) & (change.index <= implemented.max())]
+    for day, size in change.items():
+        on_that_day = implemented.index[implemented == day]
+        if day in DECIDED_ON:
+            decided = DECIDED_ON[day]
+        elif len(on_that_day):
+            decided = on_that_day[-1]
+        else:
+            decided = announcements[announcements < day][-1]
+        if decided in out.index:
+            out[decided] += size
+    return out
+
+
 def policy_meetings_riksbank(sc: pd.DataFrame, rate: pd.Series) -> dict:
     ev = fetch_events()
     ann = sorted(pd.to_datetime(ev.loc[ev["Type of announcement"].str.contains("Announcement"), "Date"]).unique())
     ann = pd.DatetimeIndex(ann)
+    decided = riksbank_decisions(rate, ann, fetch_implementation_dates())
     s = sc[(sc.institution == "riksbank") & sc.date_source.eq("date field") & sc.english].copy()
     s["speech_date"] = pd.to_datetime(s.speech_date)
     s = s[(s.speech_date >= ann.min()) & (s.speech_date < ann.max())]
-    def at(day):
-        x = rate[rate.index <= day]
-        return x.iloc[-1] if len(x) else np.nan
-    nxt = []
-    for d in s.speech_date:
-        a = ann[ann > d][0]
-        nxt.append(at(a + pd.Timedelta(days=7)) - at(a - pd.Timedelta(days=1)))
-    s["next"] = direction(pd.Series(nxt, index=s.index))
+    s["next"] = direction(decided).reindex([ann[ann > d][0] for d in s.speech_date]).to_numpy()
     out = {"n_speeches": int(len(s)), "announcements": int(len(ann)),
            "next_decisions": {LABELS[k]: int(v) for k, v in s.next.value_counts().sort_index().items()}}
     for scn in ("hawk", "tone"):
