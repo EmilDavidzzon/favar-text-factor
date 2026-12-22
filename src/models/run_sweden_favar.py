@@ -183,6 +183,9 @@ def external_check(irf: pd.DataFrame) -> pd.DataFrame:
     m = irf[irf.spec == "main"]
     def s(c):
         return m[m.series == c].set_index("h")
+    def excludes_zero(x, last=48):
+        """The 90% band lies entirely above or entirely below zero in at least one month."""
+        return bool(((x.q95 < 0) | (x.q05 > 0)).loc[:last].any())
     rows = []
     for c, label in [("KIX", "KIX"), ("FX_EUR", "SEK per EUR")]:
         x = s(c)
@@ -199,12 +202,12 @@ def external_check(irf: pd.DataFrame) -> pd.DataFrame:
         trough_h = int(x.point.idxmin())
         rows.append({"item": f"{label}: timing", "wp445": wp,
                      "ours": f"h=0: {x.point[0]:+.3f}%; trough {x.point.min():+.3f}% at h={trough_h}",
-                     "agrees": bool(x.point.min() < 0 and lo <= trough_h <= hi), "band_excludes_zero": bool((x.q95 < 0).any())})
+                     "agrees": bool(x.point.min() < 0 and lo <= trough_h <= hi), "band_excludes_zero": excludes_zero(x)})
     x = s("LFS_UNEMP_RATE")
     rows.append({"item": "Unemployment rate", "wp445": "rises somewhat in the first months, elevated for about two years",
                  "ours": f"mean h=1 to 6: {x.point[1:7].mean():+.3f} pp; h=24: {x.point[24]:+.3f} pp; max {x.point.max():+.3f} pp at h={int(x.point.idxmax())}",
                  # rises in the first months (mean over h = 1..6 above zero) and is still up after two years
-                 "agrees": bool(x.point[1:7].mean() > 0 and x.point[24] > 0), "band_excludes_zero": bool((x.q05[:25] > 0).any())})
+                 "agrees": bool(x.point[1:7].mean() > 0 and x.point[24] > 0), "band_excludes_zero": excludes_zero(x, last=24)})
     return pd.DataFrame(rows)
 
 
