@@ -1,32 +1,33 @@
 {
- "run_at": "2026-12-22T11:39Z",
+ "run_at": "2026-12-23T11:31Z",
  "steps": {
   "fetch": {
-   "ok": true,
-   "at": "2026-12-22T11:47Z"
+   "ok": false,
+   "at": "2026-12-23T11:39Z",
+   "error": "ReadTimeout: HTTPSConnectionPool(host='data-api.ecb.europa.eu', port=443): Read timed out. (read timeout=120)"
   },
   "text": {
    "ok": true,
-   "at": "2026-12-22T11:50Z"
+   "at": "2026-12-23T11:42Z"
   },
   "ledger": {
    "ok": true,
-   "at": "2026-12-22T11:50Z"
+   "at": "2026-12-23T11:42Z"
   },
   "monthly": {
    "ok": true,
-   "at": "2026-12-22T11:50Z"
+   "at": "2026-12-23T11:42Z"
   },
   "report": {
    "ok": true,
-   "at": "2026-12-22T11:51Z"
+   "at": "2026-12-23T11:42Z"
   }
  },
  "last_success": {
   "fetch": "2026-12-22T11:47Z",
-  "text": "2026-12-22T11:50Z",
-  "ledger": "2026-12-22T11:50Z",
-  "monthly": "2026-12-22T11:50Z",
-  "report": "2026-12-22T11:51Z"
+  "text": "2026-12-23T11:42Z",
+  "ledger": "2026-12-23T11:42Z",
+  "monthly": "2026-12-23T11:42Z",
+  "report": "2026-12-23T11:42Z"
  }
 }
