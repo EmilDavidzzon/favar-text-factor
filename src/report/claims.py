@@ -92,28 +92,30 @@ def labels(runs) -> str:
 def stable() -> tuple[bool, str]:
     runs = current_runs()
     n = len(runs)
-    return n == STABLE, (f"{word(n).capitalize() if n else 'None'} of the Swedish models with the policy rate {'is' if n == 1 else 'are'} stable"
-                         + (f" ({labels(runs)})" if runs else "") + f"; when the text was written it was {word(STABLE)}.")
+    return n == STABLE, (f"{word(n).capitalize() if n else 'None'} of the Swedish models with the policy rate in the report's main tables "
+                         f"{'is' if n == 1 else 'are'} stable" + (f" ({labels(runs)})" if runs else "") + f"; when the text was written it was {word(STABLE)}.")
 
 
 def same_signs() -> tuple[bool, str]:
     irf, runs = swedish()
     if not runs:
-        return False, "No Swedish model with the policy rate is stable, so there are no signs to compare."
+        return False, "No Swedish model with the policy rate in the report's main tables is stable, so there are no signs to compare."
     bad = [sid for sid in SIGNS if (month := agree_from(irf, runs, (sid,))) is None or month > LONGER]
     if not bad:
         return True, ""
-    return False, f"The stable models with the policy rate no longer all show {join([EFFECTS[s] for s in bad])} from two years after the shock on."
+    return False, (f"The stable models with the policy rate in the report's main tables no longer all show {join([EFFECTS[s] for s in bad])} "
+                   "from two years after the shock on.")
 
 
 def bands_include_zero(*series: str) -> tuple[bool, str]:
     irf, runs = swedish()
     if not runs:
-        return False, "No Swedish model with the policy rate is stable, so there are no such bands."
+        return False, "No Swedish model with the policy rate in the report's main tables is stable, so there are no such bands."
     out = irf[irf.spec.isin(runs) & ((irf.q05 > 0) | (irf.q95 < 0))]
     hits = {sid: [k for k in runs if ((out.series == sid) & (out.spec == k)).any()] for sid in series}
     where = [f"for {NAMES[sid]} in {word(len(h))} ({labels(h)})" for sid, h in hits.items() if h]
-    return not where, f"Of the {word(len(runs))} stable models with the policy rate, some now have a 90 per cent band that excludes zero at some horizon: {join(where)}." if where else ""
+    return not where, (f"Of the {word(len(runs))} stable models with the policy rate in the report's main tables, some now have a 90 per cent band "
+                       f"that excludes zero at some horizon: {join(where)}.") if where else ""
 
 
 def clark_west() -> tuple[bool, str]:
@@ -138,11 +140,13 @@ def speech_tests() -> tuple[bool, str]:
 
 
 CLAIMS = (
-    ("six Swedish models with the policy rate are stable", (1, 2, 3, 10, 13), stable),
-    ("the stable models with the policy rate all show lower GDP, lower CPIF and a weaker krona at longer horizons", (3, 13), same_signs),
-    ("in all stable models with the policy rate the 90 per cent bands for GDP, CPIF and the krona include zero", (1, 2, 3, 10, 13),
+    ("six Swedish models with the policy rate and without speeches are stable in the report's main tables", (1, 2, 3, 10, 13), stable),
+    ("the stable models with the policy rate in the report's main tables all show lower GDP, lower CPIF and a weaker krona at longer horizons", (3, 13),
+     same_signs),
+    ("in the report's main tables the 90 per cent bands for GDP, CPIF and the krona include zero in all stable models with the policy rate", (1, 2, 3, 10, 13),
      lambda: bands_include_zero("GDP_IND", "CPIF", "KIX")),
-    ("in all stable models with the policy rate the 90 per cent band for industrial production includes zero", (3,), lambda: bands_include_zero("IP_BD")),
+    ("in the report's main tables the 90 per cent band for industrial production includes zero in all stable models with the policy rate", (3,),
+     lambda: bands_include_zero("IP_BD")),
     ("the Clark-West test favours the Swedish FAVAR in seven of eight comparisons, all but inflation one month ahead", (9, 12), clark_west),
     ("none of the 24 preregistered tests shows a significant gain from speeches at 10 per cent", (1, 2, 9, 11, 13), speech_tests),
 )

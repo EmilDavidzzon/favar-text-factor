@@ -103,10 +103,10 @@ def speeches_help(meta, irf, tests, pair):
 
 
 @pytest.mark.parametrize("fn, claim, says, paragraphs", [
-    (one_more_stable, 0, "Seven of the Swedish models with the policy rate are stable (", (1, 2, 3, 10, 13)),
-    (one_explosive, 0, "Five of the Swedish models with the policy rate are stable (main, 5 factors, 4 lags, lags by AIC, 3-month Euribor (foreign)); when the text was written it was six.", (1, 2, 3, 10, 13)),
+    (one_more_stable, 0, "Seven of the Swedish models with the policy rate in the report's main tables are stable (", (1, 2, 3, 10, 13)),
+    (one_explosive, 0, "Five of the Swedish models with the policy rate in the report's main tables are stable (main, 5 factors, 4 lags, lags by AIC, 3-month Euribor (foreign)); when the text was written it was six.", (1, 2, 3, 10, 13)),
     (sign_flips, 1, "no longer all show lower CPIF from two years after the shock on.", (3, 13)),
-    (krona_band, 2, "Of the six stable models with the policy rate, some now have a 90 per cent band that excludes zero at some horizon: for the krona index KIX in one (5 factors).", (1, 2, 3, 10, 13)),
+    (krona_band, 2, "Of the six stable models with the policy rate in the report's main tables, some now have a 90 per cent band that excludes zero at some horizon: for the krona index KIX in one (5 factors).", (1, 2, 3, 10, 13)),
     (industry_band, 3, "at some horizon: for industrial production in one (main).", (3,)),
     (one_test_fewer, 4, "in six of eight comparisons, all but inflation one month ahead and unemployment twelve months ahead.", (9, 12)),
     (another_exception, 4, "in seven of eight comparisons, all but inflation three months ahead.", (9, 12)),
@@ -130,7 +130,7 @@ def test_several_claims_at_once_and_no_stable_model_at_all(results):
     results(all_explosive)
     out = C.check()
     assert [c["holds"] for c in out["claims"]] == [False, False, False, False, True, False] and len(out["notices"]) == 6
-    assert out["notices"][1].startswith("None of the Swedish models with the policy rate are stable; when the text was written it was six.")
+    assert out["notices"][1].startswith("None of the Swedish models with the policy rate in the report's main tables are stable; when the text was written it was six.")
     assert "no signs to compare" in out["notices"][2] and "no such bands" in out["notices"][3]
     assert "In 24 of the 24" in out["notices"][5]
 
