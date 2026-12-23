@@ -513,3 +513,20 @@ Emil's instruction of that day: fix the open findings on text, documentation and
    - Without May and June 2020 fewer US confidence sets keep every model, and the caption gave the two speech models as the reason. Three of the five sets that then leave a model out leave out the main US FAVAR.
    - With `--partial` a frozen run could read another day's copy of a file that is missing, for example the Riksbank's event workbook. It now stops, as its description said.
    - The same agent then checked the 36 sentences that this had changed. 33 held and 3 were misleading, and these are corrected too. One of them said that a frozen run sees only the files of 22 December. That is not true of the speech scores in `data/scores`, which are in the repository and which the daily job goes on changing. The runner now says so when they are not the ones that the corrected results were computed with.
+
+### 2026-12-23: the revised interpretation paragraphs and a check of their claims
+
+Emil sent new versions of his 13 paragraphs on 23 December and asked for them to go in word for word. No model was estimated again and no result, setting or ledger row changed.
+
+1. **The paragraphs.** Before they went in, Claude compared every number and claim in them with the result files. Nothing contradicted them, and nothing was reworded. `docs/REWRITE_2.md`, the list that they answer, is now in `docs/archive/`. The results section no longer says that the readings are out of date. It says that they describe the estimates of 22 December 2026, and those of 23 December for the first-round runs.
+2. **Their numbers.** Result numbers in the paragraphs are now macros that the generator writes from the result files, 44 of them new. The report was built with the typed numbers and with the macros, and the text of the two PDFs is the same, word by word and in the same places. What describes the design stays typed: horizons, lags, sample years, levels of significance, the size of the shock and the number of comparisons.
+3. **The wording does not follow the numbers.** So `src/report/claims.py` compares the main claims with the results whenever the daily job writes the page data, which includes the run after a monthly estimation. The claims are:
+   - six Swedish models with the policy rate are stable (two of them, four lags and lags by AIC, are the same model);
+   - these models all show lower GDP, lower CPIF and a weaker krona at longer horizons, read here as from month 24 at the latest;
+   - their 90 per cent bands include zero at every horizon for GDP, CPIF and the krona, and in one paragraph also for industrial production;
+   - the Clark-West test favours the Swedish FAVAR in seven of eight comparisons, all but inflation one month ahead;
+   - none of the 24 preregistered tests of the speeches is below 10 per cent.
+4. **What happens if one no longer holds.** The dashboard says so, gives the new result and names the paragraphs. The update goes on and the job does not end with an error. The same goes for a claim that cannot be checked because a file is missing or damaged. The last two claims rest on the forecast comparison, which the daily job does not run again, so they can only change after a run by hand. Other statements in the paragraphs are not checked.
+5. **Tried out in a copy.** A made-up monthly update (revised data and one more month) went through from the estimation to the PDF and the tests. So did made-up results in which the claims are broken. There one test failed at first, because it took the sign of a US response for granted, and a failed test stops the job before its commit. That test is fixed.
+6. **Who did what.** README, the report and the portfolio card now also say that Claude checked the 13 paragraphs against the results and suggested corrections.
+7. **Merge.** Emil approved merging the corrections (pull request 13) once the tests on GitHub had passed.

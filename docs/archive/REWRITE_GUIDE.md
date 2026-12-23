@@ -2,7 +2,7 @@
 
 **Status, 20 December 2026: all 13 paragraphs are rewritten by Emil.** The markers are deleted and the report is rebuilt (`report/report.pdf`, copied to `site/report.pdf`). The notes below are kept as the record of what each paragraph had to claim and avoid; their file and line references are to the sources before the rewrite.
 
-**Update, 22 December 2026:** the numbers below are from before the corrections of that day. `docs/REWRITE_2.md` lists the sentences in the 13 paragraphs that the corrected results touch.
+**Update, 22 December 2026:** the numbers below are from before the corrections of that day. `REWRITE_2.md` in this folder lists the sentences in the 13 paragraphs that the corrected results touch.
 
 Thirteen paragraphs in the report were drafted by Claude. Each is marked `% DRAFT by Claude, Emil to rewrite` on the line above it. Rewrite them in your own words, delete the marker, rebuild with `make -C report` (it writes `report/report.pdf`), and copy `report/report.pdf` to `site/report.pdf`.
 

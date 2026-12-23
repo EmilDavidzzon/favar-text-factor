@@ -1,5 +1,7 @@
 # Sentences in your 13 paragraphs that the corrections touch
 
+**Status, 23 December 2026: closed.** Emil has rewritten the 13 paragraphs, and the new text is in the report. The quotes and line numbers below are those of the old one.
+
 The results were corrected on 22 December 2026 (decisions log of that day in `docs/SPEC.md`; Appendix "Corrections of 22 December 2026" in the report). On 23 December runs of the first round were added (C1), and the audit's findings that no correction touches were worked into the other texts. The wording of your 13 paragraphs was not edited, so some sentences now contradict the tables next to them. This file lists those sentences with the old number, the new number and the audit's finding number. It proposes no wording. Under most tables a line says what was checked and still holds. Until you have rewritten the paragraphs, `report/sections/results.tex:3` tells the reader that some of their statements describe the old results; delete its last two sentences afterwards.
 
 - **false**: the corrected tables contradict the sentence.

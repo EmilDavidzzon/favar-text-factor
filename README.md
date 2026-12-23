@@ -7,7 +7,7 @@ Factor-augmented VARs (FAVARs) for the United States and Sweden, in the style of
 
 ## Who did what
 
-Emil Fekete Davidsson chose the project, made the decisions recorded in the [decisions log](docs/SPEC.md) and wrote the 13 interpretation paragraphs of the report: one each in the abstract and the introduction, seven in the results, and four in the discussion and the conclusion. Claude, Anthropic's AI model, wrote the code, ran the analyses and drafted the remaining text, this page included. Some choices came up while Claude worked unattended. A written protocol settled those, and the log names the rule behind most of them. Claude also made nearly all the commits, so GitHub's list of contributors does not show who did what.
+Emil Fekete Davidsson chose the project, made the decisions recorded in the [decisions log](docs/SPEC.md) and wrote the 13 interpretation paragraphs of the report: one each in the abstract and the introduction, seven in the results, and four in the discussion and the conclusion. Claude, Anthropic's AI model, wrote the code, ran the analyses and drafted the remaining text, this page included. It also checked the 13 paragraphs against the results and suggested corrections. Some choices came up while Claude worked unattended. A written protocol settled those, and the log names the rule behind most of them. Nearly all the commits are Claude's, so GitHub's list of contributors does not show who did what.
 
 ## Headline results
 
@@ -80,7 +80,7 @@ How close will you get?
 
 The daily job (`.github/workflows/daily.yml`) runs a part of these steps and commits only what changed.
 
-- **Every day:** the downloads, the scores of new speeches and their comparison with the labels, the live ledger, and the tables, the report and the dashboard, built from the saved results.
+- **Every day:** the downloads, the scores of new speeches and their comparison with the labels, the live ledger, and the tables, the report and the dashboard, built from the saved results. The wording of the 13 interpretation paragraphs stays as it is, so `src.report.claims` compares their main claims with the results. If one no longer holds, the dashboard says so and names the paragraphs, and the update goes on.
 - **When a new FRED-MD vintage or a new month of Swedish consumer prices has arrived:** the US replication, the Swedish panel with its FAVARs, the stability rule and the local projections, and the FAVARs with speech factors. They are published together. If one of them fails, all of them stay as they were.
 - **Only by hand:** the tests of the scores against decisions and yields, the preregistered forecast comparison, the US extension, the one-step estimates, the runs before and after 2015, and the checks that the report marks as added after the results.
 - **Not part of a rerun:** `src.report.corrections` (the results before and after the corrections of 22 December), `src.models.check_first_step` and `src.models.compare_bbe_figure` (comparisons with the paper), `src.text.label_sample` and `src.text.agreement` (the second label sample, and human labels against Claude's), and `src.eval.live` (the live ledger, which the daily job runs).
