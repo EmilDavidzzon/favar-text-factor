@@ -1,7 +1,10 @@
 """What "How to reproduce" in README.md promises: stored forecasts are reused and the run says so, a US result can be
 computed on the FRED-MD vintage it came from, and the hashes behind each Swedish panel are kept (audit findings F2, F5, E2, E4)."""
+import hashlib
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -125,6 +128,34 @@ def test_the_record_of_a_panel_is_kept_and_never_overwritten(tmp_path):
 def test_the_newest_record_is_also_kept_under_its_day():
     newest = json.loads((G.RES / "sweden_panel_freeze.json").read_text())
     assert (G.RES / "sweden_panel_freezes" / f"{newest['fetched']}.json").exists()
+
+
+# ------------------------------------------------------------------------------ F5: running on the frozen files
+def test_a_partial_copy_of_the_frozen_files_runs_and_a_changed_file_does_not(tmp_path):
+    """tools/frozen.py in a small repository of its own: two files are listed, one of them is there."""
+    there = tmp_path / "data" / "raw" / "scb" / "2026-12-22" / "a.json"
+    for folder in (there.parent, tmp_path / "tools", tmp_path / "src"):
+        folder.mkdir(parents=True)
+    there.write_text("as frozen")
+    (tmp_path / "data" / "frozen_2026-12-22.sha256").write_text(
+        f"{hashlib.sha256(b'as frozen').hexdigest()}  raw/scb/2026-12-22/a.json\n{'0' * 64}  raw/bis/2026-12-22/speeches.zip\n")
+    (tmp_path / "tools" / "frozen.py").write_text((REPO / "tools" / "frozen.py").read_text())
+    (tmp_path / "src" / "model.py").write_text("import sys\n\n\ndef main():\n    print('ran with', sys.argv[1:])\n")
+    (tmp_path / "src" / "download.py").write_text("import socket\n\n\ndef main():\n    socket.create_connection(('127.0.0.1', 9))\n")
+
+    def run(*args):
+        r = subprocess.run([sys.executable, "tools/frozen.py", *args], cwd=tmp_path, capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    code, out = run("src.model")
+    assert code and "missing: raw/bis/2026-12-22/speeches.zip" in out and "ran with" not in out
+    code, out = run("--partial", "src.model", "--only", "us")
+    assert not code and "1 files, all hashes match, 1 missing" in out and "ran with ['--only', 'us']" in out
+    code, out = run("--partial", "src.download")          # what a module does when it does not find its file
+    assert code and "no network in a frozen run" in out
+    there.write_text("something else")
+    code, out = run("--partial", "src.model")
+    assert code and "changed: raw/scb/2026-12-22/a.json" in out and "ran with" not in out
 
 
 # ------------------------------------------------------------------------------ E2 and E4: sentences that lean on a count

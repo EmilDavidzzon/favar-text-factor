@@ -56,6 +56,12 @@ def test_figure_readings_cover_the_comparable_series():
             assert 0 <= a <= z <= 48, s
 
 
+def months_in(text: str) -> list[int]:
+    """"0, 2 to 4" as the months 0, 2, 3 and 4."""
+    parts = [] if text == "none" else [p.split(" to ") for p in text.split(", ")]
+    return [h for p in parts for h in range(int(p[0]), int(p[-1]) + 1)]
+
+
 def test_table_of_bands_uses_our_response_in_their_units(gen):
     meta = json.loads((G.RES / "us_bbe_meta.json").read_text())
     r2, irf = pd.read_csv(G.RES / "us_bbe_r2.csv"), pd.read_csv(G.RES / "us_bbe_irfs.csv")
@@ -65,8 +71,7 @@ def test_table_of_bands_uses_our_response_in_their_units(gen):
     minus = lambda s: s.replace(r"\ensuremath{-}", "-")      # noqa: E731
     assert float(minus(G.macros["usIpSd"])) == pytest.approx(x.point.min() * sd, abs=0.005)
     assert G.macros["usIpSdMonth"] == str(x.point.to_numpy().argmin())
-    months = [h for h, up in zip(x.horizon, x.upper) if up < 0]
-    assert G.macros["usIpBelow"] == f"{months[0]} to {months[-1]}" and len(months) == months[-1] - months[0] + 1
+    assert months_in(G.macros["usIpBelow"]) == [h for h, up in zip(x.horizon, x.upper) if up < 0]
     assert G.macros["bbeIpBelow"] == "2 to 23" and G.macros["bbeCpiBelow"] == "none"
     assert (gen / "tab_us_bands.tex").exists()
 
@@ -88,15 +93,37 @@ def test_counts_are_those_of_the_file(gen):
     assert printed("lpCover") == share(d["bands"]["mean"])
 
 
+def counts_from(changed: dict, tmp_path, monkeypatch) -> None:
+    res = tmp_path / "results"
+    res.mkdir()
+    (res / "disclosures.json").write_text(json.dumps(changed))
+    monkeypatch.setattr(G, "RES", res)
+    G.counts()
+
+
 def test_counts_stop_when_a_sentence_would_no_longer_be_true(gen, tmp_path, monkeypatch):
     d = json.loads((G.RES / "disclosures.json").read_text())
     d["speeches"]["no_match_labels"] = {"neutral": 46, "hawkish": 1}
-    res = tmp_path / "results"
-    res.mkdir()
-    (res / "disclosures.json").write_text(json.dumps(d))
-    monkeypatch.setattr(G, "RES", res)
     with pytest.raises(ValueError, match="neutral"):
-        G.counts()
+        counts_from(d, tmp_path, monkeypatch)
+
+
+def test_counts_stop_when_other_forecasting_models_explode(gen, tmp_path, monkeypatch):
+    """The appendix names, for May and June 2020, the targets for which each US model of the pair has a root above 1."""
+    d = json.loads((G.RES / "disclosures.json").read_text())
+    d["pair_roots"]["2020-06"]["inflation"]["FAVAR_97"] = 1.02
+    with pytest.raises(ValueError, match="explode"):
+        counts_from(d, tmp_path, monkeypatch)
+
+
+def test_new_speeches_without_a_tone_are_counted_and_do_not_stop_the_report(gen, tmp_path, monkeypatch):
+    """README tells readers to run the speech step with --no-finbert, which leaves speeches of recent days without a tone."""
+    G.counts()
+    assert G.macros["spNoTone"] == ""
+    d = json.loads((G.RES / "disclosures.json").read_text())
+    d["speeches"]["english_without_tone"] = 3
+    counts_from(d, tmp_path, monkeypatch)
+    assert "3 of the English ones" in G.macros["spNoTone"]
 
 
 # ---------------------------------------------------------------------------- when the models were estimated
@@ -140,7 +167,7 @@ def test_sentence_names_every_group_once_oldest_day_first():
 def test_every_model_script_records_its_day():
     """A script that writes model results without a note would leave an old date in the report."""
     scripts = {"us_replication": "run_us_bbe", "sweden_favar": "run_sweden_favar", "local_projections": "run_lp", "speech_favar": "run_text_favar",
-               "us_extension": "run_us_extension", "one_step": "run_gibbs", "sub_samples": "run_subsample", "first_round": "run_first_round"}
+               "us_extension": "run_us_extension", "one_step": "run_gibbs", "sub_samples": "run_subsample", "first_round": "run_first_round", "added": "run_added"}
     assert set(scripts) == set(estimated.PARTS)
     for part, script in scripts.items():
         src = (G.REPO / "src" / "models" / f"{script}.py").read_text()

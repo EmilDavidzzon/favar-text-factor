@@ -85,3 +85,13 @@ def test_bands_cover_better_in_a_long_sample():
     short, long = (D.covered(toy_model(T), 1, n)[[24, 48]].mean() / n for T, n in ((130, 25), (2500, 8)))
     assert short < long
     assert long > 0.75
+
+
+def test_root_is_counted_on_the_var_that_makes_the_forecast():
+    from src.eval import models as M
+    rng = np.random.default_rng(3)
+    X, x, R, txt = rng.standard_normal((120, 12)), rng.standard_normal(120), rng.standard_normal(120), rng.standard_normal(120)
+    for speech in (None, txt):
+        S, p = M.favar_states(x, X, R, txt=speech)
+        assert S.shape == (120, 5 if speech is None else 6)
+        assert M.favar_iterated(x, X, R, 6, "growth", txt=speech) == M.cumulate(M.var_forecast(S, p, 6)[:, 3], "growth")

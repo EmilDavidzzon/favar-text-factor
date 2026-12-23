@@ -35,7 +35,7 @@ robustness:
   - {name: foreign_alt, foreign_alt: true, note: "next euro area indicator candidate that passes the test"}
   - {name: closed, Kf: 0, no_foreign: true, note: "no foreign block (closed-economy BBE), for comparison"}
 
-# Two runs of the first round (18 December 2026) with the 2-year yield and a largest root below one. The robustness runs of 19 December
+# Two robustness runs of the first round (18 December 2026) with the 2-year yield and a largest root below one. The robustness runs of 19 December
 # use the policy rate and replaced them. Run again by src/models/run_first_round.py (decisions log, 2026-12-23, audit finding C1).
 # They were never candidates: the stability rule and the daily run do not see them.
 first_round:

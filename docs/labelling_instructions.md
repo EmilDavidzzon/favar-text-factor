@@ -1,6 +1,6 @@
 # Instructions for labelling speeches
 
-Used for the second run's labels (decisions log, 2026-12-19, tests of the text factor). The labeller sees a batch file with excerpts of central bank speeches and these instructions, nothing else: no scores, no earlier labels, no other files. Above each excerpt the batch file gives the bank, the date and the title of the speech, so the labeller knows who spoke and when. (This sentence was added on 23 December 2026. Until then this file, the decisions log and the report spoke of the excerpt alone.)
+Used for the second run's labels (decisions log, 2026-12-19, tests of the text factor). The labeller sees a batch file with excerpts of central bank speeches and these instructions, nothing else: no scores, no earlier labels, no other files. Above each excerpt the batch file gives the bank, the date and the title of the speech, so the labeller knows who spoke and when. The column `labeller` in `data/scores/validation_labels.csv` was filled in when the labels were made and still says "text excerpt only". (This sentence was added on 23 December 2026. Until then this file, the decisions log and the report spoke of the excerpt alone.)
 
 ## Task
 

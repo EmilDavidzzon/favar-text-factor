@@ -32,6 +32,7 @@ from src.models import run_sweden_favar as sw
 from src.models import run_us_extension as us
 from src.models.run_subsample import SPLITS
 from src.panel.sweden_panel import build_sweden_panel
+from src.report import estimated
 
 FILL = 3
 
@@ -156,6 +157,7 @@ def main(argv=None) -> None:
     meta_us = {**{f"{k}|as_reported": v for k, v in json.loads((sw.RESULTS / "us_extension_meta.json").read_text()).items()},
                **{f"{k}|fill3": v for k, v in meta_us.items()}}
     (sw.RESULTS / "added_us_extension_meta.json").write_text(json.dumps(meta_us, indent=2, default=str) + "\n")
+    estimated.note("added")
 
 
 if __name__ == "__main__":

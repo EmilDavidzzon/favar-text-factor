@@ -140,5 +140,57 @@
       "GVB_2Y"
     ],
     "name_then": "closed"
+  },
+  "first_round_speeches": {
+    "spec": "first_round_speeches",
+    "note": "text_favar run se_text_before",
+    "indicator": "GVB_2Y",
+    "T": 308,
+    "p": 6,
+    "state_names": [
+      "F*1",
+      "F*2",
+      "TEXT_ECB",
+      "EURIBOR_12M",
+      "F1",
+      "F2",
+      "F3",
+      "TEXT_RIKSBANK",
+      "GVB_2Y"
+    ],
+    "policy_shock_share": 0.7032,
+    "point_max_root": 0.9974,
+    "n_boot": 500,
+    "sample": [
+      "2001-02-01",
+      "2026-09-01"
+    ],
+    "seed": 20261218
+  },
+  "first_round_speeches_after": {
+    "spec": "first_round_speeches_after",
+    "note": "text_favar run se_text_after",
+    "indicator": "GVB_2Y",
+    "T": 308,
+    "p": 6,
+    "state_names": [
+      "F*1",
+      "F*2",
+      "EURIBOR_12M",
+      "TEXT_ECB",
+      "F1",
+      "F2",
+      "F3",
+      "GVB_2Y",
+      "TEXT_RIKSBANK"
+    ],
+    "policy_shock_share": 0.7069,
+    "point_max_root": 0.9974,
+    "n_boot": 500,
+    "sample": [
+      "2001-02-01",
+      "2026-09-01"
+    ],
+    "seed": 20261218
   }
 }

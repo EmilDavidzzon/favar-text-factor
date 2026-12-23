@@ -104,12 +104,17 @@ def _bic_lag(S: np.ndarray, max_lags: int) -> int:
     return p
 
 
-def favar_iterated(x: np.ndarray, X: np.ndarray, R: np.ndarray, h: int, kind: str, K: int = 3, max_lags: int = 6,
-                   txt: np.ndarray | None = None) -> float:
+def favar_states(x: np.ndarray, X: np.ndarray, R: np.ndarray, K: int = 3, max_lags: int = 6, txt: np.ndarray | None = None) -> tuple[np.ndarray, int]:
+    """The states of the forecasting VAR (factors, target, speech factor if there is one, policy indicator) and its lags by BIC."""
     F = pca(X, K).factors
     cols = [F, x[:, None]] + ([txt[:, None]] if txt is not None else []) + [R[:, None]]
     S = np.column_stack(cols)
-    p = _bic_lag(S, max_lags)
+    return S, _bic_lag(S, max_lags)
+
+
+def favar_iterated(x: np.ndarray, X: np.ndarray, R: np.ndarray, h: int, kind: str, K: int = 3, max_lags: int = 6,
+                   txt: np.ndarray | None = None) -> float:
+    S, p = favar_states(x, X, R, K, max_lags, txt)
     path = var_forecast(S, p, h)[:, K]
     return cumulate(path, kind)
 

@@ -2,6 +2,7 @@
 
     python tools/frozen.py --check
     python tools/frozen.py src.models.run_sweden_favar [arguments of the module]
+    python tools/frozen.py --partial src.models.run_sweden_favar      (with only a part of the files)
 
 The corrections of 22 December 2026 (docs/SPEC.md, decisions log of that day) were all computed from one
 set of files. The files are not in the repository; data/frozen_2026-12-22.sha256 holds their hashes, one
@@ -17,6 +18,10 @@ The script
   4. runs the module's main(), as python -m would.
 
 It changes nothing in the project's code, so old and new code can be run in the same way.
+
+With --partial files may be missing, but none may differ. A copy without the speeches and the zip files of old
+FRED-MD vintages is enough for the Swedish models, for example. A module that needs a missing file stops,
+because it cannot download it.
 """
 
 from __future__ import annotations
@@ -102,16 +107,20 @@ def block_network() -> None:
 
 
 def main() -> None:
-    bad = problems()
+    args = sys.argv[1:]
+    bad, note = problems(), ""
+    if args[:1] == ["--partial"]:
+        args, missing = args[1:], [b for b in bad if b.startswith("missing: ")]
+        bad, note = [b for b in bad if b not in missing], f", {len(missing)} missing"
     if bad:
         raise SystemExit("The files are not the frozen ones:\n  " + "\n  ".join(bad[:20]))
-    print(f"frozen inputs of {DAY}: {len(frozen_files())} files, all hashes match", flush=True)
-    if sys.argv[1:] in ([], ["--check"]):
+    print(f"frozen inputs of {DAY}: {len(frozen_files())} files, all hashes match{note}", flush=True)
+    if args in ([], ["--check"]):
         return
     sys.path.insert(0, str(REPO))
     set_date()
     block_network()
-    sys.argv = sys.argv[1:]
+    sys.argv = args
     importlib.import_module(sys.argv[0]).main()
 
 

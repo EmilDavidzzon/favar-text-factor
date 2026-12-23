@@ -105,6 +105,36 @@
     "share": 0.1264,
     "needed": 0.8
   },
+  "pair_roots": {
+    "2020-05": {
+      "ip": {
+        "FAVAR_97": 1.6624,
+        "FAVAR_TEXT_97": 0.999
+      },
+      "inflation": {
+        "FAVAR_97": 2.4827,
+        "FAVAR_TEXT_97": 2.4129
+      },
+      "unemployment": {
+        "FAVAR_97": 1.4779,
+        "FAVAR_TEXT_97": 0.9964
+      }
+    },
+    "2020-06": {
+      "ip": {
+        "FAVAR_97": 0.9766,
+        "FAVAR_TEXT_97": 0.9762
+      },
+      "inflation": {
+        "FAVAR_97": 0.9789,
+        "FAVAR_TEXT_97": 0.9798
+      },
+      "unemployment": {
+        "FAVAR_97": 1.194,
+        "FAVAR_TEXT_97": 1.1905
+      }
+    }
+  },
   "orders_as_fast": {
     "moved": [
       "AMDMNOx",

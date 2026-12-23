@@ -12,7 +12,8 @@ A4: how many horizons have a p-value below 0.05 in the Clark-West test (one-side
 Diebold-Mariano test with the HLN correction and the Giacomini-White test on rolling windows (both two-sided), by
 country, model and target. For the two-sided tests the count is split by which forecast was more accurate.
 
-The US speech pair (windows from 1997): both models explode at the origins May and June 2020. Their ratios and Clark-West
+The US speech pair (windows from 1997): at the origins May and June 2020 they explode, in May the one without speeches for
+every target and the one with speeches for inflation, in June both for unemployment. Their ratios and Clark-West
 p-values are given for all origins, without the first and without both, before 2020 and without the pandemic targets, and
 the US confidence sets are counted once more without the first and without both (decisions log, 2026-12-22, the entries
 on the origin that dominates the comparison and on the blind checks). With origins left out, the variance in the test
@@ -35,7 +36,7 @@ PANDEMIC = (pd.Period("2020-03", "M"), pd.Period("2021-06", "M"))
 LEVEL = 0.05
 TARGETS = ("ip", "inflation", "unemployment")
 PAIR = ("FAVAR_97", "FAVAR_TEXT_97")
-EXPLODES = ("2020-05", "2020-06")      # the origins at which both models of the pair explode
+EXPLODES = ("2020-05", "2020-06")      # the origins at which the models of the pair explode
 
 
 def touches_pandemic(last_month: pd.Series, h: int) -> pd.Series:

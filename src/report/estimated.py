@@ -17,7 +17,7 @@ FILE = Path(__file__).resolve().parents[2] / "reports" / "results" / "estimated.
 MONTHLY = {"us_replication": "the US replication", "sweden_favar": "the Swedish FAVARs", "local_projections": "the local projections",
            "speech_favar": "the models with speech factors"}
 BY_HAND = {"us_extension": "the US extension", "one_step": "the one-step estimates", "sub_samples": "the 2-year-yield runs before and after 2015",
-           "first_round": "the first-round runs of Table~\\ref{tab:firstround}"}
+           "first_round": "the first-round runs of Table~\\ref{tab:firstround}", "added": "the other FAVARs of Appendix~\\ref{app:added}"}
 PARTS = {**MONTHLY, **BY_HAND}
 
 

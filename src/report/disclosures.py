@@ -2,7 +2,7 @@
 
     python -m src.report.disclosures [--jobs 4]
 
-Added on 23 December 2026, after the results (decisions log of that day; audit findings A12, C6, C11, D3, D8, D10 and E2).
+Added on 23 December 2026, after the results (decisions log of that day; audit findings A11, A12, C6, C11, D3, D8, D10 and E2).
 It changes no result. It counts, in the inputs and in the stored scores:
 
   speeches   what the BIS items are, by their titles and descriptions, and the AUC of the hawkishness score on speeches
@@ -10,6 +10,7 @@ It changes no result. It counts, in the inputs and in the stored scores:
              BIS published in a later month, and the forecast origins whose factor changes with that; phrases counted twice
   vintages   how many FRED-MD vintages lose series because the current appendix gives them no group
   indicator  how often the policy rate moved in the window of the rule that chose the 2-year yield
+  pair_roots the largest roots of the US forecasting VARs with and without speeches at the two origins where they explode
   orders     how much the responses of the main US run change when orders and inventories are fast, as in BBE's appendix
   bands      how often the 90% bands of the local projections cover the true response in samples simulated from the
              main Swedish model
@@ -40,7 +41,7 @@ from src.models.favar import observation_loadings
 from src.models.local_projections import local_projection
 from src.models.open_favar import build_states, fit_block_var
 from src.models.run_lp import HORIZON, P_LAGS
-from src.models.var import simulate_var
+from src.models.var import fit_var, simulate_var
 from src.text import bis, score
 from src.text import run_text as R
 from src.text import validity as V
@@ -236,6 +237,22 @@ def indicator() -> dict:
             "share": round(moved / len(window), 4), "needed": rule["min_moving_share"]}
 
 
+def pair_roots() -> dict:
+    """Largest root of the US forecasting VARs on windows from 1997, without and with speeches, at the origins that src.eval.added leaves out."""
+    import yaml
+
+    from src.eval import models, run_forecasts
+    from src.eval.added import EXPLODES, PAIR
+    data, out = run_forecasts.UsData(yaml.safe_load(run_forecasts.PREREG.read_text())), {}
+    for origin in EXPLODES:
+        d = data.at(origin, "1997-01")
+        out[origin] = {target: {} for target in d["x"]}
+        for target, x in d["x"].items():
+            for name, txt in zip(PAIR, (None, d["txt"])):
+                out[origin][target][name] = round(fit_var(*models.favar_states(x, d["X"], d["R"], txt=txt)).companion_max_root(), 4)
+    return out
+
+
 def orders_as_fast(vintage: str | None = None) -> dict:
     """Largest change of the main US run's point estimates over the plotted series and 48 months when orders and
     inventories are fast. They are slow in every run of the project."""
@@ -320,11 +337,11 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     model = main_model()
     per_chunk = -(-a.samples // CHUNKS)
-    jobs = [(speeches, ()), (vintages, ()), (orders_as_fast, (a.vintage,))] + [(covered, (model, SEED + k, per_chunk)) for k in range(CHUNKS)]
+    jobs = [(speeches, ()), (vintages, ()), (pair_roots, ()), (orders_as_fast, (a.vintage,))] + [(covered, (model, SEED + k, per_chunk)) for k in range(CHUNKS)]
     with ProcessPoolExecutor(a.jobs) as ex:
-        texts, vint, orders, *counts = list(ex.map(_run, jobs))
+        texts, vint, roots, orders, *counts = list(ex.map(_run, jobs))
     res = {"files_of": dt.date.today().isoformat(), "seed": SEED, "speeches": texts, "vintages": vint, "indicator": indicator(),
-           "orders_as_fast": orders,
+           "pair_roots": roots, "orders_as_fast": orders,
            "bands": {**coverage(sum(counts), per_chunk * CHUNKS), "root": round(model["var"].companion_max_root(), 4)}}
     OUT.write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps(res, indent=1))

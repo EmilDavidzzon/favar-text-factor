@@ -77,7 +77,7 @@ def irfs() -> dict:
                    "lo": g.q05.round(4).tolist(), "hi": g.q95.round(4).tolist()})
     first = json.loads((RES / "sweden_favar_meta.json").read_text()).get("first_main_gvb2y", {})
     note = (significance(se[se.spec == "main"]) + f" The model was chosen by a rule (largest VAR root below 1; here {meta['point_max_root']}) that was written after the first main run, "
-            f"with the 2-year yield, had turned out explosive ({first.get('point_max_root')}). The report has the other runs, among them two with that yield that are stable and do have significant responses.")
+            f"with the 2-year yield, had turned out explosive (its root is {first.get('point_max_root')} with today's code). The report has the other runs, among them two with that yield that are stable and do have significant responses.")
     out["sweden"] = {"title": f"Sweden, {meta['sample'][0]} to {meta['sample'][1]}, 25 bp shock to the {ind_label}, euro area block",
                      "band": "90%", "variables": vs, "note": note}
     return out
@@ -94,7 +94,7 @@ def collection(s: pd.DataFrame) -> dict:
 
 def text_note(col: dict) -> str:
     note = ("Monthly mean of dictionary hawkishness in [-1, 1]; months without speeches carry the last value forward. "
-            "The BIS files press statements, interviews and hearings in parliament as speeches, and they are included. Source: BIS central bankers' speeches, from the BIS yearly bulk files")
+            "The BIS files press statements, interviews, hearings in parliament and a few articles as speeches, and they are included. Source: BIS central bankers' speeches, from the BIS yearly bulk files")
     if col["bulk_newest_publication"]:
         note += f" (newest speech in them published {col['bulk_newest_publication']})"
     if col["from_website"]:

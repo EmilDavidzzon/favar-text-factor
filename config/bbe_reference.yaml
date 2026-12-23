@@ -66,7 +66,7 @@ variables:
 # the PDF for the 14 series that are comparable with ours. Units: BBE's standard deviation units, not cumulated for
 # employment, as in the paper. Per series: the months in which the 90 per cent band lies below and above zero, the
 # lowest point of the response with its month, and the response after 48 months. A curve is a chain of points on the
-# drawing's own grid, so a value is known to within half a step of it (`step`), and the first and last month of a range
+# drawing's own grid, so a value is known to within one step of it (`step`), and the first and last month of a range
 # can be off by one or two where the band runs close to zero. The published Figure II has bands that are close to these but
 # not identical (decisions log, 19 December 2026); they were not read month by month.
 figure1:

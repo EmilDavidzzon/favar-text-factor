@@ -248,7 +248,7 @@ def sweden() -> None:
         at = int((pol.block == "Sweden").sum())
         pol = pd.concat([pol.iloc[:at], pd.DataFrame([rate]), pol.iloc[at:]], ignore_index=True)
         note = (f" The policy rate was not a candidate. It would have failed: its monthly average moved in {ind['moved']} of those {ind['months']} months. "
-                f"It became the indicator of the main model later, under the stability rule. Its row was computed on {estimated.day(x['files_of'])}.")
+                f"It became the indicator of the main model later, under the stability rule. Its row was computed from the files of {estimated.day(x['files_of'])}.")
     table(pol, GEN / "tab_policy_rule.tex", "Policy indicator test: coverage of 2001-02 to 2026-09 and share of months with a non-zero change in 2015-02 to 2022-04, with minimums of 95 and 80 per cent. The first candidate that passes is the indicator." + note,
           "tab:polrule", "lllllll", r"\scriptsize")
     figure_file(FIG / "sweden_favar_main.png", "sweden_favar_main.png", f"Sweden: responses to a 25 bp shock to {ind_label}, main run (selected under the stability rule).", "semain")
@@ -478,7 +478,7 @@ def forecasts() -> None:
             if name in ("tab_fc_rmse_sweden", "tab_fc_tests_sweden", "tab_fc_mcs", "tab_fc_text_pair", "tab_fc_rolling"):
                 cap += " " + target_units.VINTAGE_NOTE + (" " + target_units.OUTCOME_NOTE if name == "tab_fc_rmse_sweden" else "")
             if name in ("tab_fc_rmse_us_2005", "tab_fc_tests_us_2005", "tab_fc_text_pair", "tab_fc_mcs") and (RES / "added_fc_pair.csv").exists():
-                cap += (" Both US models on windows from 1997 explode at two origins, May and June 2020; " +
+                cap += (" The two US models on windows from 1997 explode at the origins May and June 2020; " +
                         {"tab_fc_rmse_us_2005": "Table~\\ref{tab:addfcpair} gives their ratios without them.",
                          "tab_fc_mcs": "without them \\addPairSets{} instead of \\addPairSetsAll{} of the \\addPairSetsN{} US sets keep every model."}.get(
                             name, "Table~\\ref{tab:addfcpairtests} gives the ratio of the two and the p-value without them."))
@@ -551,7 +551,7 @@ def corrections() -> None:
     head = r"quantity & finding & published & old code, frozen data & corrected \\"
     lines = [r"{\scriptsize\setlength{\tabcolsep}{3pt}", r"\newcolumntype{R}[1]{>{\raggedright\arraybackslash}p{#1}}",
              r"\begin{longtable}{R{5.3cm}R{1.35cm}R{2.75cm}R{2.75cm}R{2.75cm}}",
-             r"\caption{Numbers before and after the corrections of 22 December 2026. Published: the report as it stood before them. Old code, frozen data: the uncorrected code on the data files frozen that day, so its difference from the published numbers is the effect of revised data (in the one-step rows also of another processor, see the text). Corrected: the corrected code on the same files; bold where it differs from the old code. Finding: the corrections that touch the number.}\label{tab:corrections}\\",
+             r"\caption{Numbers before and after the corrections of 22 December 2026. Published: the report as it stood before them. Old code, frozen data: the uncorrected code on the data files frozen that day, so its difference from the published numbers is the effect of revised data (in the one-step rows also of another processor, see the text). Corrected: the corrected code on the same files; bold where it differs from the old code. Finding: the corrections that touch the number. " + target_units.VINTAGE_NOTE + r"}\label{tab:corrections}\\",
              r"\toprule", head, r"\midrule", r"\endfirsthead", r"\toprule", head, r"\midrule", r"\endhead"]
     for part, g in t.groupby("part", sort=False):
         lines.append(rf"\multicolumn{{5}}{{l}}{{\textit{{{tex_escape(part)}}}}} \\*")
@@ -775,8 +775,9 @@ def added() -> None:
         for k, v in {"addMayNo": f"{may['FAVAR_97']:,.0f}", "addMayWith": f"{may['FAVAR_TEXT_97']:,.0f}", "addJuneNo": f"{june['FAVAR_97']:.0f}", "addJuneWith": f"{june['FAVAR_TEXT_97']:.0f}",
                      "addPairLow": r3(ratio.min()), "addPairHigh": r3(ratio.max()), "addPairLowestP": f"{samples['all']['Clark-West p'].min():.4f}",
                      "addPairIpP": three([f"{samples[both]['Clark-West p'][k_]:.4f}" for k_ in ip]), "addPairIpRatio": three([r3(ratio[k_]) for k_ in ip]),
+                     **{"addPairTen" + g: (WORDS[n_] if n_ else "none") for g, n_ in ((g, int((samples[s_]["Clark-West p"] < 0.10).sum())) for g, s_ in (("All", "all"), ("Both", both), ("Before", "before 2020")))},
                      "addPairSets": sets[both]["keep_every_model"], "addPairSetsFirst": sets[first]["keep_every_model"], "addPairSetsAll": int(long.sum()), "addPairSetsN": sets["sets"]}.items():
-            mac(k, str(v).replace("-", "$-$"))
+            mac(k, str(v))
         # the same comparison with other solutions of the gap filling (src.eval.added_filling)
         t = pd.read_csv(RES / "added_fc_filling_tests.csv").set_index(["filling", "sample", "target", "h"])
         fills = pd.read_csv(RES / "added_fc_filling.csv", dtype={"origin": str}).sort_values(["origin", "fit"])
@@ -795,7 +796,7 @@ def added() -> None:
               "tab:addfcfilling", "lrrrrrrrrr", r"\scriptsize")
         gap = own - best.fit
         lowest = min(t["Clark-West p"][v].loc["all"].min() for v in ("the best fit", "the best of the others"))
-        if list(gap.index[gap > 0.01]) != ["2020-05", "2020-07", "2020-08"] or lowest < 0.05 or (other - own[more]).max() > 0.005 or list(more) != sorted(own.index)[:len(more)]:
+        if list(gap.index[gap > 0.01]) != ["2020-05", "2020-07", "2020-08"] or lowest < 0.05 or any(list(t["Clark-West p"][v].loc["all"].loc[lambda s_: s_ < 0.10].index) != [("unemployment", 1)] for v in ("the best fit", "the best of the others")) or (other - own[more]).max() > 0.005 or list(more) != sorted(own.index)[:len(more)]:
             raise ValueError("the appendix says something else about the solutions of the filling step or the tests with them")
         for k, v in {"addFillN": len(more), "addFillLast": month(more.max()), "addFillLooked": fills.origin.nunique(),
                      "addFillMayOwn": r3(own["2020-05"]), "addFillMayBest": r3(best.fit["2020-05"]),
@@ -804,7 +805,7 @@ def added() -> None:
                      "addFillLowestP": f"{lowest:.4f}",
                      "addFillInfOwn": f"{samples['all']['FAVAR_97'][('inflation', 12)]:,.0f}", "addFillInfBest": f"{t['FAVAR_97'][('the best fit', 'all', 'inflation', 12)]:.1f}",
                      "addFillMayInf": f"{best['FAVAR_97 inflation 12']['2020-05']:,.0f}", "addFillMayUn": f"{best['FAVAR_97 unemployment 12']['2020-05']:,.0f}"}.items():
-            mac(k, str(v).replace("-", "$-$"))
+            mac(k, str(v))
         n = pd.read_csv(RES / "added_fc_test_counts.csv")
         own_tests = n[(n.country == "sweden") & (n.model == "FAVAR") & n.target.isin(["inflation", "unemployment"])]
         mac("addCwSe", WORDS[int(own_tests.CW.sum())]); mac("addDmSe", WORDS[int(own_tests["DM better"].sum())])
@@ -816,12 +817,12 @@ def added() -> None:
                          "Giacomini-White: better": cell("GW better"), "worse ": cell("GW worse")})
         table(pd.DataFrame(rows), GEN / "tab_added_fc_counts.tex",
               "How often each forecast test rejects at 5 per cent: number of horizons (of 4) for industrial production, inflation and unemployment, in that order. Clark-West: one-sided, against the autoregression, only for the models preregistered as nested pairs with it. "
-              "Diebold-Mariano (with the Harvey-Leybourne-Newbold correction) and Giacomini-White (rolling windows, linear models) are two-sided, so their counts are split by which forecast had the lower error.",
+              "Diebold-Mariano (with the Harvey-Leybourne-Newbold correction) and Giacomini-White (rolling windows, linear models) are two-sided, so their counts are split by which forecast had the lower error. " + target_units.VINTAGE_NOTE,
               "tab:addfccounts", "lllllll", r"\scriptsize")
 
 
 def first_round() -> None:
-    """The two stable runs of 18 December 2026 with the 2-year yield, then and with the corrected code (audit finding C1)."""
+    """The runs of 18 December 2026 with the 2-year yield and a root below one, then and with the corrected code (audit finding C1)."""
     if not (RES / "first_round_irf.csv").exists():
         return
     then, now = (json.loads((RES / f"first_round{k}_meta.json").read_text()) for k in ("_2026-12-18", ""))
@@ -835,15 +836,17 @@ def first_round() -> None:
         return "; ".join(f"{side}, {month_ranges(h)}" for side, h in sides.items() if h) or "includes 0", sum(map(len, sides.values()))
 
     meta = lambda run, v: then[run] if v == "then" else now[f"{run}|{v}"]      # noqa: E731
+    share = lambda m: f"{m['draws_max_root_above_1']:.2f}" if "draws_max_root_above_1" in m else "not kept"      # noqa: E731
     lines = [r"\begin{table}[H]", r"\centering", r"\scriptsize\setlength{\tabcolsep}{3pt}", r"\begin{adjustbox}{max width=\linewidth}", r"\begin{tabular}{lrrlrrlrrll}", r"\toprule",
              r" & \multicolumn{3}{c}{18 December} & \multicolumn{3}{c}{corrected} & \multicolumn{3}{c}{corrected, three filling factors} & restricted bootstrap \\",
              r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-11}", "response" + r" & 12m & 24m & band" * 3 + r" & band \\"]
-    for run, lab in (("first_round_p2", "2 lags, with the euro area block"), ("first_round_closed", "6 lags, without the euro area block")):
+    for run, lab in (("first_round_p2", "2 lags, with the euro area block"), ("first_round_closed", "6 lags, without the euro area block"),
+                     ("first_round_speeches", "6 lags, with the euro area block and speeches")):
         versions = [v for v in ("then", "corrected", "fill3", "restricted") if v == "then" or f"{run}|{v}" in now]
         lines += [r"\midrule", rf"\multicolumn{{11}}{{l}}{{\textit{{{lab}}}}} \\"]
         cells = [f"{meta(run, v)['point_max_root']:.4f}" for v in versions[:3]]
         lines.append("largest root" + "".join(rf" & \multicolumn{{3}}{{l}}{{{c}}}" for c in cells) + (f" & {meta(run, 'restricted')['point_max_root']:.4f}" if len(versions) > 3 else " & ") + r" \\")
-        cells = [f"{meta(run, v)['draws_max_root_above_1']:.2f}" for v in versions]
+        cells = [share(meta(run, v)) for v in versions]
         lines.append(r"draws with root $\geq 1$" + "".join(rf" & \multicolumn{{3}}{{l}}{{{c}}}" for c in cells[:3]) + f" & {cells[3] if len(cells) > 3 else ''}" + r" \\")
         for sid, name in (("GDP_IND", "GDP"), ("IP_BD", "industrial production"), ("CPIF", "CPIF"), ("KIX", "KIX"), ("FX_EUR", "SEK per EUR"), ("LFS_UNEMP_RATE", "unemployment")):
             row = [name]
@@ -851,15 +854,25 @@ def first_round() -> None:
                 row += [f"{x.point[(run, v, sid, 12)]:+.2f}", f"{x.point[(run, v, sid, 24)]:+.2f}", months(run, v, sid)[0]]
             lines.append(" & ".join(row + [months(run, "restricted", sid)[0] if len(versions) > 3 else ""]) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}",
-              r"\caption{First-round runs: the two Swedish FAVARs with the 2-year yield that had a largest root below one on 18 December 2026, before the stability rule was written. As computed then, with the corrected code on the data frozen on 22 December, and the same with three factors in the gap filling. "
-              r"Response to a 25 basis point rise in the 2-year yield, per cent (unemployment: percentage points), and the months in which the 90\% band lies below or above zero. The restricted bootstrap changes only the bands and exists only with the euro area block.}",
+              r"\caption{First-round runs: the Swedish FAVARs with the 2-year yield that had a largest root below one on the full sample on 18 December 2026, before the stability rule was written. As computed then, with the corrected code on the data frozen on 22 December, and the same with three factors in the gap filling. "
+              r"Response to a 25 basis point rise in the 2-year yield, per cent (unemployment: percentage points), and the months in which the 90\% band lies below or above zero. The restricted bootstrap changes only the bands and was used for the first run alone. "
+              r"In the run with speeches the scores enter just before the policy indicators. With the scores after them the roots are the same.}",
               r"\label{tab:firstround}", r"\end{table}"]
     (GEN / "tab_first_round.tex").write_text("\n".join(lines) + "\n")
     mac("frTwoRoot", f"{now['first_round_p2|corrected']['point_max_root']:.4f}")
     mac("frClosedRoot", f"{now['first_round_closed|corrected']['point_max_root']:.4f}")
     mac("frTwoExpl", f"{100 * now['first_round_p2|corrected']['draws_max_root_above_1']:.0f} per cent")
     for tag, h in (("Year", 12), ("TwoYears", 24)):
-        mac("frTwoKix" + tag, f"{x.point[('first_round_p2', 'corrected', 'KIX', h)]:+.2f}".replace("-", "$-$"))
+        mac("frTwoKix" + tag, f"{x.point[('first_round_p2', 'corrected', 'KIX', h)]:+.2f}")
+    sp = "first_round_speeches"
+    for tag, v in (("Then", "then"), ("", "corrected"), ("Three", "fill3")):
+        mac("frSpeechRoot" + tag, f"{meta(sp, v)['point_max_root']:.4f}")
+        mac("frSpeechKixN" + tag, months(sp, v, "KIX")[1])
+    mac("frSpeechExpl", f"{100 * meta(sp, 'corrected')['draws_max_root_above_1']:.0f} per cent")
+    for tag, h in (("Year", 12), ("TwoYears", 24)):
+        mac("frSpeechKix" + tag, f"{x.point[(sp, 'corrected', 'KIX', h)]:+.2f}")
+    if meta(sp, "corrected")["point_max_root"] < 1 or meta(sp, "fill3")["point_max_root"] >= 1 or any(not months(sp, v, "KIX")[0].startswith("below") for v in ("then", "corrected", "fill3")):
+        raise ValueError("the text says something else about the root of the first-round run with speeches or about its krona response")
     n = {months("first_round_p2", v, "KIX") for v in ("then", "corrected", "fill3", "restricted")}
     m = {months("first_round_closed", v, s) for v in ("then", "corrected", "fill3") for s in ("GDP_IND", "IP_BD")}
     if len(n) != 1 or len(m) != 1 or not next(iter(n))[0].startswith("below") or not next(iter(m))[0].startswith("above"):
@@ -899,8 +912,12 @@ def counts() -> None:
     mac("spPressMonths", pct(s["ecb_months_with_press_conference"]))
     # what the scores rest on (D3, D10)
     mac("spEnglish", f"{s['english']:,}"); mac("spNoConcept", s["english_without_concept_sentence"]); mac("spNoMatchShare", pct(s["no_match"] / s["in_monthly_means"]))
-    if set(s["no_match_labels"]) != {"neutral"} or s["english_without_tone"]:
-        raise ValueError("the texts say that every labelled speech without a match has the label neutral and that every English item has a tone")
+    mac("spNoTone", f"; {s['english_without_tone']:,} of the English ones are new and have no tone yet" if s["english_without_tone"] else "")
+    if set(s["no_match_labels"]) != {"neutral"}:
+        raise ValueError("the texts say that every labelled speech without a match has the label neutral")
+    exploding = {(o, tg, m) for o, x in d["pair_roots"].items() for tg, y in x.items() for m, root in y.items() if root >= 1}
+    if exploding != {("2020-05", tg, "FAVAR_97") for tg in ("ip", "inflation", "unemployment")} | {("2020-05", "inflation", "FAVAR_TEXT_97"), ("2020-06", "unemployment", "FAVAR_97"), ("2020-06", "unemployment", "FAVAR_TEXT_97")}:
+        raise ValueError("the appendix names other US forecasting models that explode in May and June 2020 than the ones that do")
     mac("spFull", f"{s['score_of_one']:,}")
     mac("spLater", pct(s["published_in_a_later_month"]))
     for c, tag in (("sweden", "Se"), ("us", "Us")):
