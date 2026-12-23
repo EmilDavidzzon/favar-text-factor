@@ -2,7 +2,7 @@
 
 Factor-augmented VARs (FAVARs) for the United States and Sweden, in the style of Bernanke, Boivin and Eliasz, extended with monthly factors built from central bank speeches. A FAVAR sums up a large set of monthly series in a few factors and models them together with the policy rate. The US model replicates Bernanke, Boivin and Eliasz (QJE 2005) on current FRED-MD data. The Swedish model has 99 monthly series from 2001 to 2026 and a block of euro area variables that Swedish shocks do not affect. Speeches by the Riksbank, the ECB and the Federal Reserve are scored for hawkishness and tone and tested against policy decisions, yields and labels, and the hawkishness score is added to the FAVARs. A preregistered out-of-sample comparison sets a small forecasting FAVAR against an autoregression, a diffusion index model, a Bayesian VAR and three machine learning models.
 
-- Report (PDF, draft): [report/report.pdf](report/report.pdf)
+- Report (PDF): [report/report.pdf](report/report.pdf)
 - Dashboard: https://emildavidzzon.github.io/favar-text-factor/
 
 ## Who did what
