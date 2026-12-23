@@ -24,7 +24,7 @@ def job(tmp_path, monkeypatch):
             if name in failing:
                 raise RuntimeError(f"{name} is down\nsecond line")
         return fn
-    for name in ("fetch_all", "text", "ledger", "monthly", "report", "pdf"):
+    for name in ("fetch_us", "fetch_sweden", "fetch_euro_area", "text", "ledger", "monthly", "report", "pdf"):
         monkeypatch.setattr(daily, name, make(name), raising=False)
     monkeypatch.setattr(daily, "STATUS", tmp_path / "site" / "data" / "status.json")
     monkeypatch.setattr(daily, "LOG", tmp_path / "run_log.md")
@@ -95,6 +95,14 @@ def notices(status, now):
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
+def test_the_page_has_plain_words_for_every_step():
+    from src.automation import daily
+    for s in daily.STEPS:
+        (n,) = notices({"run_at": "2026-12-19T11:39Z", "steps": {s: {"ok": False}}}, "2026-12-20T11:39Z")
+        assert "_" not in n and (s == "text") <= ("speeches" in n) and f"for: {s}." not in n
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
 def test_the_page_says_when_the_last_update_is_over_two_days_old():
     ok = {"run_at": "2026-12-19T11:39Z", "steps": {"fetch": {"ok": True}, "text": {"ok": True}}}
     assert notices(ok, "2026-12-20T14:00Z") == [] and notices(ok, "2026-12-21T11:39Z") == []
@@ -102,8 +110,8 @@ def test_the_page_says_when_the_last_update_is_over_two_days_old():
     assert "2026-12-19" in n and "2 days ago" in n
     (n,) = notices(ok, "2027-07-01T00:00Z")
     assert "193 days ago" in n
-    bad = {"run_at": "2026-12-19T11:39Z", "steps": {"fetch": {"ok": False}, "text": {"ok": True}, "pdf": {"ok": False}}}
+    bad = {"run_at": "2026-12-19T11:39Z", "steps": {"fetch_us": {"ok": False}, "text": {"ok": True}, "pdf": {"ok": False}}}
     (n,) = notices(bad, "2026-12-20T11:39Z")
-    assert "fetch, pdf" in n
+    assert "failed for: US data, report PDF." in n
     assert len(notices(bad, "2026-12-24T11:39Z")) == 2
     assert notices(None, "2026-12-24T11:39Z") == []

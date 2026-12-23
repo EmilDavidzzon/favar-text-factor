@@ -100,14 +100,14 @@ def test_counts_of_the_three_tests(tmp_path, monkeypatch):
     assert c.loc["RF", ["DM better", "DM worse"]].tolist() == [0, 4] and pd.isna(c.loc["RF", "CW"]) and pd.isna(c.loc["RF", "GW better"])
 
 
-def test_the_leaderboards_date_is_that_of_its_newest_part(tmp_path, monkeypatch):
-    """It has the tables of the evaluation and the live ledger; it used to show the date of the ledger only."""
+def test_the_leaderboard_shows_the_date_of_each_of_its_parts(tmp_path, monkeypatch):
+    """The tables of the evaluation and the live ledger; it used to show one date for both."""
     import json
     from src.report import site_data
     (tmp_path / "live").mkdir()
     monkeypatch.setattr(site_data, "REPO", tmp_path)
     monkeypatch.setattr(site_data, "RES", tmp_path)
     (tmp_path / "live" / "forecasts.csv").write_text("country,written_at\nsweden,2026-12-19T14:11:08Z\nus,2026-12-18T14:11:08Z\n")
-    for evaluated, shown in (("2026-12-22", "2026-12-22"), ("2026-12-01", "2026-12-19"), (None, "2026-12-19")):
+    for evaluated, shown in (("2026-12-22", "22 December 2026"), ("2026-12-01", "1 December 2026"), (None, "an unknown date")):
         (tmp_path / "forecast_summary.json").write_text(json.dumps({"evaluated": evaluated} if evaluated else {}))
-        assert site_data.leaderboard_date() == shown
+        assert site_data.leaderboard_dates() == {"leaderboard": shown, "ledger": "19 December 2026"}
