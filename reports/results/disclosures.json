@@ -1,0 +1,132 @@
+{
+  "files_of": "2026-12-22",
+  "seed": 20261223,
+  "speeches": {
+    "items": {
+      "riksbank": 523,
+      "ecb": 2729,
+      "fed": 2525
+    },
+    "kinds": {
+      "riksbank": {
+        "press conference": 0,
+        "interview": 0,
+        "hearing": 41,
+        "article": 1,
+        "speech": 481
+      },
+      "ecb": {
+        "press conference": 281,
+        "interview": 295,
+        "hearing": 218,
+        "article": 15,
+        "speech": 1920
+      },
+      "fed": {
+        "press conference": 24,
+        "interview": 0,
+        "hearing": 272,
+        "article": 0,
+        "speech": 2229
+      }
+    },
+    "ecb_months_with_press_conference": 0.724,
+    "auc_all": {
+      "riksbank": 0.752,
+      "ecb": 0.854,
+      "fed": 0.605
+    },
+    "auc_speeches_only": {
+      "riksbank": 0.743,
+      "ecb": 0.786,
+      "fed": 0.559
+    },
+    "auc_without_as_many_at_random": {
+      "riksbank": {
+        "mean": 0.751,
+        "p05": 0.72
+      },
+      "ecb": {
+        "mean": 0.82,
+        "p05": 0.769
+      },
+      "fed": {
+        "mean": 0.605,
+        "p05": 0.567
+      }
+    },
+    "auc_with_a_match": {
+      "riksbank": 0.761,
+      "ecb": 0.843,
+      "fed": 0.614
+    },
+    "english": 5774,
+    "not_english": 3,
+    "english_without_concept_sentence": 239,
+    "english_without_tone": 0,
+    "in_monthly_means": 5770,
+    "no_match": 1161,
+    "no_match_labels": {
+      "neutral": 47
+    },
+    "score_of_one": 1100,
+    "score_of_one_on_one_match": 553,
+    "published_in_a_later_month": 0.138,
+    "origins_whose_factor_changes": {
+      "sweden": {
+        "origins": 165,
+        "changed": 22
+      },
+      "us": {
+        "origins": 263,
+        "changed": 13
+      }
+    },
+    "phrases_counted_twice": 1148,
+    "correlation_when_counted_once": 0.9991
+  },
+  "vintages": {
+    "vintages": 323,
+    "with_series_left_out": 263,
+    "most_left_out": 17,
+    "last_with_series_left_out": "2021-11"
+  },
+  "indicator": {
+    "candidate": "POLICY_RATE",
+    "first_obs": "1994-06",
+    "last_obs": "2026-11",
+    "coverage": 1.0,
+    "window": [
+      "2015-02",
+      "2022-04"
+    ],
+    "months": 87,
+    "moved": 11,
+    "share": 0.1264,
+    "needed": 0.8
+  },
+  "bands": {
+    "samples": 400,
+    "nominal": 0.9,
+    "mean": 0.742,
+    "at_12": 0.782,
+    "at_48": 0.646,
+    "mean_by_series": {
+      "GDP_IND": 0.71,
+      "IP_BD": 0.74,
+      "LFS_UNEMP_RATE": 0.817,
+      "CPIF": 0.724,
+      "KIX": 0.73,
+      "HOUSE_PRICE": 0.731
+    },
+    "at_48_by_series": {
+      "GDP_IND": 0.58,
+      "IP_BD": 0.67,
+      "LFS_UNEMP_RATE": 0.762,
+      "CPIF": 0.598,
+      "KIX": 0.632,
+      "HOUSE_PRICE": 0.635
+    },
+    "root": 0.9804
+  }
+}
