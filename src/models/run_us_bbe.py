@@ -15,6 +15,7 @@ Usage: python -m src.models.run_us_bbe
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import warnings
@@ -343,13 +344,29 @@ def write_summary(meta: dict, irfs: pd.DataFrame, grid: pd.DataFrame, r2: pd.Dat
     path.write_text("\n".join(L) + "\n")
 
 
-def main() -> None:
+def check_series(columns, last: Path = RESULTS / "us_bbe_meta.json") -> None:
+    """Stop if the FRED-MD file has lost, or renamed, a series that the last run had. The panel would shrink without a word."""
+    if not last.exists():
+        return
+    had = {s for p in json.loads(last.read_text())["panels"].values() for k in ("slow_series", "fast_series", "dropped") for s in p[k]}
+    gone = sorted(had - set(columns))
+    if gone:
+        raise ValueError(f"series that the last run had are not in the FRED-MD file (dropped or renamed at the source): {', '.join(gone)}. "
+                         "To go on without them, run src.models.run_us_bbe with --vintage and the month of the file; the series it uses are the ones asked for from then on.")
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    fred_md.add_vintage_option(ap)
+    vintage = ap.parse_args(argv).vintage
     warnings.simplefilter("ignore", RuntimeWarning)
     cfg = yaml.safe_load(CONFIG.read_text())
     ref = yaml.safe_load(BBE_REFERENCE.read_text())
-    data, tcodes = fred_md.load_current()
+    data, tcodes = fred_md.load_current(vintage=vintage)
+    if vintage is None:
+        check_series(data.columns)
     appendix = fred_md.match_appendix(data.columns, fred_md.load_appendix())
-    cur = fred_md.latest_current_path()
+    cur = fred_md.list_vintages()[vintage][0] if vintage else fred_md.latest_current_path()
     RESULTS.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
 

@@ -1,8 +1,8 @@
-"""Backlog: sub-sample stability of the Swedish responses, before and after 2015.
+"""The Swedish responses before and after 2015.
 
     python -m src.models.run_subsample
 
-Same specification as the main Swedish run (RUNBOOK section 5), estimated separately on
+The specification of the first main Swedish run (2-year yield, 6 lags), estimated separately on
 2001-02 to 2014-12 and 2015-01 to 2026-09. Split at January 2015; the policy rate went below zero in February 2015.
 Short samples: 6 lags with 7 states leave about 90 to 120 degrees of freedom per equation.
 """

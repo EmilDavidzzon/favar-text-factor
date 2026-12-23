@@ -114,7 +114,7 @@ Series flagged for residual seasonality after adjustment:
 | 2020-01 to 2021-12 | 24 | 2 | 0.044 | 0.07 | 0.049 | 0.85 | 0.01 | -0.31 |
 | 2022-01 onwards | 59 | 30 | 0.194 | 0.175 | 0.201 | 0.63 | 0.23 | -0.11 |
 
-## Policy indicator rule (RUNBOOK section 5)
+## Policy indicator rule
 
 | candidate | first_obs | last_obs | coverage | moving share 2015-02 to 2022-04 | passes | chosen |
 |---|---|---|---|---|---|---|

@@ -4,12 +4,14 @@
     python -m src.automation.daily --verdict
 
 Steps, each isolated so that one failure keeps the last good data of the others:
-  1. fetch: FRED-MD (current and new vintages), SCB, Riksbank, Eurostat, ECB
+  1. fetch_us, fetch_sweden, fetch_euro_area: FRED-MD (current and new vintages); Statistics Sweden, Riksbank,
+     Eurostat, ECB and FRED for the Swedish panel; Eurostat and ECB for the euro area panel
   2. text: BIS speeches (the yearly bulk files, plus the BIS website for speeches published since the
      newest one in them, src/text/bis_listing.py), scored with the frozen pipeline; rebuild the monthly factors
   3. ledger: live forecasts at a new monthly origin, scores for outcomes that arrived
-  4. monthly (only when a new FRED-MD vintage or a new Swedish month arrived): panels and FAVARs
-  5. report: generated tables and figures, site data
+  4. monthly (only when a new FRED-MD vintage or a new Swedish month arrived): panels and FAVARs of both countries,
+     published together or not at all: if one model fails, every result stays as it was
+  5. report: generated tables and figures, site data; also whole or not at all
   6. pdf: the report itself; needs LaTeX, which the workflow installs before this script
 Every run appends one line to reports/run_log.md and writes site/data/status.json. A failed step does not
 fail the script, so the workflow commits what worked; its last step is --verdict, which reads status.json
@@ -23,13 +25,16 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 import traceback
+from contextlib import contextmanager
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 STATE = REPO / "live" / "state.json"
 LOG = REPO / "reports" / "run_log.md"
 STATUS = REPO / "site" / "data" / "status.json"
+STEPS = ("fetch_us", "fetch_sweden", "fetch_euro_area", "text", "ledger", "monthly", "report", "pdf")   # functions below
 
 
 def step(name: str, fn, status: dict) -> bool:
@@ -44,10 +49,39 @@ def step(name: str, fn, status: dict) -> bool:
         return False
 
 
-def fetch_all() -> None:
-    from src.fetch import euro_area, fred_md, sweden
+@contextmanager
+def all_or_nothing(*places: Path):
+    """What the block writes in these files and folders stays only if the block gets to its end (audit finding G6)."""
+    def files(p: Path) -> list[Path]:
+        return [p] if p.is_file() else [f for f in p.rglob("*") if f.is_file()]
+    with tempfile.TemporaryDirectory() as tmp:
+        before = {f: Path(tmp) / str(i) for i, f in enumerate(f for p in places for f in files(p))}
+        for f, copy in before.items():
+            shutil.copy2(f, copy)
+        try:
+            yield
+        except BaseException:
+            for f in [f for p in places for f in files(p)]:
+                if f not in before:
+                    f.unlink()
+            for f, copy in before.items():
+                f.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(copy, f)
+            raise
+
+
+def fetch_us() -> None:
+    from src.fetch import fred_md
     fred_md.main([])
+
+
+def fetch_sweden() -> None:
+    from src.fetch import sweden
     sweden.main()
+
+
+def fetch_euro_area() -> None:
+    from src.fetch import euro_area
     euro_area.main()
 
 
@@ -77,19 +111,21 @@ def monthly() -> None:
         return
     from src.models import run_lp, run_sweden_favar, run_text_favar, run_us_bbe
     from src.panel import run_sweden_panel
-    run_sweden_panel.main()
-    run_us_bbe.main()
-    run_sweden_favar.main([])   # re-applies the stability rule (decisions log, 2026-12-19)
-    run_lp.main()
-    run_text_favar.main()
-    STATE.parent.mkdir(exist_ok=True)
-    STATE.write_text(json.dumps({"marks": new, "updated": dt.date.today().isoformat()}, indent=1) + "\n")
+    with all_or_nothing(REPO / "reports", STATE):
+        run_sweden_panel.main()
+        run_us_bbe.main([])
+        run_sweden_favar.main([])   # re-applies the stability rule (decisions log, 2026-12-19)
+        run_lp.main()
+        run_text_favar.main([])
+        STATE.parent.mkdir(exist_ok=True)
+        STATE.write_text(json.dumps({"marks": new, "updated": dt.date.today().isoformat()}, indent=1) + "\n")
 
 
 def report() -> None:
     from src.report import generate, site_data
-    generate.main()
-    site_data.main()
+    with all_or_nothing(REPO / "report" / "generated", REPO / "site" / "data"):
+        generate.main()
+        site_data.main()
 
 
 def pdf() -> None:
@@ -112,12 +148,10 @@ def main(argv: list[str] | None = None) -> None:
             sys.exit(code)
         return
     status = {"run_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "steps": {}}
-    if STATUS.exists():
-        status["last_success"] = json.loads(STATUS.read_text()).get("last_success", {})
-    else:
-        status["last_success"] = {}
-    for name, fn in (("fetch", fetch_all), ("text", text), ("ledger", ledger), ("monthly", monthly), ("report", report), ("pdf", pdf)):
-        if step(name, fn, status):
+    old = json.loads(STATUS.read_text()).get("last_success", {}) if STATUS.exists() else {}
+    status["last_success"] = {name: at for name, at in old.items() if name in STEPS}
+    for name in STEPS:
+        if step(name, globals()[name], status):
             status["last_success"][name] = status["steps"][name]["at"]
     STATUS.parent.mkdir(parents=True, exist_ok=True)
     STATUS.write_text(json.dumps(status, indent=1) + "\n")

@@ -2,7 +2,7 @@
 
     python -m src.report.disclosures [--jobs 4]
 
-Added on 23 December 2026, after the results (decisions log of that day; audit findings A12, C6, C11, D3, D8 and D10).
+Added on 23 December 2026, after the results (decisions log of that day; audit findings A12, C6, C11, D3, D8, D10 and E2).
 It changes no result. It counts, in the inputs and in the stored scores:
 
   speeches   what the BIS items are, by their titles and descriptions, and the AUC of the hawkishness score on speeches
@@ -10,6 +10,7 @@ It changes no result. It counts, in the inputs and in the stored scores:
              BIS published in a later month, and the forecast origins whose factor changes with that; phrases counted twice
   vintages   how many FRED-MD vintages lose series because the current appendix gives them no group
   indicator  how often the policy rate moved in the window of the rule that chose the 2-year yield
+  orders     how much the responses of the main US run change when orders and inventories are fast, as in BBE's appendix
   bands      how often the 90% bands of the local projections cover the true response in samples simulated from the
              main Swedish model
 
@@ -20,6 +21,7 @@ on 22 December 2026 (python tools/frozen.py src.report.disclosures).
 from __future__ import annotations
 
 import argparse
+import copy
 import datetime as dt
 import html
 import json
@@ -32,6 +34,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from src.fetch.fred_md import add_vintage_option
 from src.models import run_sweden_favar as sw
 from src.models.favar import observation_loadings
 from src.models.local_projections import local_projection
@@ -47,6 +50,7 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "reports" / "results" / "disclosures.json"
 BANKS = V.INSTITUTIONS
 SEED, SAMPLES, CHUNKS = 20261223, 400, 20
+ORDERS = ("AMDMNOx", "AMDMUOx", "BUSINVx", "ISRATIOx")      # the orders and inventories of FRED-MD that are in the US panel
 BAND_SERIES = ("GDP_IND", "IP_BD", "LFS_UNEMP_RATE", "CPIF", "KIX", "HOUSE_PRICE")     # the panels of the local projection figure
 
 # What an item is, from "title | description" in lower case. The first pattern that matches decides; the rest are speeches.
@@ -232,6 +236,32 @@ def indicator() -> dict:
             "share": round(moved / len(window), 4), "needed": rule["min_moving_share"]}
 
 
+def orders_as_fast(vintage: str | None = None) -> dict:
+    """Largest change of the main US run's point estimates over the plotted series and 48 months when orders and
+    inventories are fast. They are slow in every run of the project."""
+    import yaml
+
+    from src.fetch import fred_md
+    from src.models import run_us_bbe as us
+    cfg, ref = yaml.safe_load(us.CONFIG.read_text()), yaml.safe_load(us.BBE_REFERENCE.read_text())
+    data, tcodes = fred_md.load_current(vintage=vintage)
+    appendix = fred_md.match_appendix(data.columns, fred_md.load_appendix())
+    codes, _ = us.apply_transform_variant(tcodes, appendix, cfg["transforms"]["bbe_appendix"], ref["series_map"])
+    policy = cfg["policy"]["series"]
+    names = [policy] + [v["series"] for v in cfg["irf_variables"] if v["series"] != policy]
+    points, slow = [], []
+    for moved in ((), ORDERS):
+        c = copy.deepcopy(cfg)
+        c["speed"]["overrides"].update({s: "fast" for s in moved})
+        panel = us.build_us_panel(data, codes, appendix, c, "bbe")
+        slow.append(panel.slow)
+        points.append(us.run_favar("main", panel, c, 3, 13, "bbe_appendix", n_boot=0, first_step="K")[0])
+    if not all(slow[0][s] and not slow[1][s] for s in ORDERS):
+        raise RuntimeError("the panel does not hold all four series, or they did not move")
+    change = pd.Series(np.abs(points[1] - points[0]).max(axis=0), index=names).round(4)
+    return {"moved": list(ORDERS), "largest_change": float(change.max()), "largest_in": change.idxmax(), "by_series": {k: float(v) for k, v in change.items()}}
+
+
 # ----------------------------------------------------------------------------------------- bands of the local projections
 def truth_and_samples(S: np.ndarray, shock: int, n_foreign: int, targets: np.ndarray, growth: np.ndarray, p: int, impact: float) -> dict:
     """The estimated model as the true one: its VAR, the equations of the series and their responses to the policy shock."""
@@ -286,13 +316,15 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--samples", type=int, default=SAMPLES)
+    add_vintage_option(ap)
     a = ap.parse_args(argv)
     model = main_model()
     per_chunk = -(-a.samples // CHUNKS)
-    jobs = [(speeches, ()), (vintages, ())] + [(covered, (model, SEED + k, per_chunk)) for k in range(CHUNKS)]
+    jobs = [(speeches, ()), (vintages, ()), (orders_as_fast, (a.vintage,))] + [(covered, (model, SEED + k, per_chunk)) for k in range(CHUNKS)]
     with ProcessPoolExecutor(a.jobs) as ex:
-        texts, vint, *counts = list(ex.map(_run, jobs))
+        texts, vint, orders, *counts = list(ex.map(_run, jobs))
     res = {"files_of": dt.date.today().isoformat(), "seed": SEED, "speeches": texts, "vintages": vint, "indicator": indicator(),
+           "orders_as_fast": orders,
            "bands": {**coverage(sum(counts), per_chunk * CHUNKS), "root": round(model["var"].companion_max_root(), 4)}}
     OUT.write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps(res, indent=1))

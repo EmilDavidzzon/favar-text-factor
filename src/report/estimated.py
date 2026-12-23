@@ -21,9 +21,10 @@ BY_HAND = {"us_extension": "the US extension", "one_step": "the one-step estimat
 PARTS = {**MONTHLY, **BY_HAND}
 
 
-def note(part: str, file: Path = FILE) -> None:
+def note(part: str, file: Path | None = None) -> None:
     if part not in PARTS:
         raise ValueError(part)
+    file = file or FILE
     dates = json.loads(file.read_text()) if file.exists() else {}
     dates[part] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     file.write_text(json.dumps(dates, indent=1, sort_keys=True) + "\n")
@@ -45,10 +46,8 @@ def main_date(dates: dict) -> str:
 
 
 def sentence(dates: dict) -> str:
-    """Which models were estimated on which day, oldest day first."""
+    """The days of the last estimation, oldest first, each with its models in brackets."""
     if set(dates) != set(PARTS):
         raise ValueError(f"estimated.json and the list of models differ: {sorted(set(dates) ^ set(PARTS))}")
     days = sorted(set(dates.values()))
-    groups = [(day(d), [PARTS[p] for p in PARTS if dates[p] == d]) for d in days]
-    s = "; ".join(f"on {d}: {join(names)}" for d, names in groups)
-    return s
+    return join([f"{day(d)} ({join([PARTS[p] for p in PARTS if dates[p] == d])})" for d in days])

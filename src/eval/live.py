@@ -1,4 +1,4 @@
-"""Live forecast ledger (RUNBOOK section 8).
+"""Live forecast ledger.
 
     python -m src.eval.live
 
@@ -104,6 +104,12 @@ def outcome_month(data_end: str, h: int | str) -> str:
     return str(pd.Period(data_end, "M") + int(h))
 
 
+def check_us_series(D, origin: str) -> None:
+    """The frozen US models need the series they had: every one that the last monthly run used has to be in the new file."""
+    from src.models.run_us_bbe import check_series
+    check_series(D.fred_md.load_vintage(origin)[0].columns)
+
+
 def release_dates(wanted: set[tuple[str, str]]) -> dict[tuple[str, str], str]:
     """(US series, month) -> the day of its first release, for the months that have one.
 
@@ -133,6 +139,8 @@ def forecast_now(country: str) -> int:
         return 0
     if origin < last:   # rows for an old origin would come after its outcomes
         raise RuntimeError(f"the data now end at origin {origin}, before the last one in the ledger, {last}; nothing written")
+    if country == "us":
+        check_us_series(D, origin)
     key = pd.Timestamp if country == "sweden" else str
     d = D.at(key(origin))
     chosen = settings_origin(country, origin, prereg)

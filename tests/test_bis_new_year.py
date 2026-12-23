@@ -202,6 +202,7 @@ def ledger(tmp_path, monkeypatch):
     monkeypatch.setattr(live.fred_api, "first_releases", lambda series, start: {})      # no outcome is out
     monkeypatch.setattr(live, "latest_origin", lambda country, D: "2027-01")
     monkeypatch.setattr(live, "input_hash", lambda country, origin: "0" * 64)
+    monkeypatch.setattr(live, "check_us_series", lambda D, origin: None)
     for name in ("LIVE", "FCST", "HASH", "SCORES", "RELEASES"):
         monkeypatch.setattr(live, name, tmp_path / getattr(live, name).name if name != "LIVE" else tmp_path)
     return fc

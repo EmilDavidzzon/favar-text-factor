@@ -1,4 +1,4 @@
-"""One-step Bayesian FAVAR by Gibbs sampling (backlog robustness check on the two-step results).
+"""One-step Bayesian FAVAR by Gibbs sampling (a check on the two-step results).
 
 Model (BBE, FEDS 2004-03, equations 2.1 and 2.2):
     X_t = Lambda^f F_t + Lambda^y Y_t + e_t,  e_t ~ N(0, diag(r))

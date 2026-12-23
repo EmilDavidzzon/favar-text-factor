@@ -52,6 +52,7 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+from src.fetch.retry import with_retries
 from src.text import bis
 
 SITE = "https://www.bis.org"
@@ -67,6 +68,7 @@ OVERLAP_DAYS = 7
 # that is decided; 2026 here adds them.
 FIRST_TURN = 2027
 MAX_PAGES = 300
+MAX_EMPTY = 0.1                  # largest share of speeches on the listing without a title, a description or a date
 
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _LONG_DATE = re.compile(rf"(\d{{1,2}})\s+({MONTHS})\s+(\d{{4}})")
@@ -202,8 +204,10 @@ def parse_speech(page: str, url: str, card: dict | None = None) -> dict:
 
 
 def _get(url: str, params: dict | None = None) -> bytes:
-    time.sleep(DELAY)
-    r = requests.get(url, params=params, timeout=60, headers={"User-Agent": USER_AGENT})
+    def send():
+        time.sleep(DELAY)
+        return requests.get(url, params=params, timeout=60, headers={"User-Agent": USER_AGENT})
+    r = with_retries(send, tries=2)     # a day can have dozens of speech pages; a page that fails is asked for again tomorrow
     if r.status_code != 200:
         raise RuntimeError(f"BIS {r.url}: HTTP {r.status_code}")
     return r.content
@@ -237,6 +241,14 @@ def listing(start: dt.date, today: dt.date, raw_root: Path = RAW_ROOT, end: dt.d
             break
     else:
         raise RuntimeError(f"BIS listing: more than {MAX_PAGES} pages from {start}")
+    # Without its description a speech belongs to no bank and would be left out. One odd card can happen; many mean
+    # that the page has changed (audit finding G4).
+    for field, name in (("title", "title"), ("description", "description"), ("pub_date", "publication date")):
+        empty = [c["url"] for c in uniq.values() if not c[field]]
+        if len(empty) > MAX_EMPTY * len(uniq):
+            raise RuntimeError(f"BIS listing: {len(empty)} of {len(uniq)} speeches have no {name}; has the page layout changed?")
+        if empty:
+            print(f"BIS listing: no {name} for {', '.join(empty)}")
     return [c for c in uniq.values() if c["pub_date"] is None or start <= c["pub_date"].date() <= (end or dt.date.max)]
 
 
@@ -342,8 +354,11 @@ def load_new(bulk: pd.DataFrame, today: dt.date | None = None, keep=("riksbank",
     cards = list({c["url"]: c for start, end in spans for c in listing(start, today, raw_root, end)}.values())
     have = set(bulk["url"]) | under_old_address(cards, bulk)
     banks = bis.affiliations(pd.DataFrame(cards, columns=["url", "description", "author"]))
+    undated = [c["url"] for c, bank in zip(cards, banks) if bank in keep and bis.publication_date(c["url"]) is None]
+    if undated:
+        raise RuntimeError(f"BIS listing: no publication date in the address of {', '.join(undated[:5])}; has the form of the addresses changed?")
     for c, bank in zip(cards, banks):
-        if bank not in keep or c["url"] in have or bis.publication_date(c["url"]) is None:
+        if bank not in keep or c["url"] in have:
             continue
         try:
             rows.append({**speech_row(c["url"], today, c, raw_root), "institution": bank})

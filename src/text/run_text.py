@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import re
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,29 @@ def corpus(listing: bool = True) -> pd.DataFrame:
     c = bis.load_corpus(listing=listing)
     c["speech_date"] = pd.to_datetime(c["speech_date"])
     return c
+
+
+def lost(c: pd.DataFrame, path: Path | None = None) -> list[str]:
+    """Speeches that have a row in the committed scores and are not in the corpus any more (audit finding G4).
+
+    A speech that the corpus now has under another address is not lost: the website and the yearly files can use
+    different addresses, and of two identical texts the one published first is kept. It counts as the same speech if
+    the bank is the same, the dates are within a week and one title contains the other (the files put the speaker's
+    name in front).
+    """
+    path = path or OUT / "speech_scores.csv"
+    if not path.exists():
+        return []
+    old = pd.read_csv(path, usecols=["speech_id", "institution", "speech_date", "title"], parse_dates=["speech_date"])
+    gone, new = old[~old.speech_id.isin(c.speech_id)], c[~c.speech_id.isin(old.speech_id)]
+
+    def key(title) -> str:
+        return re.sub(r"[^a-z0-9]+", " ", str(title).lower()).strip()
+
+    def renamed(r) -> bool:
+        near = new[(new.institution == r.institution) & ((pd.to_datetime(new.speech_date) - r.speech_date).abs() <= pd.Timedelta(days=7))]
+        return any(key(r.title) in key(t) or key(t) in key(r.title) for t in near.title if key(t) and key(r.title))
+    return [r.speech_id for r in gone.itertuples() if not renamed(r)]
 
 
 def dictionary_table(c: pd.DataFrame) -> pd.DataFrame:
@@ -116,6 +140,10 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     c = corpus(listing=not a.no_listing)
+    # before anything is written, so the scores stay as they were
+    if not a.no_listing and (gone := lost(c)):
+        raise RuntimeError(f"{len(gone)} speeches that were scored are no longer found: {', '.join(gone[:10])}{' ...' if len(gone) > 10 else ''}. "
+                           "If the BIS has withdrawn them, delete their rows from data/scores/speech_scores.csv.")
     d = dictionary_table(c)
     meta = c[[x for x in META_COLS if x != "n_tokens"] + ["file_year"]].merge(d, on="speech_id", how="left")
     p99 = meta.loc[meta.english, "uncert_raw"].quantile(0.99)

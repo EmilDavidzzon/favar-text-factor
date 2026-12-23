@@ -1,4 +1,5 @@
-"""Which rows the live ledger takes and scores (audit findings A1, A9, G3)."""
+"""Which rows the live ledger takes and scores (audit findings A1, A9, G3, G4)."""
+import json
 import re
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,6 +16,8 @@ from src.fetch import fred_api
 REPO = Path(__file__).resolve().parents[1]
 SERIES = {"ip": "INDPRO", "inflation": "CPIAUCSL", "unemployment": "UNRATE"}
 HORIZONS = (1, 3, 6, 12)
+US_PANELS = json.loads((REPO / "reports" / "results" / "us_bbe_meta.json").read_text())["panels"].values()
+US_COLUMNS = sorted({s for p in US_PANELS for k in ("slow_series", "fast_series", "dropped") for s in p[k]})
 
 
 class Toy:
@@ -22,6 +25,7 @@ class Toy:
     targets = SERIES
     country = ""
     last, outcomes = {}, {}
+    fred_md = SimpleNamespace(load_vintage=lambda v: (pd.DataFrame(columns=US_COLUMNS), None))
 
     def __init__(self, prereg):
         s = prereg["samples"][self.country]
@@ -205,6 +209,19 @@ def test_without_the_first_vintage_of_the_cycle_no_us_row_is_written(toy, monkey
     with pytest.raises(RuntimeError, match="us.*2026-01"):
         live.main()
     assert set(live.read_ledger().country) == {"sweden"}
+
+
+# --------------------------------------------------------------------------------- G4: a series that is gone
+def test_no_us_row_is_written_when_the_file_has_lost_a_series(toy, monkeypatch):
+    """The monthly run stops in that case. But the ledger comes before it, and it left the series out without a word."""
+    live.main()
+    n = len(live.read_ledger())
+    toy.last.update(us="2026-12", sweden="2026-12")
+    monkeypatch.setattr(R.UsData, "fred_md", SimpleNamespace(load_vintage=lambda v: (pd.DataFrame(columns=[c for c in US_COLUMNS if c != "HOUST"]), None)))
+    with pytest.raises(RuntimeError, match="us: .*HOUST"):
+        live.main()
+    new = live.read_ledger().iloc[n:]
+    assert len(new) and set(new.country) == {"sweden"}
 
 
 # --------------------------------------------------------------------------------- G3: rows that must not get in

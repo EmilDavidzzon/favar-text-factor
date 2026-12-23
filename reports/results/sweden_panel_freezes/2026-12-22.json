@@ -1,0 +1,18 @@
+{
+  "config": "config/series_sweden.yaml",
+  "config_sha256": "dbbaad80d3c9c98e9be628cd046cc59989dede2d0f20da3ac7d6dbfcf6246271",
+  "data/processed/sweden_levels.csv": "8dc4ac3b9616bb03c45228c070cb03dd704ccbac5c928b3814608d70a839da15",
+  "data/processed/sweden_panel_X.csv": "7f238eec3bcc4899df941ea3e9711f540b79734293053d7ddc3122c931ba3f97",
+  "data/processed/sweden_panel_X_2005.csv": "13b0ac4033a8b291f8f9e744fbf28544a2ae5e82ba2cc25f05bb72c4b6d12a32",
+  "fetched": "2026-12-22",
+  "panel_shape": [
+    308,
+    99
+  ],
+  "panel_2005_shape": [
+    261,
+    105
+  ],
+  "indicator": "GVB_2Y",
+  "note": "processed files are gitignored; a later fetch can differ through data revisions"
+}

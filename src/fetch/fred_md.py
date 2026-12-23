@@ -37,6 +37,8 @@ from urllib.parse import urljoin, urlparse
 import pandas as pd
 import requests
 
+from src.fetch.retry import with_retries
+
 PAGE_URL = "https://www.stlouisfed.org/research/economists/mccracken/fred-databases"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RAW_ROOT = REPO_ROOT / "data" / "raw"
@@ -192,10 +194,14 @@ def _already_cached(filename: str, manifest: list[dict], raw_root: Path) -> Path
 # --------------------------------------------------------------------------- download
 
 
-def _get(session: requests.Session, url: str, stream: bool = False) -> requests.Response:
+def _ask(session: requests.Session, url: str, stream: bool = False) -> requests.Response:
     resp = session.get(url, timeout=TIMEOUT_SECONDS, stream=stream)
     resp.raise_for_status()
     return resp
+
+
+def _get(session: requests.Session, url: str) -> requests.Response:
+    return with_retries(lambda: _ask(session, url))
 
 
 def _download(session: requests.Session, rf: RemoteFile, dest_dir: Path) -> tuple[Path, str, int]:
@@ -204,18 +210,21 @@ def _download(session: requests.Session, rf: RemoteFile, dest_dir: Path) -> tupl
     if dest.exists():
         raise FredMdError(f"Refusing to overwrite existing raw file {dest}")
     tmp = dest.with_suffix(dest.suffix + ".part")
-    h = hashlib.sha256()
-    n = 0
-    with _get(session, rf.url, stream=True) as resp, tmp.open("wb") as fh:
-        for chunk in resp.iter_content(chunk_size=1 << 20):
-            fh.write(chunk)
-            h.update(chunk)
-            n += len(chunk)
+
+    def transfer() -> tuple[str, int]:   # from the start each time, so a file that breaks off is never kept
+        h, n = hashlib.sha256(), 0
+        with _ask(session, rf.url, stream=True) as resp, tmp.open("wb") as fh:
+            for chunk in resp.iter_content(chunk_size=1 << 20):
+                fh.write(chunk)
+                h.update(chunk)
+                n += len(chunk)
+        return h.hexdigest(), n
+    sha, n = with_retries(transfer)
     if n == 0:
         tmp.unlink()
         raise FredMdError(f"Empty download from {rf.url}")
     tmp.rename(dest)
-    return dest, h.hexdigest(), n
+    return dest, sha, n
 
 
 def fetch(
@@ -317,8 +326,14 @@ def latest_current_path(raw_root: Path = RAW_ROOT) -> Path:
     return raw_root / rows[-1]["path"]
 
 
-def load_current(raw_root: Path = RAW_ROOT) -> tuple[pd.DataFrame, pd.Series]:
-    return read_fred_md_csv(latest_current_path(raw_root))
+def load_current(raw_root: Path = RAW_ROOT, vintage: str | None = None) -> tuple[pd.DataFrame, pd.Series]:
+    """The newest file, or the vintage asked for ("2026-11"), so that a published US result can be computed again after
+    newer files have come."""
+    return load_vintage(vintage, raw_root) if vintage else read_fred_md_csv(latest_current_path(raw_root))
+
+
+def add_vintage_option(ap) -> None:
+    ap.add_argument("--vintage", help='FRED-MD vintage to use, for example 2026-11 (default: the newest file); see "How to reproduce" in README.md')
 
 
 # Archive members are named like "1999-08.csv", "2017-03.csv", "FRED-MD_2024m03.csv"

@@ -140,7 +140,7 @@ def md_table(df: pd.DataFrame) -> str:
 
 
 def policy_rule_check(levels: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """RUNBOOK section 5: coverage of the sample and share of moving months in the lower-bound window."""
+    """The rule for the policy indicator: coverage of the sample and share of moving months in the lower-bound window."""
     from src.fetch import riksbank
     rc = cfg["policy"]["rule_check"]
     series = {"TB_12M": None, **{c: levels[c] for c in rc["candidates"] if c in levels}}
@@ -174,6 +174,16 @@ def freeze_record(cfg_path: Path, files: list[Path]) -> dict:
     return rec
 
 
+def keep_record(rec: dict, folder: Path) -> Path:
+    """Keep the record of a panel under the day its data were fetched. The newest record is overwritten with every new
+    month; these are written once, so the hashes behind an older result can still be found."""
+    path = folder / f"{rec['fetched']}.json"
+    if not path.exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(rec, indent=2) + "\n")
+    return path
+
+
 def main() -> None:
     cfg = yaml.safe_load(fetch.CONFIG.read_text())
     if not fetch.OUT.exists() or not fetch.INFO.exists():
@@ -194,7 +204,7 @@ def main() -> None:
     rule = policy_rule_check(levels, cfg)
     rule.to_csv(RESULTS / "sweden_policy_rule.csv", index=False)
     if not rule.chosen.any() or rule.loc[rule.chosen, "candidate"].iloc[0] != cfg["policy"]["indicator"]:
-        raise SystemExit("policy indicator in the config does not match the RUNBOOK rule")
+        raise SystemExit("the policy indicator in the config is not the one the rule gives")
 
     cfg_rob = {**cfg, "sample": {**cfg["sample"], "start": cfg["sample"]["robustness_start"]}}
     panel_rob = build_sweden_panel(levels, cfg_rob)
@@ -205,6 +215,7 @@ def main() -> None:
                    "panel_2005_shape": list(panel_rob.X.shape), "indicator": cfg["policy"]["indicator"],
                    "note": "processed files are gitignored; a later fetch can differ through data revisions"})
     (RESULTS / "sweden_panel_freeze.json").write_text(json.dumps(freeze, indent=2) + "\n")
+    keep_record(freeze, RESULTS / "sweden_panel_freezes")
 
     for g in GROUPS:
         group_figure(panel, cfg, g, FIGURES / f"sweden_panel_group{g}.png")
@@ -240,7 +251,7 @@ def main() -> None:
                   .round(5).reset_index()), "",
          "## Splices", "", md_table(pd.DataFrame(info["splices"]).T.reset_index().rename(columns={"index": "id"})), "",
          "## Policy indicator statistics", "", md_table(pol), "",
-         "## Policy indicator rule (RUNBOOK section 5)", "", md_table(rule), ""]
+         "## Policy indicator rule", "", md_table(rule), ""]
     (REPO / "reports" / "sweden_panel_summary.md").write_text("\n".join(L) + "\n")
     print(f"panel {panel.X.shape}, dropped {len(panel.dropped)}, outliers {len(panel.outliers)}")
 

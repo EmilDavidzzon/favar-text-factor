@@ -105,6 +105,38 @@
     "share": 0.1264,
     "needed": 0.8
   },
+  "orders_as_fast": {
+    "moved": [
+      "AMDMNOx",
+      "AMDMUOx",
+      "BUSINVx",
+      "ISRATIOx"
+    ],
+    "largest_change": 0.0223,
+    "largest_in": "IPDCONGD",
+    "by_series": {
+      "FEDFUNDS": 0.0022,
+      "INDPRO": 0.0077,
+      "CPIAUCSL": 0.0062,
+      "TB3MS": 0.0015,
+      "GS5": 0.0026,
+      "BOGMBASE": 0.0003,
+      "M2SL": 0.0008,
+      "EXJPUSx": 0.002,
+      "WPSID62": 0.0213,
+      "CUMFNS": 0.0091,
+      "DPCERA3M086SBEA": 0.0043,
+      "IPDCONGD": 0.0223,
+      "IPNCONGD": 0.0028,
+      "UNRATE": 0.0031,
+      "PAYEMS": 0.0009,
+      "CES3000000008": 0.0027,
+      "HOUST": 0.0147,
+      "AMDMNOx": 0.0114,
+      "S&P div yield": 0.0004,
+      "UMCSENTx": 0.0175
+    }
+  },
   "bands": {
     "samples": 400,
     "nominal": 0.9,

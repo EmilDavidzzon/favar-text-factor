@@ -27,6 +27,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
+from src.fetch.fred_md import add_vintage_option
 from src.models import run_sweden_favar as sw
 from src.models import run_us_extension as us
 from src.models.run_subsample import SPLITS
@@ -70,7 +71,7 @@ def one(job: tuple[str, dict]) -> tuple[pd.DataFrame, dict]:
     name, spec = job
     warnings.simplefilter("ignore", RuntimeWarning)
     if name == "us_extension":
-        return us.estimate(fill_factors=FILL)
+        return us.estimate(fill_factors=FILL, vintage=spec.get("vintage"))
     inputs = sw.load_inputs()
     scfg, ecfg = inputs[0], inputs[1]
     frule = sw.foreign_rule(inputs[4], ecfg, scfg["sample"]["start"], scfg["sample"]["end"])
@@ -128,12 +129,13 @@ def reported(names: list[str]) -> tuple[pd.DataFrame, dict]:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--jobs", type=int, default=1)
+    add_vintage_option(ap)
     a = ap.parse_args(argv)
     inputs = sw.load_inputs()
     scfg, ecfg, fcfg = inputs[:3]
     filled_cells(inputs).to_csv(sw.RESULTS / "added_filled_cells.csv", index=False)
     selection = json.loads((sw.RESULTS / "sweden_favar_selection.json").read_text())
-    jobs = [("us_extension", {})] + list(added_specs(fcfg, selection, (scfg["panel"]["em_factors"], ecfg["panel"]["em_factors"])).items())
+    jobs = [("us_extension", {"vintage": a.vintage})] + list(added_specs(fcfg, selection, (scfg["panel"]["em_factors"], ecfg["panel"]["em_factors"])).items())
     if a.jobs > 1:
         with ProcessPoolExecutor(a.jobs) as pool:
             done = list(pool.map(one, jobs))

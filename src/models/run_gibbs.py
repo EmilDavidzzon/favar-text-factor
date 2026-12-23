@@ -1,4 +1,4 @@
-"""Backlog: one-step Bayesian FAVAR (Gibbs sampling) as a robustness check on the two-step results.
+"""One-step Bayesian FAVAR (Gibbs sampling) as a robustness check on the two-step results.
 
     python -m src.models.run_gibbs [--only sweden|us] [--jobs 4]
 
@@ -57,13 +57,13 @@ def summarise(run, names, levels, policy, bands=(0.05, 0.5, 0.95)):
     return pd.DataFrame(rows)
 
 
-def us_data() -> dict:
+def us_data(vintage: str | None = None) -> dict:
     from src.fetch import fred_md
     from src.models.run_us_bbe import BBE_REFERENCE, CONFIG, apply_transform_variant
     from src.panel.us_panel import build_us_panel
     cfg = yaml.safe_load(CONFIG.read_text())
     ref = yaml.safe_load(BBE_REFERENCE.read_text())
-    data, tcodes = fred_md.load_current()
+    data, tcodes = fred_md.load_current(vintage=vintage)
     appendix = fred_md.match_appendix(data.columns, fred_md.load_appendix())
     tc, _ = apply_transform_variant(tcodes, appendix, cfg["transforms"]["bbe_appendix"], ref["series_map"])
     P = build_us_panel(data, tc, appendix, cfg, "bbe")
@@ -94,9 +94,12 @@ def one_chain(d: dict, seed: int, backward: str, n_iter: int = N_ITER, burn: int
 
 def main(argv=None) -> None:
     import argparse
+
+    from src.fetch.fred_md import add_vintage_option
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["sweden", "us"])
     ap.add_argument("--jobs", type=int, default=1)
+    add_vintage_option(ap)
     a = ap.parse_args(argv)
     warnings.simplefilter("ignore", RuntimeWarning)
     old = pd.read_csv(sw.RESULTS / "gibbs_irf.csv") if (a.only and (sw.RESULTS / "gibbs_irf.csv").exists()) else pd.DataFrame()
@@ -110,7 +113,7 @@ def main(argv=None) -> None:
                 if len(old):
                     frames.append(old[old.run.isin(runs)])
                 continue
-            d = data()
+            d = data(a.vintage) if key == "us" else data()
             length = {r: LONGER.get(r, (N_ITER, BURN, THIN)) for r in runs}
             jobs = {r: [pool.submit(one_chain, d, s, how, *length[r]) for s in seeds] for r, how in runs.items()}
             for r, how in runs.items():

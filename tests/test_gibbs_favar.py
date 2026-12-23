@@ -183,7 +183,7 @@ def test_the_main_runs_use_bbes_draw_and_every_run_has_four_chains(tmp_path, mon
         noise = 0.01 * np.random.default_rng(seed).standard_normal((40, 5))
         return level + noise[:, :, None], level + noise, 0
 
-    data = lambda rate: lambda: {"Z": np.zeros((30, 4)), "names": ["GDP"], "indicator": rate}      # noqa: E731
+    data = lambda rate: lambda vintage=None: {"Z": np.zeros((30, 4)), "names": ["GDP"], "indicator": rate}      # noqa: E731
     monkeypatch.setattr(run_gibbs, "ProcessPoolExecutor", InThisProcess)
     monkeypatch.setattr(run_gibbs, "one_chain", chain)
     monkeypatch.setattr(run_gibbs, "sweden_data", data("POLICY_RATE"))

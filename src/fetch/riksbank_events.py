@@ -18,6 +18,7 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+from src.fetch.retry import with_retries
 
 URL = ("https://www.riksbank.se/globalassets/media/forskning/databas---event-studies-of-swedish-monetary-policy/"
        "database-for-event-studies-of-swedish-monetary-policy.xlsx")
@@ -34,7 +35,7 @@ def _workbook(today: dt.date | None, raw_root) -> io.BytesIO:
     else:
         old = sorted((raw_root / SOURCE).glob(f"*/{fname}")) if (raw_root / SOURCE).exists() else []
         try:
-            r = requests.get(URL, timeout=120)
+            r = with_retries(lambda: requests.get(URL, timeout=120))
             r.raise_for_status()
             content = r.content
             save_raw(SOURCE, fname, content, URL, "events", today, raw_root=raw_root)

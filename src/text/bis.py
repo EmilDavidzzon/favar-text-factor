@@ -31,6 +31,7 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+from src.fetch.retry import with_retries
 
 BASE = "https://www.bis.org/pages/download-central-bankers-speeches/"
 SOURCE = "bis"
@@ -75,7 +76,7 @@ def year_file(year: int, today: dt.date | None = None, raw_root: Path = RAW_ROOT
         if old:
             return old[-1]
     time.sleep(1.0)
-    r = requests.get(BASE + fname, timeout=300)
+    r = with_retries(lambda: requests.get(BASE + fname, timeout=300))
     if r.status_code == 404 and year == today.year and not list((raw_root / SOURCE).glob(f"*/{fname}")):
         print(f"BIS {fname}: no file for {year} yet")
         return None

@@ -1,4 +1,4 @@
-"""FAVAR plus speech factors, Sweden and the US (Phase 5 of the runbook, task T5).
+"""FAVAR plus speech factors, Sweden and the US.
 
     python -m src.models.run_text_favar
 
@@ -6,13 +6,14 @@ Text factor: the monthly mean dictionary hawkishness per institution (data/score
 carried forward in months without speeches. It enters as an observed variable.
   Sweden: Riksbank factor in the domestic block, ECB factor in the foreign block.
   US:     Federal Reserve factor, closed-economy FAVAR on 1997-01 to 2026-09 with the 1-year Treasury
-          yield (GS1) as indicator (RUNBOOK: 1-year yield after 2008), K = 3, 6 lags.
+          yield (GS1) as indicator, because the funds rate was at zero for years, K = 3, 6 lags.
 Orderings: main = each text factor just before its policy indicator; robustness = just after.
 Each comparison also runs the same model without text on the same sample.
 """
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 import warnings
@@ -100,10 +101,10 @@ def sweden_runs(cfg: dict, n_boot: int):
     return pd.concat(frames, ignore_index=True), meta, shocks
 
 
-def us_runs(cfg: dict, n_boot: int):
+def us_runs(cfg: dict, n_boot: int, vintage: str | None = None):
     ucfg = yaml.safe_load((REPO / "config" / "us_bbe.yaml").read_text())
     ref = yaml.safe_load((REPO / "config" / "bbe_reference.yaml").read_text())
-    data, tcodes = fred_md.load_current()
+    data, tcodes = fred_md.load_current(vintage=vintage)
     appendix = fred_md.match_appendix(data.columns, fred_md.load_appendix())
     tc, _ = apply_transform_variant(tcodes, appendix, ucfg["transforms"]["bbe_appendix"], ref["series_map"])
     u = copy.deepcopy(ucfg)
@@ -179,13 +180,16 @@ def figure(irf: pd.DataFrame, specs: list[str], show: list[tuple[str, str]], pat
     plt.close(fig)
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    fred_md.add_vintage_option(ap)
+    vintage = ap.parse_args(argv).vintage
     warnings.simplefilter("ignore", RuntimeWarning)
     cfg = yaml.safe_load(CFG.read_text())
     n_boot = cfg["n_boot"]
     se_irf, se_meta, se_shocks = sweden_runs(cfg, n_boot)
     se_ind = next(iter(se_meta.values()))["state_names"][-1]
-    us_irf, us_meta, us_shocks = us_runs(cfg, n_boot)
+    us_irf, us_meta, us_shocks = us_runs(cfg, n_boot, vintage)
     irf = pd.concat([se_irf, us_irf], ignore_index=True)
     irf.round(6).to_csv(RESULTS / "text_favar_irf.csv", index=False)
     meta = {**se_meta, **us_meta}

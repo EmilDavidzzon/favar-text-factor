@@ -3,8 +3,8 @@
 Observations come daily (business days). Monthly values are the average of
 the daily observations in each month, and a month counts only if it is
 complete (the current month is dropped). The API publishes no rate limit in
-its headers; calls are spaced by 2 seconds and 429 or 5xx responses are
-retried with backoff.
+its headers; calls are spaced by 2 seconds, and timeouts and 429 or 5xx
+responses are tried again (src/fetch/retry.py).
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+from src.fetch.retry import with_retries
 
 BASE = "https://api.riksbank.se/swea/v1/"
 SOURCE = "riksbank"
@@ -29,19 +30,16 @@ class RiksbankError(RuntimeError):
 
 
 def _get(session: requests.Session, url: str) -> requests.Response:
-    for attempt in range(5):
+    def send():
         wait = MIN_INTERVAL - (time.monotonic() - _last_call[0])
         if wait > 0:
             time.sleep(wait)
         _last_call[0] = time.monotonic()
-        r = session.get(url, timeout=120)
-        if r.status_code in (429, 500, 502, 503, 504):
-            time.sleep(10 * (attempt + 1))
-            continue
-        if not r.ok:
-            raise RiksbankError(f"Riksbank GET {url} failed: {r.status_code} {r.text[:200]}")
-        return r
-    raise RiksbankError(f"Riksbank GET {url} kept failing ({r.status_code})")
+        return session.get(url, timeout=120)
+    r = with_retries(send, tries=5, wait=10)
+    if not r.ok:
+        raise RiksbankError(f"Riksbank GET {url} failed: {r.status_code} {r.text[:200]}")
+    return r
 
 
 def parse_observations(obs: list[dict]) -> pd.Series:

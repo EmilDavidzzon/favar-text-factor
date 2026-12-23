@@ -1,11 +1,13 @@
-"""Preregistered pseudo out-of-sample forecast evaluation (RUNBOOK task T6).
+"""Preregistered pseudo out-of-sample forecast evaluation (config/preregistration.yaml).
 
     python -m src.eval.run_forecasts --country sweden|us [--dev] [--max-origins N]
 
 One file per origin under reports/results/forecasts/<country>/<origin>.csv, so a run can stop and
-resume. --dev runs only origins whose forecast targets lie inside the first training window
-(development and debugging, RUNBOOK section 5); dev output goes to a separate folder that is not
-used in the evaluation.
+resume. The files of the published comparison are in the repository, and an origin that has a file is
+skipped: in a fresh clone this command computes nothing and says so. To compute an origin again, delete
+its file first; all 488 take hours. --dev runs only origins whose forecast targets lie inside the first
+training window (development and debugging); dev output goes to a separate folder that is not used in the
+evaluation.
 """
 
 from __future__ import annotations
@@ -322,12 +324,15 @@ def run(country: str, dev: bool, max_origins: int | None, shard: tuple[int, int]
     hp_cache: dict = {}
     d_cycle: dict = {}      # data at the origin that starts the current hyperparameter cycle, for a run that resumes inside one
     t0 = time.time()
-    done = 0
+    done = skipped = 0
     for i, o in enumerate(origins):
         key = o.strftime("%Y-%m") if isinstance(o, pd.Timestamp) else o
         path = out / f"{key}.csv"
         # shards take whole 12-origin hyperparameter cycles, so results do not depend on sharding
-        if path.exists() or (i // 12) % shard[1] != shard[0]:
+        if (i // 12) % shard[1] != shard[0]:
+            continue
+        if path.exists():
+            skipped += 1
             continue
         d = D.at(o)
         if roll_len is None:
@@ -373,6 +378,8 @@ def run(country: str, dev: bool, max_origins: int | None, shard: tuple[int, int]
         print(f"{country} {key} done ({done}, {time.time() - t0:.0f}s)", flush=True)
         if max_origins and done >= max_origins:
             break
+    print(f"{country}: {done} origins computed; {skipped} already had a file in {out} and were not computed again "
+          "(delete an origin's file to do that)", flush=True)
 
 
 def main(argv=None) -> None:

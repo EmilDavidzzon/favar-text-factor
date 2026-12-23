@@ -1,4 +1,4 @@
-"""Backlog: US full-sample extension (RUNBOOK section 5, "US after 2008, extension only").
+"""The US FAVAR on the full sample, with an indicator that kept moving when the funds rate was at zero.
 
     python -m src.models.run_us_extension
 
@@ -9,6 +9,7 @@ rate (Atlanta Fed; the funds rate outside the lower bound) on 1960:01 to 2022:02
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 import warnings
@@ -28,14 +29,14 @@ RUNS = {
 }
 
 
-def estimate(fill_factors: int | None = None) -> tuple[pd.DataFrame, dict]:
+def estimate(fill_factors: int | None = None, vintage: str | None = None) -> tuple[pd.DataFrame, dict]:
     """Both runs; fill_factors replaces the number of factors in the gap filling (sensitivity check)."""
     warnings.simplefilter("ignore", RuntimeWarning)
     cfg0 = yaml.safe_load(CONFIG.read_text())
     if fill_factors:
         cfg0["panel"]["em_factors"] = fill_factors
     ref = yaml.safe_load(BBE_REFERENCE.read_text())
-    data, tcodes = fred_md.load_current()
+    data, tcodes = fred_md.load_current(vintage=vintage)
     appendix = fred_md.match_appendix(data.columns, fred_md.load_appendix())
     tc, _ = apply_transform_variant(tcodes, appendix, cfg0["transforms"]["bbe_appendix"], ref["series_map"])
     wx = wu_xia.fetch_series()
@@ -57,8 +58,10 @@ def estimate(fill_factors: int | None = None) -> tuple[pd.DataFrame, dict]:
     return pd.concat(frames, ignore_index=True), metas
 
 
-def main() -> None:
-    irf, metas = estimate()
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    fred_md.add_vintage_option(ap)
+    irf, metas = estimate(vintage=ap.parse_args(argv).vintage)
     irf.round(5).to_csv(RESULTS / "us_extension_irfs.csv", index=False)
     (RESULTS / "us_extension_meta.json").write_text(json.dumps(metas, indent=2, default=str) + "\n")
     estimated.note("us_extension")
@@ -68,7 +71,7 @@ def main() -> None:
         plots_us_bbe.grid_figure(irf, vars_, name, [(name, plots_us_bbe.BLUE, "-")],
                                  f"US extension: {RUNS[name]['label']} as indicator, {RUNS[name]['start']} to {RUNS[name]['end']}",
                                  "25 bp shock to the indicator; K = 3, 13 lags, 90% bands, 500 draws",
-                                 "Backlog run; BBE appendix codes for matched series.", FIGURES / f"us_{name}.png", ncols=4)
+                                 "BBE's codes for the series that match theirs.", FIGURES / f"us_{name}.png", ncols=4)
 
 
 if __name__ == "__main__":

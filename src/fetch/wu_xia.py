@@ -12,10 +12,17 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+from src.fetch.retry import with_retries
 
 URL = ("https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/"
        "wu-xia-shadow-federal-funds-rate/WuXiaShadowRate.xlsx")
 SOURCE = "atlantafed"
+
+
+def _get() -> bytes:
+    r = with_retries(lambda: requests.get(URL, timeout=120))
+    r.raise_for_status()
+    return r.content
 
 
 def fetch_series(today: dt.date | None = None, raw_root=RAW_ROOT) -> pd.Series:
@@ -25,9 +32,7 @@ def fetch_series(today: dt.date | None = None, raw_root=RAW_ROOT) -> pd.Series:
     if hit is not None:
         content = hit.read_bytes()
     else:
-        r = requests.get(URL, timeout=120)
-        r.raise_for_status()
-        content = r.content
+        content = _get()
         save_raw(SOURCE, fname, content, URL, "series", today, raw_root=raw_root)
     df = pd.read_excel(io.BytesIO(content), header=None)
     head = [str(x).lower() for x in df.iloc[0]]
