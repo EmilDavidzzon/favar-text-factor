@@ -1,0 +1,50 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrlrrrrrrrr}
+\toprule
+target & h & sample & origins & AR RMSE & BVAR & DI & ENET & FAVAR & LGBM & RF \\
+\midrule
+IP & 1 & before 2020 & 240 & 7.672 & 1.004 & 1.061 & 1.009 & 1.027 & 1.027 & 1.018 \\
+IP & 1 & from 2020 & 82 & 25.514 & 1.103 & 0.942 & 0.936 & 0.956 & 0.904 & 0.906 \\
+IP & 1 & without the pandemic & 306 & 7.529 & 0.990 & 1.045 & 0.995 & 1.025 & 1.014 & 1.009 \\
+IP & 3 & before 2020 & 240 & 5.507 & 0.949 & 1.045 & 1.035 & 1.145 & 1.081 & 1.042 \\
+IP & 3 & from 2020 & 80 & 17.539 & 1.235 & 0.953 & 0.849 & 1.102 & 0.830 & 0.815 \\
+IP & 3 & without the pandemic & 302 & 5.163 & 0.958 & 1.036 & 1.015 & 1.144 & 1.084 & 1.042 \\
+IP & 6 & before 2020 & 240 & 6.194 & 1.009 & 1.064 & 1.030 & 1.179 & 1.035 & 1.004 \\
+IP & 6 & from 2020 & 77 & 9.296 & 1.158 & 0.906 & 0.670 & 1.268 & 0.629 & 0.624 \\
+IP & 6 & without the pandemic & 296 & 4.785 & 0.996 & 1.079 & 1.026 & 1.239 & 1.045 & 0.993 \\
+IP & 12 & before 2020 & 240 & 5.270 & 1.014 & 1.032 & 1.105 & 1.294 & 1.020 & 0.977 \\
+IP & 12 & from 2020 & 71 & 5.620 & 0.660 & 0.989 & 0.546 & 1.388 & 0.518 & 0.509 \\
+IP & 12 & without the pandemic & 284 & 4.414 & 1.013 & 1.057 & 1.112 & 1.349 & 1.032 & 0.970 \\
+inflation & 1 & before 2020 & 240 & 3.484 & 0.969 & 0.965 & 0.902 & 0.947 & 1.015 & 0.967 \\
+inflation & 1 & from 2020 & 82 & 3.210 & 1.122 & 1.139 & 1.007 & 1.122 & 1.021 & 1.022 \\
+inflation & 1 & without the pandemic & 306 & 3.404 & 1.002 & 0.996 & 0.931 & 0.980 & 1.020 & 0.982 \\
+inflation & 3 & before 2020 & 240 & 2.910 & 0.974 & 1.037 & 0.935 & 0.943 & 0.969 & 0.943 \\
+inflation & 3 & from 2020 & 79 & 2.734 & 1.197 & 1.142 & 1.009 & 1.271 & 0.987 & 0.969 \\
+inflation & 3 & without the pandemic & 301 & 2.812 & 0.996 & 1.049 & 0.954 & 0.998 & 0.966 & 0.947 \\
+inflation & 6 & before 2020 & 240 & 2.405 & 0.972 & 1.123 & 0.970 & 0.884 & 0.876 & 0.850 \\
+inflation & 6 & from 2020 & 76 & 2.133 & 1.134 & 1.025 & 0.958 & 1.412 & 0.992 & 0.975 \\
+inflation & 6 & without the pandemic & 295 & 2.291 & 1.013 & 1.111 & 0.974 & 0.961 & 0.883 & 0.866 \\
+inflation & 12 & before 2020 & 240 & 1.906 & 1.034 & 1.235 & 1.079 & 0.814 & 0.765 & 0.743 \\
+inflation & 12 & from 2020 & 70 & 2.298 & 1.006 & 0.994 & 0.831 & 1.306 & 1.041 & 0.911 \\
+inflation & 12 & without the pandemic & 283 & 1.884 & 1.053 & 1.187 & 1.041 & 0.888 & 0.826 & 0.774 \\
+unemployment & 1 & before 2020 & 240 & 0.150 & 0.969 & 0.974 & 0.933 & 0.957 & 0.929 & 0.934 \\
+unemployment & 1 & from 2020 & 82 & 1.509 & 0.820 & 0.930 & 0.926 & 0.868 & 0.822 & 0.811 \\
+unemployment & 1 & without the pandemic & 306 & 0.149 & 1.091 & 1.034 & 1.121 & 1.022 & 0.914 & 0.916 \\
+unemployment & 3 & before 2020 & 240 & 0.285 & 0.948 & 0.983 & 0.925 & 0.942 & 0.912 & 0.928 \\
+unemployment & 3 & from 2020 & 79 & 2.579 & 0.937 & 0.794 & 0.804 & 0.983 & 0.813 & 0.813 \\
+unemployment & 3 & without the pandemic & 301 & 0.288 & 1.013 & 0.979 & 1.001 & 0.981 & 0.976 & 0.920 \\
+unemployment & 6 & before 2020 & 240 & 1.087 & 0.972 & 1.015 & 0.992 & 1.003 & 0.983 & 0.981 \\
+unemployment & 6 & from 2020 & 76 & 3.165 & 0.784 & 0.603 & 0.592 & 1.051 & 0.659 & 0.652 \\
+unemployment & 6 & without the pandemic & 295 & 0.493 & 0.970 & 1.051 & 0.990 & 1.032 & 1.030 & 0.972 \\
+unemployment & 12 & before 2020 & 240 & 1.619 & 0.907 & 1.021 & 0.984 & 1.031 & 0.977 & 0.966 \\
+unemployment & 12 & from 2020 & 70 & 3.728 & 0.507 & 0.467 & 0.484 & 1.174 & 0.583 & 0.553 \\
+unemployment & 12 & without the pandemic & 283 & 0.943 & 0.892 & 1.109 & 1.078 & 1.076 & 1.017 & 0.962 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{US: RMSE relative to the autoregression (AR RMSE in the target's units), expanding window, for forecasts made before January 2020 and from January 2020, and without the targets that hold a month between March 2020 and June 2021. Below 1: more accurate than AR.}
+\label{tab:addfcus}
+\end{table}

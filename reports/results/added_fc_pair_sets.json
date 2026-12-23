@@ -1,0 +1,41 @@
+{
+  "sets": 12,
+  "without 2020-05": {
+    "keep_every_model": 8,
+    "dropped": {
+      "IP 6": [
+        "FAVAR"
+      ],
+      "IP 12": [
+        "FAVAR"
+      ],
+      "inflation 1": [
+        "DI",
+        "LGBM"
+      ],
+      "unemployment 12": [
+        "LGBM"
+      ]
+    }
+  },
+  "without 2020-05 and 2020-06": {
+    "keep_every_model": 7,
+    "dropped": {
+      "IP 3": [
+        "FAVAR"
+      ],
+      "IP 6": [
+        "FAVAR"
+      ],
+      "IP 12": [
+        "FAVAR"
+      ],
+      "inflation 1": [
+        "LGBM"
+      ],
+      "unemployment 1": [
+        "FAVAR_97"
+      ]
+    }
+  }
+}

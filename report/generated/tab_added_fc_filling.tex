@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+target & h & ratio (a) & ratio (b) & ratio (c) & ratio (d) & p (a) & p (b) & p (c) & p (d) \\
+\midrule
+IP & 1 & 1.042 & 1.032 & 0.991 & 0.995 & 0.7663 & 0.7813 & 0.0082 & 0.0216 \\
+IP & 3 & 1.175 & 1.154 & 0.982 & 0.991 & 0.8237 & 0.8310 & 0.0165 & 0.0431 \\
+IP & 6 & 1.503 & 1.482 & 0.975 & 0.982 & 0.8356 & 0.8375 & 0.0336 & 0.0715 \\
+IP & 12 & 2.425 & 2.391 & 0.948 & 0.950 & 0.8363 & 0.8367 & 0.0884 & 0.0983 \\
+inflation & 1 & 1.014 & 1.019 & 1.008 & 1.017 & 0.3996 & 0.4842 & 0.2597 & 0.3813 \\
+inflation & 3 & 0.993 & 0.995 & 0.985 & 0.988 & 0.1962 & 0.2166 & 0.1433 & 0.1667 \\
+inflation & 6 & 0.960 & 0.961 & 0.927 & 0.929 & 0.1130 & 0.1184 & 0.0911 & 0.0948 \\
+inflation & 12 & 0.940 & 0.940 & 0.815 & 0.821 & 0.1814 & 0.1822 & 0.1265 & 0.1270 \\
+unemployment & 1 & 0.991 & 0.988 & 0.958 & 0.960 & 0.0861 & 0.0814 & 0.0431 & 0.0582 \\
+unemployment & 3 & 1.000 & 1.000 & 0.975 & 0.971 & 0.3452 & 0.4712 & 0.0805 & 0.0988 \\
+unemployment & 6 & 1.002 & 1.003 & 0.991 & 0.995 & 0.7857 & 0.8253 & 0.1535 & 0.2453 \\
+unemployment & 12 & 0.997 & 0.997 & 1.034 & 1.037 & 0.1520 & 0.1535 & 0.4196 & 0.7468 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{US, what the speeches add to the FAVAR on windows from 1997 when the gap filling ends in another solution: RMSE of the model with speeches divided by that of the model without them, and one-sided Clark-West p-value. (a) at every origin the solution that fits the observed values best, (b) at the 45 origins up to January 2024 another solution than the comparison's own that fits about as well or better, (c) and (d) the same without the origins May and June 2020. The comparison's own numbers are in Table~\ref{tab:addfcpairtests}.}
+\label{tab:addfcfilling}
+\end{table}

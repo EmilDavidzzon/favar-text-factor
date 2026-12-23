@@ -1,0 +1,6 @@
+period,months,months the policy rate's monthly average moved,"sd monthly change, policy rate","sd monthly change, 3m T-bill","sd monthly change, 2y government bond","corr of changes, policy rate and 3m T-bill","corr of changes, policy rate and 2y bond",mean 2y bond minus policy rate
+2001-02 to 2008-08,91,42,0.13,0.124,0.189,0.74,0.17,0.52
+2008-09 to 2014-12,76,38,0.209,0.232,0.233,0.82,0.43,0.08
+2015-01 to 2019-12,60,9,0.037,0.058,0.082,0.74,0.21,-0.11
+2020-01 to 2021-12,24,2,0.044,0.07,0.049,0.85,0.01,-0.31
+2022-01 onwards,59,30,0.194,0.175,0.201,0.63,0.23,-0.11

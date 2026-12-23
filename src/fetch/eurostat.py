@@ -15,6 +15,7 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, query_key, save_raw
+from src.fetch.retry import with_retries
 from src.fetch.scb import parse_jsonstat2
 
 BASE = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
@@ -33,6 +34,16 @@ def monthly_index(codes: pd.Series) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(pd.to_datetime(s, format="%Y-%m"))
 
 
+def _get(url: str, params: dict) -> requests.Response:
+    def send():
+        time.sleep(2)  # be polite; no published rate limit
+        return requests.get(url, params=params, timeout=120)
+    r = with_retries(send)
+    if not r.ok:
+        raise EurostatError(f"Eurostat {url} failed: {r.status_code} {r.text[:200]}")
+    return r
+
+
 def fetch_dataset(code: str, params: dict, today: dt.date | None = None, raw_root=RAW_ROOT):
     today = today or dt.date.today()
     url = BASE + code
@@ -40,10 +51,7 @@ def fetch_dataset(code: str, params: dict, today: dt.date | None = None, raw_roo
     cached = cached_today(SOURCE, fname, today, raw_root=raw_root)
     if cached is not None:
         return parse_jsonstat2(json.loads(cached.read_text()))
-    time.sleep(2)  # be polite; no published rate limit
-    r = requests.get(url, params=params, timeout=120)
-    if not r.ok:
-        raise EurostatError(f"Eurostat {code} failed: {r.status_code} {r.text[:200]}")
+    r = _get(url, params)
     save_raw(SOURCE, fname, r.content, r.url, "dataset", today, raw_root=raw_root)
     return parse_jsonstat2(r.json())
 

@@ -1,0 +1,162 @@
+{
+  "hawk": {
+    "n": 150,
+    "spearman": 0.323,
+    "spearman_p": 0.0001,
+    "mean_by_label": {
+      "dovish": -0.271,
+      "hawkish": 0.258,
+      "neutral": 0.088
+    },
+    "auc_hawkish_vs_dovish": 0.812,
+    "exact_agreement_terciles": 0.44,
+    "tercile_cut_points": [
+      -0.0714,
+      0.15
+    ],
+    "by_institution_spearman": {
+      "ecb": 0.426,
+      "fed": 0.267,
+      "riksbank": 0.226
+    }
+  },
+  "tone": {
+    "n": 150,
+    "spearman": 0.034,
+    "spearman_p": 0.6806,
+    "mean_by_label": {
+      "dovish": -0.084,
+      "hawkish": -0.04,
+      "neutral": -0.013
+    },
+    "auc_hawkish_vs_dovish": 0.536,
+    "exact_agreement_terciles": 0.353,
+    "tercile_cut_points": [
+      -0.1239,
+      0.0757
+    ],
+    "by_institution_spearman": {
+      "ecb": 0.006,
+      "fed": -0.002,
+      "riksbank": 0.135
+    }
+  },
+  "hawk_300": {
+    "n": 300,
+    "spearman": 0.347,
+    "spearman_p": 0.0,
+    "mean_by_label": {
+      "dovish": -0.316,
+      "hawkish": 0.286,
+      "neutral": 0.101
+    },
+    "auc_hawkish_vs_dovish": 0.833,
+    "exact_agreement_terciles": 0.467,
+    "tercile_cut_points": [
+      -0.0714,
+      0.15
+    ],
+    "by_institution_spearman": {
+      "ecb": 0.48,
+      "fed": 0.264,
+      "riksbank": 0.27
+    }
+  },
+  "tone_300": {
+    "n": 300,
+    "spearman": 0.117,
+    "spearman_p": 0.0421,
+    "mean_by_label": {
+      "dovish": -0.108,
+      "hawkish": -0.018,
+      "neutral": 0.029
+    },
+    "auc_hawkish_vs_dovish": 0.625,
+    "exact_agreement_terciles": 0.387,
+    "tercile_cut_points": [
+      -0.1239,
+      0.0757
+    ],
+    "by_institution_spearman": {
+      "ecb": 0.126,
+      "fed": 0.074,
+      "riksbank": 0.224
+    }
+  },
+  "hawk_second150": {
+    "n": 150,
+    "spearman": 0.361,
+    "spearman_p": 0.0,
+    "mean_by_label": {
+      "dovish": -0.372,
+      "hawkish": 0.314,
+      "neutral": 0.113
+    },
+    "auc_hawkish_vs_dovish": 0.834,
+    "exact_agreement_terciles": 0.493,
+    "tercile_cut_points": [
+      -0.0714,
+      0.15
+    ],
+    "by_institution_spearman": {
+      "ecb": 0.544,
+      "fed": 0.232,
+      "riksbank": 0.273
+    }
+  },
+  "tone_second150": {
+    "n": 150,
+    "spearman": 0.191,
+    "spearman_p": 0.0191,
+    "mean_by_label": {
+      "dovish": -0.139,
+      "hawkish": 0.004,
+      "neutral": 0.07
+    },
+    "auc_hawkish_vs_dovish": 0.727,
+    "exact_agreement_terciles": 0.42,
+    "tercile_cut_points": [
+      -0.1239,
+      0.0757
+    ],
+    "by_institution_spearman": {
+      "ecb": 0.27,
+      "fed": 0.134,
+      "riksbank": 0.26
+    }
+  },
+  "labels": {
+    "neutral": 103,
+    "dovish": 28,
+    "hawkish": 19
+  },
+  "labels_300": {
+    "neutral": 211,
+    "dovish": 50,
+    "hawkish": 39
+  },
+  "labeller": "Claude, from text excerpts (first 150 in the first run, 150 more in the second run); not human labels",
+  "second_pass": {
+    "n": 100,
+    "agreement": 0.99,
+    "kappa": 0.979,
+    "kappa_linear": 0.981,
+    "table": {
+      "dovish": {
+        "dovish": 16,
+        "neutral": 0,
+        "hawkish": 0
+      },
+      "neutral": {
+        "dovish": 0,
+        "neutral": 68,
+        "hawkish": 0
+      },
+      "hawkish": {
+        "dovish": 0,
+        "neutral": 1,
+        "hawkish": 15
+      }
+    }
+  }
+}

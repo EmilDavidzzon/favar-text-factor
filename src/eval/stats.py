@@ -48,9 +48,13 @@ def gw_unconditional(e1: np.ndarray, e2: np.ndarray, h: int) -> dict:
     return {"stat": float(w), "p": float(stats.chi2.sf(w, 1)), "n": n}
 
 
-def mcs(losses: pd.DataFrame, h: int, size: float = 0.10, reps: int = 10000, seed: int = 20261218) -> pd.DataFrame:
+def mcs(losses: pd.DataFrame, h: int, size: float = 0.10, reps: int = 10000, seed: int = 20261218,
+        bootstrap: str = "circular") -> pd.DataFrame:
+    """Model confidence set with the range statistic. "circular": blocks of exactly h months that wrap around the end of
+    the sample, as Hansen, Lunde and Nason describe and the preregistration asks for ("block length h"). "stationary":
+    blocks of random length with mean h, used until 22 December 2026 and kept for comparison."""
     from arch.bootstrap import MCS
-    m = MCS(losses.to_numpy(), size=size, reps=reps, block_size=max(h, 1), method="R", bootstrap="stationary", seed=seed)
+    m = MCS(losses.to_numpy(), size=size, reps=reps, block_size=max(h, 1), method="R", bootstrap=bootstrap, seed=seed)
     m.compute()
     p = m.pvalues.copy()
     p.index = [losses.columns[i] for i in p.index]

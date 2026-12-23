@@ -23,6 +23,7 @@ import html
 import io
 import re
 import time
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -30,16 +31,29 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+from src.fetch.retry import with_retries
 
 BASE = "https://www.bis.org/pages/download-central-bankers-speeches/"
 SOURCE = "bis"
 FIRST_YEAR = 1996
 
-INSTITUTIONS = {
-    "riksbank": [r"sveriges riksbank", r"\briksbank\b"],
-    "ecb": [r"european central bank", r"\becb\b"],
-    "fed": [r"federal reserve"],
+# The three central banks under the names the BIS files use, old names and misspellings of the Riksbank included.
+BANKS = {
+    "riksbank": r"\bri[ks]{1,3}bank(?:en)?\b|\bbank of sweden\b|\bswedish (?:central|national) bank\b|\bcentral bank of sweden\b",
+    "ecb": r"\beurop(?:ean|\.) central bank\b|\becb\b",
+    "fed": r"\bfederal reserve\b",
 }
+# Other central banks and institutions that employ speakers. Committees (Basel Committee, ...) are not employers.
+OTHER = (r"\bbank of\b|\bcentral bank\b|\bcentr\. bank\b|\bnational bank\b|nationalbank(?:en)?\b|\breserve bank\b|\bbundesbank\b"
+         r"|\blandeszentralbank\b|\bbanque\b|\bbanco\b|\bbanca\b|\bbanka\b|\bbankas\b|\bnederlandsche bank\b|\bnetherlands bank\b"
+         r"|\bnorges bank\b|\beesti pank\b|\bnemzeti bank\b|\bbangko sentral\b|\bbank negara\b|\bbank indonesia\b"
+         r"|\bbank for international settlements\b|\bmonetary (?:authority|institute|fund|agency)\b")
+EMPLOYER = re.compile("|".join(f"(?P<{k}>{p})" for k, p in BANKS.items()) + f"|(?P<other>{OTHER})", re.I)
+# Words that end the part of a description that says who the speaker is and begin the venue or the occasion.
+VENUE = re.compile(r"\b(?:at|before|held|given|delivered|organi[sz]ed|hosted|during|conducted|sponsored|published|prepared|marking)\b"
+                   r"|\bon (?:the occasion|\d)|, (?:to|for|in|on)\b", re.I)
+HONORIFIC = r"(?:Mr|Ms|Mrs|Dr|Prof|Professor|Sir|Lord|Dame|Messrs|Mme|Miss)\b\.?"
+TITLED_NAME = re.compile(r"\b(?:by|with|of|from|between)\s+(?:the\s+)?" + HONORIFIC + r"\s+(?:[A-Z][\w.\-']*\s*)+")
 
 
 def year_file(year: int, today: dt.date | None = None, raw_root: Path = RAW_ROOT, refresh: bool = False) -> Path | None:
@@ -62,7 +76,7 @@ def year_file(year: int, today: dt.date | None = None, raw_root: Path = RAW_ROOT
         if old:
             return old[-1]
     time.sleep(1.0)
-    r = requests.get(BASE + fname, timeout=300)
+    r = with_retries(lambda: requests.get(BASE + fname, timeout=300))
     if r.status_code == 404 and year == today.year and not list((raw_root / SOURCE).glob(f"*/{fname}")):
         print(f"BIS {fname}: no file for {year} yet")
         return None
@@ -109,16 +123,63 @@ def speech_date(row) -> tuple[pd.Timestamp | None, str]:
     return d, "date field (no publication date)"
 
 
-def institution(description: str, title: str = "") -> str | None:
-    s = f"{description} {title}".lower()
-    hits = [k for k, pats in INSTITUTIONS.items() if any(re.search(p, s) for p in pats)]
-    if len(hits) == 1:
-        return hits[0]
-    if len(hits) > 1:
-        # The speaker's own institution is named in the description as "... of <institution>".
-        first = min(hits, key=lambda k: min(m.start() for p in INSTITUTIONS[k] for m in re.finditer(p, s)))
-        return first
+def _fold(s: str) -> str:
+    """Lower case without accents, character by character, so positions stay the same."""
+    return "".join(unicodedata.normalize("NFKD", c)[0] for c in s).lower()
+
+
+def _speaker(description: str, author: str) -> tuple[int, int]:
+    """Where the speaker's name starts and ends in the description; (0, 0) if it isn't there.
+
+    The author field gives the name; if its last word is not in the description, the first name with a title counts."""
+    words = [w for w in re.split(r"[\s,]+", _fold(clean(author))) if len(w.strip(".")) > 1 and w.strip(".") not in ("jr", "sr", "ii", "iii")]
+    folded = _fold(description)
+    last = folded.find(words[-1]) if words else -1
+    if last >= 0:
+        first = folded.rfind(words[0], 0, last) if len(words) > 1 else -1
+        return (first if first >= 0 else last), last + len(words[-1])
+    m = TITLED_NAME.search(description)
+    return (m.start(), m.end()) if m else (0, 0)
+
+
+def employer(description: str, author: str = "") -> str | None:
+    """The institution the speaker works for: a key of BANKS, "other", or None if the description names none.
+
+    It is the first institution named after the speaker's name and before the venue or the occasion ("..., Governor of
+    the Bank of Albania, at the European Central Bank"), otherwise the one named before the name ("by the Governor of
+    the Bank of Sweden, Mr ..."). Decisions log, 2026-12-22, point 3 (D1).
+    """
+    d = clean(html.unescape(description))      # some rows are escaped twice
+    start, end = _speaker(d, author)
+    before = d[:start]
+    says_who = re.search(r"\b(?:by|of|from|to|with)\b", before)
+    for part in (d[end:], before[says_who.end():] if says_who else ""):
+        venue = VENUE.search(part)
+        m = EMPLOYER.search(part[:venue.start()] if venue else part)
+        if m:
+            return m.lastgroup
     return None
+
+
+def institution(description: str, author: str = "") -> str | None:
+    """The speaker's bank if it is one of the three, otherwise None."""
+    e = employer(description, author)
+    return e if e in BANKS else None
+
+
+def affiliations(df: pd.DataFrame) -> list[str | None]:
+    """institution() for every row. A description that names no employer takes the one of the same speaker's nearest
+    speech in df (by publication date, the earlier one of two at the same distance)."""
+    emp = pd.Series([employer(d, a) for d, a in zip(df["description"], df["author"])], index=range(len(df)), dtype=object)
+    who = pd.Series([_fold(clean(a)) for a in df["author"]], index=emp.index)
+    day = pd.Series([publication_date(u) for u in df["url"]], index=emp.index, dtype="datetime64[ns]")
+    named = emp.notna() & day.notna()
+    for i in emp.index[emp.isna() & day.notna() & (who != "")]:
+        same = emp.index[named & (who == who[i])]
+        if len(same):
+            gap = day[same] - day[i]
+            emp[i] = emp[min(same, key=lambda j: (abs(gap[j]), gap[j]))]
+    return [e if e in BANKS else None for e in emp]
 
 
 CHARS = str.maketrans({"\u00a0": " ", "\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
@@ -211,7 +272,8 @@ def is_english(text: str) -> bool:
 def tag(df: pd.DataFrame, keep=("riksbank", "ecb", "fed")) -> pd.DataFrame:
     """Rows by the kept institutions, with institution, speech date and its source, and the language flag."""
     df = df.copy()
-    df["institution"] = [institution(d, t) for d, t in zip(df["description"], df["title"])]
+    if "institution" not in df:      # speeches from the website come with it (bis_listing.load_new)
+        df["institution"] = affiliations(df)
     df = df[df["institution"].isin(keep)].copy()
     dd = [speech_date(r) for _, r in df.iterrows()]
     df["speech_date"] = [d for d, _ in dd]

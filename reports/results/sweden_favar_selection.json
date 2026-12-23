@@ -5,17 +5,17 @@
       "candidate": "cand_a_proxy",
       "note": "(a) proxy FAVAR: 2-year yield instrumented by the Riksbank's high-frequency 2-year swap surprises (monthly sums)",
       "indicator": "GVB_2Y",
-      "largest_root": 1.0155,
+      "largest_root": 1.0246,
       "passes": false,
-      "first_stage_F": 5.29,
-      "first_stage_F_robust": 4.94,
+      "first_stage_F": 5.1,
+      "first_stage_F_robust": 4.57,
       "role": "fails the rule; reported as robustness"
     },
     {
       "candidate": "cand_b_policy_rate",
       "note": "(b) policy rate as indicator",
       "indicator": "POLICY_RATE",
-      "largest_root": 0.9808,
+      "largest_root": 0.9804,
       "passes": true,
       "role": "main"
     }

@@ -1,0 +1,18 @@
+panel,month,series,taken out,"filled, configured","filled, three"
+Sweden,2017-01,CPIF_KS,22.31,0.91,0.74
+Sweden,2018-07,CAR_REG,-10.77,-0.58,0.07
+Sweden,2018-07,LORRY_REG,-14.33,-0.23,0.2
+Sweden,2018-09,TB_6M,,-1.32,-1.14
+Sweden,2020-01,LORRY_REG,-9.18,0.55,0.27
+Sweden,2020-04,IP_29,-13.38,-4.41,-3.19
+Sweden,2021-04,LORRY_REG,-9.02,-0.06,0.23
+Sweden,2023-01,PPI_HOME,-9.54,-5.6,-1.82
+euro area,2020-03,EA_RETAIL,-12.2,-1.63,-0.63
+euro area,2020-04,EA_IP,-14.13,-13.09,-6.33
+euro area,2020-04,EA_IP_C,-12.57,-12.1,-5.83
+euro area,2020-04,EA_IP_ING,-11.58,-10.73,-5.18
+euro area,2020-04,EA_IP_CAG,-10.76,-10.65,-5.19
+euro area,2020-04,EA_RETAIL,-11.21,-3.06,-0.52
+euro area,2020-05,EA_IP,9.01,7.3,7.42
+euro area,2020-05,EA_RETAIL,17.18,1.51,0.78
+euro area,2022-10,EA_HICP,8.07,0.86,0.32

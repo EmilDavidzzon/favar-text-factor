@@ -37,6 +37,12 @@ TARGETS = {
 }
 
 
+# what every table with Swedish forecasts has to say (the US ones use each month's own FRED-MD vintage)
+VINTAGE_NOTE = "The Swedish forecasts use final-vintage data at every origin, not the data published at the time."
+OUTCOME_NOTE = ("Their inflation outcome is not a published number: CPIF is seasonally adjusted for this project, over the full sample, "
+                "so the outcome of a month also depends on later months.")
+
+
 def caption_note() -> str:
     """One sentence for table captions: what each target is and its unit."""
     return ("Targets: IP is " + TARGETS["ip"]["long"] + "; inflation is " + TARGETS["inflation"]["long"]
@@ -46,4 +52,4 @@ def caption_note() -> str:
 def for_site() -> dict:
     return {"targets": {lab: {"short": TARGETS[k]["short"], "unit": TARGETS[k]["unit"], "long": TARGETS[k]["long"]}
                         for lab, k in TABLE_LABEL.items()},
-            "series": SERIES}
+            "series": SERIES, "sweden": VINTAGE_NOTE + " " + OUTCOME_NOTE}

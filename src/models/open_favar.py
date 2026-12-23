@@ -25,6 +25,9 @@ Bootstrap: residual resampling of the VAR (rows, so cross-equation correlation i
 both panels and the target series are rebuilt as c + S*_t L' + e*_t with time-resampled rows of the
 observation residuals (one draw of row indices shared by all panels); then all factors, the VAR and
 the loadings are re-estimated. Lag length is held at the point estimate's value. Percentile bands.
+The loadings L of the foreign series are estimated on all states, the domestic ones included. With
+restricted_bootstrap=True the foreign series are rebuilt from the foreign states only, as the model
+assumes (decisions log, 2026-12-22, point 7, C4); the draws of rows are the same in both versions.
 """
 
 from __future__ import annotations
@@ -134,6 +137,15 @@ class OpenIRF:
     shock_series: np.ndarray | None = None   # point-estimate structural policy shocks, T - p
 
 
+def rebuild_equations(obs: np.ndarray, S: np.ndarray, foreign: slice, n_foreign: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """observation_loadings() for the bootstrap, with the columns `foreign` explained by the foreign states only."""
+    c, L, e = observation_loadings(obs, S)
+    c[foreign], Lf, e[:, foreign] = observation_loadings(obs[:, foreign], S[:, :n_foreign])
+    L[foreign] = 0.0
+    L[foreign, :n_foreign] = Lf
+    return c, L, e
+
+
 def proxy_impact(resid: np.ndarray, z: np.ndarray, shock: int, impact: float) -> tuple[np.ndarray, dict]:
     """External-instrument identification: the policy shock's impact vector is proportional to
     Cov(u_t, z_t), scaled so the indicator (column `shock`) moves by `impact`. z may contain NaN.
@@ -159,10 +171,11 @@ def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndar
                    targets: pd.DataFrame, K: int = 3, Kf: int = 2, p: int | None = 6, max_lags: int = 6,
                    lag_criterion: str = "aic", horizon: int = 48, impact: float = 0.25, n_boot: int = 500,
                    seed: int = 0, policy_pos: int = -1, yd_names=None, yf_names=None,
-                   instrument: np.ndarray | None = None) -> OpenIRF:
+                   instrument: np.ndarray | None = None, restricted_bootstrap: bool = False) -> OpenIRF:
     """Recursive identification by default; with `instrument` (length T, NaN where missing), the
     policy shock is identified by the external instrument instead. In the bootstrap the instrument
-    is resampled together with the VAR residual of the same month."""
+    is resampled together with the VAR residual of the same month. restricted_bootstrap: see the
+    module's description; it changes the bands, not the point estimate."""
     Zd = np.asarray(Zd, dtype=float)
     T, Nd = Zd.shape
     Zf_ = None if Zf is None else np.asarray(Zf, dtype=float)
@@ -187,7 +200,10 @@ def open_favar_irf(Zd: np.ndarray, slow: np.ndarray, Yd: np.ndarray, Zf: np.ndar
 
     panels = [Zd] + ([Zf_] if Zf_ is not None else []) + [tgt]
     obs = np.hstack(panels)
-    c_obs, L_obs, e_obs = observation_loadings(obs, st.S)
+    if restricted_bootstrap and Nf:
+        c_obs, L_obs, e_obs = rebuild_equations(obs, st.S, slice(Nd, Nd + Nf), st.n_foreign)
+    else:
+        c_obs, L_obs, e_obs = observation_loadings(obs, st.S)
     nyd = np.asarray(Yd).reshape(T, -1).shape[1]
     nyf = 0 if Yf is None else np.asarray(Yf).reshape(T, -1).shape[1]
     yf_cols = list(range(Kf if Zf_ is not None else 0, st.n_foreign))

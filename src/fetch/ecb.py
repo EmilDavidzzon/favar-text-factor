@@ -15,6 +15,7 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, save_raw
+from src.fetch.retry import with_retries
 
 BASE = "https://data-api.ecb.europa.eu/service/data/"
 SOURCE = "ecb"
@@ -27,20 +28,18 @@ class EcbError(RuntimeError):
 
 
 def _get(url: str, params: dict) -> requests.Response:
-    for attempt in range(4):
+    def send():
         wait = MIN_INTERVAL - (time.monotonic() - _last[0])
         if wait > 0:
             time.sleep(wait)
         try:
-            r = requests.get(url, params=params, timeout=120)
+            return requests.get(url, params=params, timeout=120)
         finally:
             _last[0] = time.monotonic()
-        if r.status_code == 200:
-            return r
-        if r.status_code not in (429, 500, 502, 503, 504):
-            break
-        time.sleep(2 ** (attempt + 1))
-    raise EcbError(f"ECB {url} failed: HTTP {r.status_code}")
+    r = with_retries(send)
+    if r.status_code != 200:
+        raise EcbError(f"ECB {url} failed: HTTP {r.status_code}")
+    return r
 
 
 def fetch_series(series: str, today: dt.date | None = None, raw_root=RAW_ROOT, daily: bool = False) -> pd.Series:

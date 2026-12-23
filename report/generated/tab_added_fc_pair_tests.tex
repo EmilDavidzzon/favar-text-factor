@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+target & h & ratio & ratio (a) & ratio (b) & ratio (c) & ratio (d) & p & p (a) & p (b) & p (c) & p (d) \\
+\midrule
+IP & 1 & 1.203 & 0.995 & 0.994 & 0.995 & 0.983 & 0.8235 & 0.0155 & 0.0106 & 0.2125 & 0.0101 \\
+IP & 3 & 1.124 & 0.990 & 0.989 & 0.986 & 0.975 & 0.8105 & 0.0067 & 0.0069 & 0.1075 & 0.0080 \\
+IP & 6 & 1.225 & 0.976 & 0.976 & 0.977 & 0.963 & 0.7647 & 0.0359 & 0.0356 & 0.0974 & 0.0385 \\
+IP & 12 & 0.309 & 0.947 & 0.946 & 0.942 & 0.933 & 0.1511 & 0.0856 & 0.0851 & 0.0920 & 0.0830 \\
+inflation & 1 & 0.979 & 1.016 & 1.009 & 1.018 & 1.008 & 0.1585 & 0.4239 & 0.2708 & 0.3259 & 0.2611 \\
+inflation & 3 & 0.913 & 0.989 & 0.986 & 0.981 & 0.984 & 0.1351 & 0.1621 & 0.1519 & 0.1551 & 0.1495 \\
+inflation & 6 & 0.778 & 0.931 & 0.928 & 0.899 & 0.919 & 0.1549 & 0.0913 & 0.0925 & 0.0926 & 0.0924 \\
+inflation & 12 & 0.658 & 0.824 & 0.816 & 0.728 & 0.775 & 0.1526 & 0.1266 & 0.1268 & 0.1240 & 0.1260 \\
+unemployment & 1 & 0.886 & 0.985 & 0.974 & 1.018 & 1.015 & 0.1472 & 0.0798 & 0.0959 & 0.6218 & 0.4661 \\
+unemployment & 3 & 0.912 & 0.989 & 0.992 & 1.069 & 1.015 & 0.1424 & 0.0485 & 0.0799 & 0.9202 & 0.3268 \\
+unemployment & 6 & 0.385 & 0.971 & 1.003 & 1.019 & 1.070 & 0.1550 & 0.1218 & 0.1609 & 0.9595 & 0.6202 \\
+unemployment & 12 & 0.114 & 0.962 & 1.044 & 1.048 & 1.133 & 0.1526 & 0.1596 & 0.5759 & 0.9650 & 0.7877 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{US, what the speeches add to the FAVAR on windows from 1997, origins from 2005-01: RMSE of the model with speeches divided by that of the model without them, and one-sided Clark-West p-value. (a) without the origin May 2020, (b) without the origins May and June 2020, (c) origins before 2020, (d) without the targets that hold a month between March 2020 and June 2021. The columns without a letter are the preregistered comparison. The p-values are not adjusted for the number of tests.}
+\label{tab:addfcpairtests}
+\end{table}

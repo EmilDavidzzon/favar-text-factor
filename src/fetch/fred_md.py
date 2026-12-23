@@ -37,6 +37,8 @@ from urllib.parse import urljoin, urlparse
 import pandas as pd
 import requests
 
+from src.fetch.retry import with_retries
+
 PAGE_URL = "https://www.stlouisfed.org/research/economists/mccracken/fred-databases"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RAW_ROOT = REPO_ROOT / "data" / "raw"
@@ -192,10 +194,14 @@ def _already_cached(filename: str, manifest: list[dict], raw_root: Path) -> Path
 # --------------------------------------------------------------------------- download
 
 
-def _get(session: requests.Session, url: str, stream: bool = False) -> requests.Response:
+def _ask(session: requests.Session, url: str, stream: bool = False) -> requests.Response:
     resp = session.get(url, timeout=TIMEOUT_SECONDS, stream=stream)
     resp.raise_for_status()
     return resp
+
+
+def _get(session: requests.Session, url: str) -> requests.Response:
+    return with_retries(lambda: _ask(session, url))
 
 
 def _download(session: requests.Session, rf: RemoteFile, dest_dir: Path) -> tuple[Path, str, int]:
@@ -204,18 +210,21 @@ def _download(session: requests.Session, rf: RemoteFile, dest_dir: Path) -> tupl
     if dest.exists():
         raise FredMdError(f"Refusing to overwrite existing raw file {dest}")
     tmp = dest.with_suffix(dest.suffix + ".part")
-    h = hashlib.sha256()
-    n = 0
-    with _get(session, rf.url, stream=True) as resp, tmp.open("wb") as fh:
-        for chunk in resp.iter_content(chunk_size=1 << 20):
-            fh.write(chunk)
-            h.update(chunk)
-            n += len(chunk)
+
+    def transfer() -> tuple[str, int]:   # from the start each time, so a file that breaks off is never kept
+        h, n = hashlib.sha256(), 0
+        with _ask(session, rf.url, stream=True) as resp, tmp.open("wb") as fh:
+            for chunk in resp.iter_content(chunk_size=1 << 20):
+                fh.write(chunk)
+                h.update(chunk)
+                n += len(chunk)
+        return h.hexdigest(), n
+    sha, n = with_retries(transfer)
     if n == 0:
         tmp.unlink()
         raise FredMdError(f"Empty download from {rf.url}")
     tmp.rename(dest)
-    return dest, h.hexdigest(), n
+    return dest, sha, n
 
 
 def fetch(
@@ -307,18 +316,29 @@ def read_fred_md_csv(source) -> tuple[pd.DataFrame, pd.Series]:
     return data, tcodes
 
 
+def _newest(kind: str, raw_root: Path) -> Path:
+    """The file of this kind that was downloaded last, among those on this machine. The manifest is in the repository
+    and the daily job adds to it, so its newest lines can name files that are not here."""
+    rows = [r for r in read_manifest(raw_root / "MANIFEST.csv")
+            if r["source"] == SOURCE_DIR and r["kind"] == kind and (raw_root / r["path"]).exists()]
+    if not rows:
+        raise FredMdError(f"No {kind} FRED-MD file on this machine. Run python -m src.fetch.fred_md first.")
+    return raw_root / max(rows, key=lambda r: (r["download_date"], r["filename"]))["path"]
+
+
 def latest_current_path(raw_root: Path = RAW_ROOT) -> Path:
     """Path of the most recently downloaded current FRED-MD file."""
-    rows = [r for r in read_manifest(raw_root / "MANIFEST.csv")
-            if r["source"] == SOURCE_DIR and r["kind"] == "current"]
-    if not rows:
-        raise FredMdError("No current FRED-MD file cached. Run python -m src.fetch.fred_md first.")
-    rows.sort(key=lambda r: (r["download_date"], r["filename"]))
-    return raw_root / rows[-1]["path"]
+    return _newest("current", raw_root)
 
 
-def load_current(raw_root: Path = RAW_ROOT) -> tuple[pd.DataFrame, pd.Series]:
-    return read_fred_md_csv(latest_current_path(raw_root))
+def load_current(raw_root: Path = RAW_ROOT, vintage: str | None = None) -> tuple[pd.DataFrame, pd.Series]:
+    """The newest file, or the vintage asked for ("2026-11"), so that a published US result can be computed again after
+    newer files have come."""
+    return load_vintage(vintage, raw_root) if vintage else read_fred_md_csv(latest_current_path(raw_root))
+
+
+def add_vintage_option(ap) -> None:
+    ap.add_argument("--vintage", help='FRED-MD vintage to use, for example 2026-11 (default: the newest file); see "How to reproduce" in README.md')
 
 
 # Archive members are named like "1999-08.csv", "2017-03.csv", "FRED-MD_2024m03.csv"
@@ -383,12 +403,7 @@ def load_appendix(raw_root: Path = RAW_ROOT) -> pd.DataFrame:
     case-insensitive because the appendix and the data differ in case for a
     few names (e.g. IPB51222s vs IPB51222S).
     """
-    rows = [r for r in read_manifest(raw_root / "MANIFEST.csv")
-            if r["source"] == SOURCE_DIR and r["kind"] == "appendix"]
-    if not rows:
-        raise FredMdError("FRED-MD appendix not cached. Run python -m src.fetch.fred_md first.")
-    path = raw_root / sorted(rows, key=lambda r: r["download_date"])[-1]["path"]
-    with zipfile.ZipFile(path) as zf:
+    with zipfile.ZipFile(_newest("appendix", raw_root)) as zf:
         member = next(n for n in zf.namelist() if n.endswith("FRED-MD_updated_appendix.csv"))
         app = pd.read_csv(io.BytesIO(zf.read(member)), encoding="latin-1")
     app["fred"] = app["fred"].str.strip()

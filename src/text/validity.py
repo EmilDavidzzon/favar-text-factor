@@ -19,7 +19,7 @@ import pandas as pd
 from scipy import stats
 
 from src.fetch import ecb, fred_api, riksbank
-from src.fetch.riksbank_events import fetch_events
+from src.fetch.riksbank_events import fetch_events, fetch_implementation_dates
 from src.text.validate import auc
 
 REPO = Path(__file__).resolve().parents[2]
@@ -28,6 +28,9 @@ OUT = REPO / "reports" / "results"
 THRESHOLD = 0.05          # percentage points
 INSTITUTIONS = ("riksbank", "ecb", "fed")
 LABELS = {-1: "cut", 0: "hold", 1: "hike"}
+# The cut of 15 October 2008 was decided on 8 October (Riksbank press release "Repo rate cut to 4.25 per cent"). The event
+# database gives no implementation date for it, and an announcement on liquidity of 13 October lies in between.
+DECIDED_ON = {pd.Timestamp("2008-10-15"): pd.Timestamp("2008-10-08")}
 
 
 def policy_rates() -> dict[str, pd.Series]:
@@ -60,9 +63,11 @@ def aucs(score: np.ndarray, y: np.ndarray) -> dict:
             "cut_vs_rest": round(auc(-score[y == -1], -score[y != -1]), 3)}
 
 
-def ordered_logit(df: pd.DataFrame, score: str, pooled: bool) -> dict:
+def ordered_logit(df: pd.DataFrame, score: str, pooled: bool, extra: tuple[str, ...] = ()) -> dict:
+    """The next decision on the standardised score and this month's decision (and any extra columns of df)."""
     from statsmodels.miscmodels.ordinal_model import OrderedModel
-    X = pd.DataFrame({"score": df[score + "_z"], "now_hike": (df.now == 1).astype(float), "now_cut": (df.now == -1).astype(float)})
+    X = pd.DataFrame({"score": df[score + "_z"], "now_hike": (df.now == 1).astype(float), "now_cut": (df.now == -1).astype(float),
+                      **{c: df[c].astype(float) for c in extra}})
     if pooled:
         for inst in INSTITUTIONS[1:]:
             X["inst_" + inst] = (df.institution == inst).astype(float)
@@ -78,13 +83,21 @@ def ordered_logit(df: pd.DataFrame, score: str, pooled: bool) -> dict:
         return {"error": str(e)[:200], "n": int(len(df))}
 
 
+def last_finished_month(daily: pd.Series) -> pd.Period:
+    """The last month that is over in a daily series, that is, whose last weekday the series has reached."""
+    end = daily.index.max()
+    month = end.to_period("M")
+    last_weekday = pd.bdate_range(month.start_time, month.end_time.normalize())[-1]
+    return month if end >= last_weekday else month - 1
+
+
 def policy_monthly(mf: pd.DataFrame, rates: dict) -> tuple[dict, pd.DataFrame, pd.DataFrame]:
     rows = []
     for inst in INSTITUTIONS:
         me = month_end(rates[inst])
         nxt = direction(me.shift(-1) - me).rename("next")
         now = direction(me - me.shift(1)).rename("now")
-        last_ok = me.index[-2]     # the next month must be complete
+        last_ok = last_finished_month(rates[inst]) - 1     # the next month must be over
         f = mf[(mf.institution == inst) & ~mf.carried_forward].copy()
         f["period"] = pd.to_datetime(f.month).dt.to_period("M")
         f = f[(f.period >= me.index[1]) & (f.period <= last_ok)]
@@ -113,21 +126,44 @@ def policy_monthly(mf: pd.DataFrame, rates: dict) -> tuple[dict, pd.DataFrame, p
     return res, pd.concat(conf, ignore_index=True), d
 
 
-def policy_meetings_riksbank(sc: pd.DataFrame, rate: pd.Series) -> dict:
+def riksbank_decisions(rate: pd.Series, announcements: pd.DatetimeIndex, implemented: pd.Series) -> pd.Series:
+    """The change in the policy rate decided at each announcement, in percentage points (0: a hold).
+
+    A change belongs to the announcement whose implementation date is the day of the change, otherwise to the latest
+    announcement before that day, with one exception by hand (DECIDED_ON). Changes after the last implementation date
+    in the database belong to announcements that the database doesn't have yet.
+    """
+    out = pd.Series(0.0, index=announcements)
+    change = rate.diff()
+    change = change[(change.abs() > 1e-9) & (change.index > announcements.min()) & (change.index <= implemented.max())]
+    for day, size in change.items():
+        on_that_day = implemented.index[implemented == day]
+        if day in DECIDED_ON:
+            decided = DECIDED_ON[day]
+        elif len(on_that_day):
+            decided = on_that_day[-1]
+        else:
+            decided = announcements[announcements < day][-1]
+        if decided in out.index:
+            out[decided] += size
+    return out
+
+
+def meeting_speeches(sc: pd.DataFrame, rate: pd.Series) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
+    """The Riksbank's speeches with the decision of the next announcement, and all announcement dates."""
     ev = fetch_events()
     ann = sorted(pd.to_datetime(ev.loc[ev["Type of announcement"].str.contains("Announcement"), "Date"]).unique())
     ann = pd.DatetimeIndex(ann)
+    decided = riksbank_decisions(rate, ann, fetch_implementation_dates())
     s = sc[(sc.institution == "riksbank") & sc.date_source.eq("date field") & sc.english].copy()
     s["speech_date"] = pd.to_datetime(s.speech_date)
     s = s[(s.speech_date >= ann.min()) & (s.speech_date < ann.max())]
-    def at(day):
-        x = rate[rate.index <= day]
-        return x.iloc[-1] if len(x) else np.nan
-    nxt = []
-    for d in s.speech_date:
-        a = ann[ann > d][0]
-        nxt.append(at(a + pd.Timedelta(days=7)) - at(a - pd.Timedelta(days=1)))
-    s["next"] = direction(pd.Series(nxt, index=s.index))
+    s["next"] = direction(decided).reindex([ann[ann > d][0] for d in s.speech_date]).to_numpy()
+    return s, ann
+
+
+def policy_meetings_riksbank(sc: pd.DataFrame, rate: pd.Series) -> dict:
+    s, ann = meeting_speeches(sc, rate)
     out = {"n_speeches": int(len(s)), "announcements": int(len(ann)),
            "next_decisions": {LABELS[k]: int(v) for k, v in s.next.value_counts().sort_index().items()}}
     for scn in ("hawk", "tone"):

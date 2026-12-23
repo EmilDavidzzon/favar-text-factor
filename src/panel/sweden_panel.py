@@ -37,7 +37,10 @@ class SwedenPanel:
     em_iterations: int
 
 
-def build_sweden_panel(levels: pd.DataFrame, cfg: dict) -> SwedenPanel:
+def build_sweden_panel(levels: pd.DataFrame, cfg: dict, lagged: list[str] | None = None) -> SwedenPanel:
+    """The panel of one window. lagged: series that enter X one month late (the slow ones at a forecast origin, which
+    are published a month later). They are lagged before the gaps are filled, so that no month of X is empty for them
+    by construction; X then starts one month after the window does."""
     pcfg = cfg["panel"]
     start, end = cfg["sample"]["start"], cfg["sample"]["end"]
     specs = {s["id"]: s for s in cfg["series"]}
@@ -86,6 +89,9 @@ def build_sweden_panel(levels: pd.DataFrame, cfg: dict) -> SwedenPanel:
     out_rows = [(d, c, window.at[d, c]) for c in keep for d in mask_all.index[mask_all[c].to_numpy()]]
     outliers = pd.DataFrame(out_rows, columns=["date", "series", "value"])
     cleaned = cleaned_all[keep]
+    if lagged:
+        late = [c for c in keep if c in lagged]
+        cleaned = cleaned.assign(**{c: cleaned[c].shift(1) for c in late}).iloc[1:]
     em = em_impute(cleaned.to_numpy(), r=pcfg["em_factors"])
     X = pd.DataFrame(em.filled, index=cleaned.index, columns=keep)
     return SwedenPanel(X=X, transformed=cleaned_all, adjusted_levels=adjusted_df, meta=meta, dropped=dropped,

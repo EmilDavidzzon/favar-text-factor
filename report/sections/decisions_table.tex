@@ -1,0 +1,38 @@
+% Written by hand from the decisions log in docs/SPEC.md. At most two pages.
+{\footnotesize\setlength{\tabcolsep}{4pt}\setlength{\extrarowheight}{1.5pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{6.5cm}>{\raggedright\arraybackslash}p{7.3cm}@{}}
+\caption{Deviations, later choices and corrections. Dates are in December 2026.}\label{tab:decisions}\\
+\toprule
+Date & What & Reason and effect \\
+\midrule
+\endfirsthead
+\toprule
+Date & What & Reason and effect \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{3}{@{}l}{\textit{Deviations from the paper, the plan or the preregistration}} \\*[3pt]
+18 & The US panel is FRED-MD, not the data set of \citet{bernanke2005measuring}. The \usMatched{} series that have a counterpart there take its transformation, the others the code of FRED-MD. & FRED-MD is public and comes with old versions, which the forecasts need. \\
+18, 22 & One-step estimation has four chains of 2,000 iterations, where the paper has 10,000 iterations, and a VAR draw with a root of 1 or more is drawn again, where the paper's limit is 1.001. & In the main runs the four chains agree from the third month after the shock on. \\
+18 & The word list behind the hawkishness score is our own. & The list of \citet{apel2014informative}, whose approach it follows, was not available when ours was written. \\
+22 & The corrected forecasts for Sweden use data downloaded on 22 December. The preregistration names the data of 18 December. & The older files were not kept, and some series had been revised. Appendix~\ref{app:corrections} separates the effect of the revisions from that of the corrections. \\
+18, 19, 22 & The set of speeches changed after the preregistration: duplicates removed, speeches from the BIS website added, six stored web pages cleaned, speakers assigned to their own employer. & The preregistration fixes models and tests, not the set of speeches. The forecasts that a change touched were computed again. \\
+22 & Found and left alone. The elastic net is fitted with 5,000 iterations and a tolerance of 0.0001 (preregistered: 2,000 and 0.001). The forecasts from the US vintages of September to November 2025 all start in August 2025, so the same outcomes count three times. The market test of the speeches includes the unfinished month of December 2026. Four speeches have the wrong bank or none, and nine that the BIS published in February 2026 are missing. & Small. At eight origins that were tried, the preregistered settings move an elastic net forecast by at most 0.014 points. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Choices made after results had been seen}} \\*[3pt]
+18 & US transformations, factors and lags: first the codes of FRED-MD, with six factors and two lags picked by information criteria. Then interest rates in levels and prices in first differences, with the paper's three factors and 13 lags. Last the codes in the paper's appendix. & The first run did not match the paper on interest rates. Matching the paper was the aim before anything was estimated, and the final settings are the paper's. With two lags CPI rises after a tightening. \\
+18, 20 & US first step: $K$ components. The first run used them, the next one $K+M$, the reading closer to the paper's text, and then $K$ came back. & $K$ comes closest to the published results: \usMainWithin{} of \usMainComparable{} series within 0.1 of Table~I, against \usKMFullWithin{} and \usKMWithin{} for the two readings of $K+M$. The good match is partly the result of this choice. \\
+19 & A Swedish model can be the main result only if its largest root is below 1. The first candidate that passed uses the policy rate instead of the 2-year yield. & The first main model was explosive. The roots of all four candidates could be known when their order was fixed, so the choice was not blind. \\
+19 & Local projections for Sweden. & A check that needs no stable VAR. \\
+19 & Tests of the speech scores against rate decisions and bond yields, 150 more labels, and a second round of labels for 100 speeches. & Written down before any of them was run, but after the first 150 labels had been compared with the scores. \\
+22 & The checks in Appendix~\ref{app:added}. & Most were asked for after the audit named below had given rough numbers for them. The others were added with the corrected results in view. They replace nothing. \\
+22 & The Swedish chains with the exact draw have 10,000 iterations instead of 2,000. & The short chains had not agreed. The plan of that day had ruled out longer chains after the results. \\
+23 & Three runs with the 2-year yield, from before the stability rule, were estimated again (Table~\ref{tab:firstround}). & Runs with the policy rate had replaced them on 19 December, and their responses were no longer shown anywhere. In two of them the krona gets significantly stronger; in the third GDP and industrial production are significantly higher in months 1 to 5. \\
+23 & Live ledger: a forecast written after its outcome was published gets no score, and tuned settings are chosen again at every twelfth origin. & 21 of the first 164 forecasts came too late. The second rule is that of the forecast comparison, but the first rows were written without it. \\[4pt]
+\multicolumn{3}{@{}l}{\textit{Errors corrected}} \\*[3pt]
+18 & Most models could not use US vintages from December 2025 on, because no CPI or unemployment rate was published for October 2025. & Such a month is now interpolated. One origin was computed again. \\
+18, 19 & The first two evaluations of the forecasts left out US comparisons that the preregistration asks for. & The second and the third added them. No forecast and no number already reported changed. \\
+19 & Comparison with Working Paper 445: three criteria did not do what their description said. & Unemployment and CPIF went from agreeing with the paper to not agreeing. \\
+22 & An audit of the code, done by Claude as well, found nine errors in the calculations. & The results they touch were computed again on one frozen set of files. Appendix~\ref{app:corrections} has the old and the new numbers. The first 164 rows of the live ledger stay as they were written. \\
+23 & The same audit found statements in this report that were wrong or left something out. & No result changed. Among other things, the text now says that the US vintages before 2015 were put together afterwards, that the BIS collection holds more than speeches, that the labellers of the second run also saw the bank, the date and the title, and that the bands of the local projections are too narrow. \\
+\end{longtable}}

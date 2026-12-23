@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+ & items & speeches & press conf. & interviews & hearings & articles & AUC, all & speeches only & as many left out at random & with a match \\
+\midrule
+Riksbank & 523 & 481 & 0 & 0 & 41 & 1 & 0.752 & 0.743 & 0.751 (0.720) & 0.761 \\
+ECB & 2,729 & 1,920 & 281 & 295 & 218 & 15 & 0.854 & 0.786 & 0.820 (0.769) & 0.843 \\
+Federal Reserve & 2,525 & 2,229 & 24 & 0 & 272 & 0 & 0.605 & 0.559 & 0.605 (0.567) & 0.614 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{What the corpus holds, on 22 December 2026. The kind of each item is read from its title and the BIS description. Hearings: testimony and statements before a parliament or one of its committees. AUC: hikes against cuts in the policy test of Table~\ref{tab:textpolicy}, with all items, with speeches only, with as many items left out at random as there are other items (mean and, in brackets, 5th percentile of 500 draws), and with only the items that have a match in the dictionary.}
+\label{tab:textitems}
+\end{table}

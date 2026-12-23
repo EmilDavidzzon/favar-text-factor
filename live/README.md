@@ -2,6 +2,8 @@
 
 Written by `src/eval/live.py` in the daily workflow. The files only grow. Before each commit the workflow compares them with `main` (`src/eval/check_ledger.py`): the old version must be the beginning of the new one, new rows must have a later origin than the country's rows before them, and every row needs its hash in `forecasts.sha256`. Pull requests are checked against `main` in the same way. The hash file lies next to the ledger and could be rewritten with it, so the proof that no row was changed is the git history of `main`, where force pushes are blocked: `git log -p live/forecasts.csv`.
 
+The forecasting code was corrected on 22 December 2026 (`docs/SPEC.md`, entry of that day: Swedish data lag, gap filling, Bayesian VAR, speakers' affiliations). Rows written before the correction was merged come from the old code and stay as they are.
+
 ## Which rows count
 
 A row counts only if it was written before its outcome was first published.
@@ -13,7 +15,7 @@ A row counts only if it was written before its outcome was first published.
 
 ## Hyperparameters
 
-The elastic net, the random forest, LightGBM and the BVAR have settings that are chosen by cross-validation. The ledger chooses them as the backtest does, at every twelfth origin. Counted from the backtest's first origin (2013-01 for Sweden, 2000-01 for the US), that is each January, and the choice then holds for the twelve origins from January to December. It is worked out again at each origin, from the data up to January, so a revision of the Swedish data can still change it within the year.
+The elastic net, the random forest, LightGBM and the BVAR have settings that are chosen by cross-validation. The ledger chooses them as the backtest does, at every twelfth origin. Counted from the backtest's first origin (2013-01 for Sweden, 2000-01 for the US), that is each January, and the choice then holds for the twelve origins from January to December. It is worked out again at each origin, from the data up to January, so revised Swedish data, or a corrected bug like those of 22 December 2026, can still change it within the year.
 
 The first 164 rows (origin 2026-11) used another rule: they chose the settings at their own origin. Under the backtest's rule 21 of the 48 US rows from these four models would have been different, the BVAR's one-month forecast of industrial production for example 5.09 instead of -0.13.
 
@@ -46,6 +48,8 @@ Example: `sweden,2026-11,...,ip,1,FAVAR_TEXT,26.9355,...` is a forecast that Swe
 ## scores.csv
 
 Appended when an outcome is in the data: the forecast, the `outcome` in the same unit, `error` (outcome minus forecast) and `scored_at`. Rows that do not count and empty forecasts have no score.
+
+An outcome is fixed on the first day on which it is in the data and is not changed when the data are revised later. For Swedish inflation it is CPIF, adjusted for seasonal variation by this project with the data of that day. The backtest adjusts the whole sample at once, so that later months also affect its outcomes. Live errors for Swedish inflation can therefore not be compared one to one with those of the backtest.
 
 ## first_releases.csv
 

@@ -65,6 +65,9 @@ def build_us_panel(data: pd.DataFrame, tcodes: pd.Series, appendix: pd.DataFrame
     X = pd.DataFrame(em.filled, index=cleaned.index, columns=keep)
 
     app = appendix.reindex(keep)
+    unknown = app.index[app["group"].isna()].tolist()
+    if unknown:
+        raise ValueError(f"FRED-MD columns that its appendix does not list, so their group is unknown (renamed at the source?): {', '.join(unknown)}")
     groups = app["group"].astype(int)
     slow = classify_speed(keep, groups, cfg["speed"]["slow_groups"], cfg["speed"].get("overrides"))
 

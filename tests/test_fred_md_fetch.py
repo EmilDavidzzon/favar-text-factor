@@ -115,3 +115,28 @@ def test_download_refuses_to_overwrite(tmp_path):
     with pytest.raises(f.FredMdError):
         f._download(None, rf, tmp_path)
     assert (tmp_path / "x.csv").read_text() == "old"
+
+
+def write_manifest(raw, *rows):
+    with (raw / "MANIFEST.csv").open("w") as fh:
+        print(",".join(f.MANIFEST_FIELDS), file=fh)
+        for kind, vintage, day, name in rows:
+            print(",".join({"source": "fred_md", "kind": kind, "vintage": vintage, "filename": name, "download_date": day,
+                            "path": f"fred_md/{day}/{name}"}.get(k, "") for k in f.MANIFEST_FIELDS), file=fh)
+
+
+def test_a_download_that_happened_on_another_machine_does_not_count(tmp_path):
+    """The manifest is in the repository and the daily job adds to it, but the files are not. After a pull its newest
+    line names a file that is not here."""
+    write_manifest(tmp_path, ("current", "2026-11", "2026-12-22", "2026-11-md.csv"), ("appendix", "", "2026-12-22", "a.zip"),
+                   ("current", "2026-12", "2026-12-30", "2026-12-md.csv"), ("appendix", "", "2026-12-30", "a.zip"))
+    for read in (f.latest_current_path, f.load_appendix):
+        with pytest.raises(f.FredMdError, match="python -m src.fetch.fred_md"):
+            read(tmp_path)
+    folder = tmp_path / "fred_md" / "2026-12-22"
+    folder.mkdir(parents=True)
+    (folder / "2026-11-md.csv").write_text("x")
+    with zipfile.ZipFile(folder / "a.zip", "w") as z:
+        z.writestr("FRED-MD_updated_appendix.csv", "id,tcode,fred,description,group\n1,5,RPI,Real Personal Income,1\n")
+    assert f.latest_current_path(tmp_path) == folder / "2026-11-md.csv"
+    assert list(f.load_appendix(tmp_path).index) == ["RPI"]

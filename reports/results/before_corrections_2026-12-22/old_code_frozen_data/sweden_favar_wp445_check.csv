@@ -1,0 +1,8 @@
+item,wp445,ours,agrees,band_excludes_zero
+Krona on impact (KIX),appreciates at once (the index falls),"-0.066% at h=0; 90% band [-0.091, +0.069]",True,False
+Krona after 12 months (KIX),appreciation persists,"+0.132% at h=12; 90% band [-1.279, +2.117]",False,False
+Krona on impact (SEK per EUR),appreciates at once (the index falls),"-0.040% at h=0; 90% band [-0.062, +0.097]",True,False
+Krona after 12 months (SEK per EUR),appreciation persists,"+0.342% at h=12; 90% band [-0.881, +2.282]",False,False
+GDP indicator: timing,"close to zero at first, trough after more than two years",h=0: +0.010%; trough -0.584% at h=40,True,False
+CPIF: timing,"slow to react, falls until about two years after the shock",h=0: +0.023%; trough -0.298% at h=48,False,False
+Unemployment rate,"rises somewhat in the first months, elevated for about two years",mean h=1 to 6: -0.027 pp; h=24: +0.014 pp; max +0.020 pp at h=35,False,False

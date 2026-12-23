@@ -1,8 +1,8 @@
-"""Backlog: sub-sample stability of the Swedish responses, before and after 2015.
+"""The Swedish responses before and after 2015.
 
     python -m src.models.run_subsample
 
-Same specification as the main Swedish run (RUNBOOK section 5), estimated separately on
+The specification of the first main Swedish run (2-year yield, 6 lags), estimated separately on
 2001-02 to 2014-12 and 2015-01 to 2026-09. Split at January 2015; the policy rate went below zero in February 2015.
 Short samples: 6 lags with 7 states leave about 90 to 120 degrees of freedom per equation.
 """
@@ -15,6 +15,7 @@ import warnings
 import pandas as pd
 
 from src.models import run_sweden_favar as sw
+from src.report import estimated
 
 SPLITS = {"pre2015": {"start": "2001-02", "end": "2014-12"}, "post2015": {"start": "2015-01", "end": "2026-09"}}
 
@@ -37,6 +38,7 @@ def main() -> None:
     irf = pd.concat([ref] + frames, ignore_index=True)
     irf[irf.spec != "main"].round(6).to_csv(sw.RESULTS / "sweden_favar_subsample_irf.csv", index=False)
     (sw.RESULTS / "sweden_favar_subsample_meta.json").write_text(json.dumps(metas, indent=2) + "\n")
+    estimated.note("sub_samples")
     sw.robustness_figure(irf, list(SPLITS), {k: sw.RUN_LABELS.get(k, k) for k in SPLITS}, sw.FIGURES / "sweden_favar_subsample.png",
                          "Sweden, 2-year yield as indicator: sub-samples before and after 2015", main_label="first run, full sample")
 

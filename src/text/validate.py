@@ -71,6 +71,8 @@ def main() -> None:
             conf.append(ct.reset_index().assign(score=score, labels=key.strip("_") or "first150"))
     res["labels"] = m[m["sample"] == "first"].label.value_counts().to_dict()
     res["labels_300"] = m.label.value_counts().to_dict()
+    # labelled speeches that are in the corpus; the others were made by speakers of other institutions (decisions log, 2026-12-22, D1)
+    res["labels_used"] = m[m.hawk.notna()].label.value_counts().to_dict()
     res["labeller"] = "Claude, from text excerpts (first 150 in the first run, 150 more in the second run); not human labels"
     p2f = REPO / "data" / "scores" / "validation_labels_pass2.csv"
     if p2f.exists():

@@ -1,0 +1,443 @@
+{
+  "riksbank": {
+    "months_in_calendar": 357,
+    "months_with_speeches": 243,
+    "months_before_a_change": 57,
+    "same_sign_as_last_change": 46,
+    "last_change": {
+      "hike_vs_cut": {
+        "auc": 0.807,
+        "lo": 0.699,
+        "hi": 0.886,
+        "n_pos": 28,
+        "n_neg": 29,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.729,
+        "lo": 0.626,
+        "hi": 0.82,
+        "n_pos": 28,
+        "n_neg": 215,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.619,
+        "lo": 0.529,
+        "hi": 0.702,
+        "n_pos": 29,
+        "n_neg": 214,
+        "draws_without_auc": 0
+      }
+    },
+    "hawk": {
+      "hike_vs_cut": {
+        "auc": 0.752,
+        "lo": 0.591,
+        "hi": 0.862,
+        "n_pos": 28,
+        "n_neg": 29,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.611,
+        "lo": 0.49,
+        "hi": 0.703,
+        "n_pos": 28,
+        "n_neg": 215,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.666,
+        "lo": 0.552,
+        "hi": 0.781,
+        "n_pos": 29,
+        "n_neg": 214,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": 0.339,
+        "se": 0.161,
+        "p": 0.0347,
+        "n": 243
+      }
+    },
+    "tone": {
+      "hike_vs_cut": {
+        "auc": 0.679,
+        "lo": 0.437,
+        "hi": 0.82,
+        "n_pos": 28,
+        "n_neg": 29,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.591,
+        "lo": 0.424,
+        "hi": 0.692,
+        "n_pos": 28,
+        "n_neg": 215,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.603,
+        "lo": 0.471,
+        "hi": 0.714,
+        "n_pos": 29,
+        "n_neg": 214,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": 0.225,
+        "se": 0.149,
+        "p": 0.1303,
+        "n": 243
+      }
+    }
+  },
+  "ecb": {
+    "months_in_calendar": 333,
+    "months_with_speeches": 329,
+    "months_before_a_change": 58,
+    "same_sign_as_last_change": 48,
+    "last_change": {
+      "hike_vs_cut": {
+        "auc": 0.842,
+        "lo": 0.74,
+        "hi": 0.909,
+        "n_pos": 29,
+        "n_neg": 29,
+        "draws_without_auc": 1
+      },
+      "hike_vs_rest": {
+        "auc": 0.808,
+        "lo": 0.726,
+        "hi": 0.875,
+        "n_pos": 29,
+        "n_neg": 300,
+        "draws_without_auc": 1
+      },
+      "cut_vs_rest": {
+        "auc": 0.558,
+        "lo": 0.482,
+        "hi": 0.643,
+        "n_pos": 29,
+        "n_neg": 300,
+        "draws_without_auc": 0
+      }
+    },
+    "hawk": {
+      "hike_vs_cut": {
+        "auc": 0.854,
+        "lo": 0.726,
+        "hi": 0.962,
+        "n_pos": 29,
+        "n_neg": 29,
+        "draws_without_auc": 1
+      },
+      "hike_vs_rest": {
+        "auc": 0.807,
+        "lo": 0.711,
+        "hi": 0.894,
+        "n_pos": 29,
+        "n_neg": 300,
+        "draws_without_auc": 1
+      },
+      "cut_vs_rest": {
+        "auc": 0.557,
+        "lo": 0.42,
+        "hi": 0.723,
+        "n_pos": 29,
+        "n_neg": 300,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": 0.274,
+        "se": 0.175,
+        "p": 0.1165,
+        "n": 329
+      }
+    },
+    "tone": {
+      "hike_vs_cut": {
+        "auc": 0.644,
+        "lo": 0.379,
+        "hi": 0.877,
+        "n_pos": 29,
+        "n_neg": 29,
+        "draws_without_auc": 1
+      },
+      "hike_vs_rest": {
+        "auc": 0.535,
+        "lo": 0.325,
+        "hi": 0.74,
+        "n_pos": 29,
+        "n_neg": 300,
+        "draws_without_auc": 1
+      },
+      "cut_vs_rest": {
+        "auc": 0.654,
+        "lo": 0.526,
+        "hi": 0.779,
+        "n_pos": 29,
+        "n_neg": 300,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": 0.15,
+        "se": 0.148,
+        "p": 0.3117,
+        "n": 329
+      }
+    }
+  },
+  "fed": {
+    "months_in_calendar": 359,
+    "months_with_speeches": 355,
+    "months_before_a_change": 78,
+    "same_sign_as_last_change": 67,
+    "last_change": {
+      "hike_vs_cut": {
+        "auc": 0.858,
+        "lo": 0.749,
+        "hi": 0.915,
+        "n_pos": 45,
+        "n_neg": 33,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.754,
+        "lo": 0.644,
+        "hi": 0.839,
+        "n_pos": 45,
+        "n_neg": 310,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.649,
+        "lo": 0.556,
+        "hi": 0.738,
+        "n_pos": 33,
+        "n_neg": 322,
+        "draws_without_auc": 0
+      }
+    },
+    "hawk": {
+      "hike_vs_cut": {
+        "auc": 0.605,
+        "lo": 0.434,
+        "hi": 0.759,
+        "n_pos": 45,
+        "n_neg": 33,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.621,
+        "lo": 0.476,
+        "hi": 0.746,
+        "n_pos": 45,
+        "n_neg": 310,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.506,
+        "lo": 0.381,
+        "hi": 0.626,
+        "n_pos": 33,
+        "n_neg": 322,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": 0.035,
+        "se": 0.14,
+        "p": 0.8031,
+        "n": 355
+      }
+    },
+    "tone": {
+      "hike_vs_cut": {
+        "auc": 0.6,
+        "lo": 0.466,
+        "hi": 0.72,
+        "n_pos": 45,
+        "n_neg": 33,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.556,
+        "lo": 0.466,
+        "hi": 0.65,
+        "n_pos": 45,
+        "n_neg": 310,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.558,
+        "lo": 0.423,
+        "hi": 0.661,
+        "n_pos": 33,
+        "n_neg": 322,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": -0.013,
+        "se": 0.134,
+        "p": 0.9228,
+        "n": 355
+      }
+    }
+  },
+  "pooled": {
+    "months_in_calendar": 359,
+    "months_with_speeches": 927,
+    "months_before_a_change": 193,
+    "same_sign_as_last_change": 161,
+    "last_change": {
+      "hike_vs_cut": {
+        "auc": 0.838,
+        "lo": 0.78,
+        "hi": 0.88,
+        "n_pos": 102,
+        "n_neg": 91,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.769,
+        "lo": 0.707,
+        "hi": 0.82,
+        "n_pos": 102,
+        "n_neg": 825,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.608,
+        "lo": 0.549,
+        "hi": 0.67,
+        "n_pos": 91,
+        "n_neg": 836,
+        "draws_without_auc": 0
+      }
+    },
+    "hawk": {
+      "hike_vs_cut": {
+        "auc": 0.722,
+        "lo": 0.612,
+        "hi": 0.8,
+        "n_pos": 102,
+        "n_neg": 91,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.673,
+        "lo": 0.582,
+        "hi": 0.743,
+        "n_pos": 102,
+        "n_neg": 825,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.573,
+        "lo": 0.497,
+        "hi": 0.658,
+        "n_pos": 91,
+        "n_neg": 836,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": 0.183,
+        "se": 0.088,
+        "p": 0.0373,
+        "n": 927
+      }
+    },
+    "tone": {
+      "hike_vs_cut": {
+        "auc": 0.649,
+        "lo": 0.509,
+        "hi": 0.769,
+        "n_pos": 102,
+        "n_neg": 91,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.564,
+        "lo": 0.473,
+        "hi": 0.658,
+        "n_pos": 102,
+        "n_neg": 825,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.601,
+        "lo": 0.508,
+        "hi": 0.683,
+        "n_pos": 91,
+        "n_neg": 836,
+        "draws_without_auc": 0
+      },
+      "logit_with_last_change": {
+        "coef": 0.11,
+        "se": 0.082,
+        "p": 0.179,
+        "n": 927
+      }
+    }
+  },
+  "riksbank_meetings": {
+    "months_in_calendar": 254,
+    "n_speeches": 325,
+    "hawk": {
+      "hike_vs_cut": {
+        "auc": 0.733,
+        "lo": 0.585,
+        "hi": 0.814,
+        "n_pos": 99,
+        "n_neg": 49,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.653,
+        "lo": 0.525,
+        "hi": 0.729,
+        "n_pos": 99,
+        "n_neg": 226,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.647,
+        "lo": 0.556,
+        "hi": 0.718,
+        "n_pos": 49,
+        "n_neg": 276,
+        "draws_without_auc": 0
+      }
+    },
+    "tone": {
+      "hike_vs_cut": {
+        "auc": 0.645,
+        "lo": 0.472,
+        "hi": 0.741,
+        "n_pos": 99,
+        "n_neg": 49,
+        "draws_without_auc": 0
+      },
+      "hike_vs_rest": {
+        "auc": 0.6,
+        "lo": 0.478,
+        "hi": 0.676,
+        "n_pos": 99,
+        "n_neg": 226,
+        "draws_without_auc": 0
+      },
+      "cut_vs_rest": {
+        "auc": 0.576,
+        "lo": 0.474,
+        "hi": 0.656,
+        "n_pos": 49,
+        "n_neg": 276,
+        "draws_without_auc": 0
+      }
+    }
+  },
+  "definition": "last_change: sign of the latest change of at least 0.05 points up to and including month t; intervals: circular block bootstrap over calendar months, blocks of 24 months, 5000 draws, seed 20261218, 2.5 and 97.5 per cent"
+}

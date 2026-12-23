@@ -1,0 +1,26 @@
+\begin{table}[H]
+\centering
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrr}
+\toprule
+target & h & without & with & without (a) & with (a) & without (b) & with (b) \\
+\midrule
+IP & 1 & 0.943 & 1.135 & 0.901 & 0.897 & 0.976 & 0.970 \\
+IP & 3 & 1.011 & 1.137 & 0.903 & 0.893 & 0.990 & 0.979 \\
+IP & 6 & 0.888 & 1.088 & 0.966 & 0.943 & 1.035 & 1.010 \\
+IP & 12 & 3.586 & 1.110 & 1.107 & 1.048 & 1.145 & 1.084 \\
+inflation & 1 & 1.493 & 1.461 & 1.108 & 1.125 & 0.981 & 0.989 \\
+inflation & 3 & 2.005 & 1.831 & 1.135 & 1.122 & 1.086 & 1.071 \\
+inflation & 6 & 12.815 & 9.974 & 1.195 & 1.112 & 1.170 & 1.086 \\
+inflation & 12 & 1815.642 & 1194.863 & 1.275 & 1.051 & 1.259 & 1.027 \\
+unemployment & 1 & 1.259 & 1.116 & 1.290 & 1.270 & 0.964 & 0.939 \\
+unemployment & 3 & 1.141 & 1.041 & 1.140 & 1.127 & 0.954 & 0.947 \\
+unemployment & 6 & 2.203 & 0.848 & 1.011 & 0.982 & 0.937 & 0.940 \\
+unemployment & 12 & 14.555 & 1.664 & 2.143 & 2.061 & 0.973 & 1.016 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{US, the FAVAR on windows from 1997 without and with speeches, origins from 2005-01: RMSE relative to the autoregression. (a) without the origin May 2020, (b) without the origins May and June 2020.}
+\label{tab:addfcpair}
+\end{table}

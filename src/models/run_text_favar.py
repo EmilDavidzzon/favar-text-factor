@@ -1,4 +1,4 @@
-"""FAVAR plus speech factors, Sweden and the US (Phase 5 of the runbook, task T5).
+"""FAVAR plus speech factors, Sweden and the US.
 
     python -m src.models.run_text_favar
 
@@ -6,13 +6,14 @@ Text factor: the monthly mean dictionary hawkishness per institution (data/score
 carried forward in months without speeches. It enters as an observed variable.
   Sweden: Riksbank factor in the domestic block, ECB factor in the foreign block.
   US:     Federal Reserve factor, closed-economy FAVAR on 1997-01 to 2026-09 with the 1-year Treasury
-          yield (GS1) as indicator (RUNBOOK: 1-year yield after 2008), K = 3, 6 lags.
+          yield (GS1) as indicator, because the funds rate was at zero for years, K = 3, 6 lags.
 Orderings: main = each text factor just before its policy indicator; robustness = just after.
 Each comparison also runs the same model without text on the same sample.
 """
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 import warnings
@@ -32,6 +33,7 @@ from src.models.open_favar import open_favar_irf, standardize_cols  # noqa: E402
 from src.models.plots_us_bbe import AQUA, BAND, BLUE, INK, INK2, ORANGE  # noqa: E402
 from src.models.run_us_bbe import apply_transform_variant  # noqa: E402
 from src.panel.us_panel import build_us_panel  # noqa: E402
+from src.report import estimated  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "reports" / "results"
@@ -66,11 +68,12 @@ def summarise(name, out, codes, ind_name, bands, extra_states: dict) -> pd.DataF
     return pd.DataFrame(rows)
 
 
-def sweden_runs(cfg: dict, n_boot: int):
+def sweden_runs(cfg: dict, n_boot: int, spec: dict | None = None):
+    """The Swedish FAVAR without speeches and with them in both orders. spec: another model than the main one (see run_first_round.py)."""
     inputs = sw.load_inputs()
     scfg, ecfg, fcfg, lv, ea = inputs
     frule = sw.foreign_rule(ea, ecfg, scfg["sample"]["start"], scfg["sample"]["end"])
-    spec = sw.selected_main_spec(fcfg)   # main specification chosen by the stability rule (decisions log, 2026-12-19)
+    spec = dict(spec or sw.selected_main_spec(fcfg))   # main specification chosen by the stability rule (decisions log, 2026-12-19)
     spec.pop("instrument", None)
     d = sw.prepare(spec, scfg, ecfg, lv, ea, frule)
     idx = d["X"].index
@@ -95,14 +98,15 @@ def sweden_runs(cfg: dict, n_boot: int):
         frames.append(summarise(name, out, codes, d["indicator"], spec["bands"], extra))
         shocks[name] = pd.Series(out.shock_series, index=idx[spec["p"]:])
         meta[name] = {"T": out.info["T"], "p": out.p, "state_names": out.state_names, "policy_shock_share": round(out.info["policy_shock_share"], 4),
-                      "point_max_root": round(out.point_max_root, 4), "n_boot": n_boot, "sample": [str(idx[0].date()), str(idx[-1].date())]}
+                      "point_max_root": round(out.point_max_root, 4), "draws_max_root_above_1": float(np.mean(out.max_roots >= 1)),
+                      "n_boot": n_boot, "sample": [str(idx[0].date()), str(idx[-1].date())]}
     return pd.concat(frames, ignore_index=True), meta, shocks
 
 
-def us_runs(cfg: dict, n_boot: int):
+def us_runs(cfg: dict, n_boot: int, vintage: str | None = None):
     ucfg = yaml.safe_load((REPO / "config" / "us_bbe.yaml").read_text())
     ref = yaml.safe_load((REPO / "config" / "bbe_reference.yaml").read_text())
-    data, tcodes = fred_md.load_current()
+    data, tcodes = fred_md.load_current(vintage=vintage)
     appendix = fred_md.match_appendix(data.columns, fred_md.load_appendix())
     tc, _ = apply_transform_variant(tcodes, appendix, ucfg["transforms"]["bbe_appendix"], ref["series_map"])
     u = copy.deepcopy(ucfg)
@@ -131,7 +135,7 @@ def us_runs(cfg: dict, n_boot: int):
         shocks[name] = pd.Series(out.shock_series, index=idx[cfg["us"]["p"]:])
         meta[name] = {"T": out.info["T"], "N": Zd.shape[1], "p": out.p, "state_names": out.state_names,
                       "policy_shock_share": round(out.info["policy_shock_share"], 4), "point_max_root": round(out.point_max_root, 4),
-                      "n_boot": n_boot, "sample": [str(idx[0].date()), str(idx[-1].date())]}
+                      "draws_max_root_above_1": float(np.mean(out.max_roots >= 1)), "n_boot": n_boot, "sample": [str(idx[0].date()), str(idx[-1].date())]}
     return pd.concat(frames, ignore_index=True), meta, shocks
 
 
@@ -149,6 +153,9 @@ def shock_comparison(shocks: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+LEGEND = {"no_text": "without speeches", "text_before": "speeches ordered before the indicator", "text_after": "speeches ordered after the indicator"}
+
+
 def figure(irf: pd.DataFrame, specs: list[str], show: list[tuple[str, str]], path: Path, title: str) -> None:
     colors, dashes = [BLUE, ORANGE, AQUA], ["-", (0, (5, 2)), (0, (1.5, 1.5))]
     n = len(show)
@@ -162,33 +169,37 @@ def figure(irf: pd.DataFrame, specs: list[str], show: list[tuple[str, str]], pat
                 continue
             if i == 0:
                 ax.fill_between(x.index, x.q05, x.q95, color=BAND, alpha=0.7, linewidth=0)
-            ax.plot(x.index, x.point, color=colors[i], lw=1.6 if i == 0 else 1.3, linestyle=dashes[i], label=sname)
+            ax.plot(x.index, x.point, color=colors[i], lw=1.6 if i == 0 else 1.3, linestyle=dashes[i], label=LEGEND[sname.split("_", 1)[1]])
         ax.axhline(0, color=INK2, lw=0.7)
         ax.set_title(lab, loc="left")
         ax.set_xticks([0, 12, 24, 36, 48])
     for ax in list(axes.flat)[n:]:
         ax.set_visible(False)
     h, l = axes.flat[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper right", ncol=len(l), fontsize=11)
-    fig.suptitle(title, x=0.01, ha="left", fontweight="bold", color=INK)
-    fig.text(0.01, 0.005, "Responses to a 25 bp shock to the policy indicator. Band: 90%, model without text. Months on the x-axis.",
+    fig.suptitle(title, x=0.01, y=0.995, ha="left", fontweight="bold", color=INK, fontsize=13)
+    fig.legend(h, l, loc="upper left", bbox_to_anchor=(0.01, 0.955), ncol=len(l), fontsize=11)
+    fig.text(0.01, 0.005, "Responses to a 25 bp shock to the policy indicator. Band: 90%, model without speeches. Months on the x-axis.",
              fontsize=10, color=INK2)
-    fig.tight_layout(rect=(0, 0.02, 1, 0.93))
+    fig.tight_layout(rect=(0, 0.02, 1, 0.89))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    fred_md.add_vintage_option(ap)
+    vintage = ap.parse_args(argv).vintage
     warnings.simplefilter("ignore", RuntimeWarning)
     cfg = yaml.safe_load(CFG.read_text())
     n_boot = cfg["n_boot"]
     se_irf, se_meta, se_shocks = sweden_runs(cfg, n_boot)
     se_ind = next(iter(se_meta.values()))["state_names"][-1]
-    us_irf, us_meta, us_shocks = us_runs(cfg, n_boot)
+    us_irf, us_meta, us_shocks = us_runs(cfg, n_boot, vintage)
     irf = pd.concat([se_irf, us_irf], ignore_index=True)
     irf.round(6).to_csv(RESULTS / "text_favar_irf.csv", index=False)
     meta = {**se_meta, **us_meta}
     (RESULTS / "text_favar_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    estimated.note("speech_favar")
     comp = shock_comparison({**se_shocks, **us_shocks})
     comp.to_csv(RESULTS / "text_favar_shock_comparison.csv", index=False)
     print(comp.to_string(index=False))

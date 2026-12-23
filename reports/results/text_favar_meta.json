@@ -11,8 +11,9 @@
       "F3",
       "POLICY_RATE"
     ],
-    "policy_shock_share": 0.8764,
-    "point_max_root": 0.9808,
+    "policy_shock_share": 0.8735,
+    "point_max_root": 0.9804,
+    "draws_max_root_above_1": 0.214,
     "n_boot": 500,
     "sample": [
       "2001-02-01",
@@ -33,8 +34,9 @@
       "TEXT_RIKSBANK",
       "POLICY_RATE"
     ],
-    "policy_shock_share": 0.8675,
-    "point_max_root": 0.9756,
+    "policy_shock_share": 0.8631,
+    "point_max_root": 0.9754,
+    "draws_max_root_above_1": 0.104,
     "n_boot": 500,
     "sample": [
       "2001-02-01",
@@ -55,8 +57,9 @@
       "POLICY_RATE",
       "TEXT_RIKSBANK"
     ],
-    "policy_shock_share": 0.8675,
-    "point_max_root": 0.9756,
+    "policy_shock_share": 0.8632,
+    "point_max_root": 0.9754,
+    "draws_max_root_above_1": 0.104,
     "n_boot": 500,
     "sample": [
       "2001-02-01",
@@ -73,8 +76,9 @@
       "F3",
       "GS1"
     ],
-    "policy_shock_share": 0.8298,
+    "policy_shock_share": 0.8645,
     "point_max_root": 0.9735,
+    "draws_max_root_above_1": 0.002,
     "n_boot": 500,
     "sample": [
       "1997-01-01",
@@ -92,8 +96,9 @@
       "TEXT_FED",
       "GS1"
     ],
-    "policy_shock_share": 0.8234,
-    "point_max_root": 0.9734,
+    "policy_shock_share": 0.8626,
+    "point_max_root": 0.9732,
+    "draws_max_root_above_1": 0.002,
     "n_boot": 500,
     "sample": [
       "1997-01-01",
@@ -111,8 +116,9 @@
       "GS1",
       "TEXT_FED"
     ],
-    "policy_shock_share": 0.8247,
-    "point_max_root": 0.9734,
+    "policy_shock_share": 0.863,
+    "point_max_root": 0.9732,
+    "draws_max_root_above_1": 0.002,
     "n_boot": 500,
     "sample": [
       "1997-01-01",

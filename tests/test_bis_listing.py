@@ -101,7 +101,7 @@ def test_parse_listing_cards_and_total():
     assert cards[0]["pub_date"] == pd.Timestamp("2026-12-10")
     assert cards[0]["title"] == "Rates & prices"
     assert cards[0]["author"] == "Ann Author" and cards[1]["author"] == "B One, B Two"
-    assert bis.institution(cards[0]["description"], cards[0]["title"]) == "riksbank"
+    assert bis.institution(cards[0]["description"], cards[0]["author"]) == "riksbank"
 
 
 def test_parse_speech_takes_the_body_only():
@@ -220,7 +220,8 @@ def site(tmp_path, monkeypatch, pdf_lines=None, broken=()):
 def test_load_new_adds_only_kept_institutions_missing_from_the_bulk(tmp_path, monkeypatch, no_network):
     bulk = site(tmp_path, monkeypatch)
     new = L.load_new(bulk, TODAY, raw_root=tmp_path)
-    assert list(new.columns) == ["url", "title", "description", "date", "text", "author", "pdf"]
+    assert list(new.columns) == ["url", "title", "description", "date", "text", "author", "pdf", "institution"]
+    assert new.institution.tolist() == ["riksbank", "ecb", "fed"]
     assert [u.rsplit("/", 1)[-1] for u in new.url] == ["20261210-riks", "20261209-ecb", "20261207-fed"]
     t = new.set_index(new.url.str.rsplit("/", n=1).str[-1])
     assert t.loc["20261210-riks", "text"].startswith("## PDF text") and t.loc["20261210-riks", "date"] == "2026-12-01"

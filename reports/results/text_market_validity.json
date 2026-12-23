@@ -2,55 +2,55 @@
   "riksbank": {
     "yield_sample": [
       "1990-01-02",
-      "2026-12-18"
+      "2026-12-21"
     ],
     "monthly": {
       "hawk": {
-        "n": 227,
-        "pearson": 0.033,
-        "pearson_p": 0.6193,
-        "spearman": 0.044,
-        "spearman_p": 0.5113
+        "n": 244,
+        "pearson": 0.052,
+        "pearson_p": 0.4157,
+        "spearman": 0.065,
+        "spearman_p": 0.3148
       },
       "tone": {
-        "n": 227,
-        "pearson": 0.036,
-        "pearson_p": 0.5917,
-        "spearman": -0.025,
-        "spearman_p": 0.7028
+        "n": 244,
+        "pearson": 0.026,
+        "pearson_p": 0.684,
+        "spearman": -0.013,
+        "spearman_p": 0.8384
       }
     },
     "speech_day": {
       "all": {
         "hawk": {
-          "n": 493,
-          "pearson": -0.008,
-          "pearson_p": 0.8589,
-          "spearman": 0.014,
-          "spearman_p": 0.7522
+          "n": 512,
+          "pearson": 0.0,
+          "pearson_p": 0.9922,
+          "spearman": 0.009,
+          "spearman_p": 0.8408
         },
         "tone": {
-          "n": 493,
-          "pearson": 0.017,
-          "pearson_p": 0.7007,
-          "spearman": 0.041,
-          "spearman_p": 0.359
+          "n": 512,
+          "pearson": 0.018,
+          "pearson_p": 0.6774,
+          "spearman": 0.042,
+          "spearman_p": 0.3435
         }
       },
       "with_signal": {
         "hawk": {
-          "n": 449,
-          "pearson": -0.009,
-          "pearson_p": 0.8572,
-          "spearman": 0.018,
-          "spearman_p": 0.7023
+          "n": 472,
+          "pearson": 0.0,
+          "pearson_p": 0.9999,
+          "spearman": 0.013,
+          "spearman_p": 0.7862
         },
         "tone": {
-          "n": 449,
-          "pearson": 0.03,
-          "pearson_p": 0.5234,
+          "n": 472,
+          "pearson": 0.031,
+          "pearson_p": 0.5031,
           "spearman": 0.056,
-          "spearman_p": 0.2398
+          "spearman_p": 0.2222
         }
       }
     }
@@ -58,55 +58,55 @@
   "ecb": {
     "yield_sample": [
       "2004-09-06",
-      "2026-12-17"
+      "2026-12-21"
     ],
     "monthly": {
       "hawk": {
-        "n": 263,
-        "pearson": 0.204,
-        "pearson_p": 0.0009,
-        "spearman": 0.206,
-        "spearman_p": 0.0008
+        "n": 266,
+        "pearson": 0.196,
+        "pearson_p": 0.0013,
+        "spearman": 0.193,
+        "spearman_p": 0.0016
       },
       "tone": {
-        "n": 263,
-        "pearson": 0.111,
-        "pearson_p": 0.0716,
-        "spearman": 0.113,
-        "spearman_p": 0.0674
+        "n": 266,
+        "pearson": 0.098,
+        "pearson_p": 0.1091,
+        "spearman": 0.088,
+        "spearman_p": 0.1539
       }
     },
     "speech_day": {
       "all": {
         "hawk": {
-          "n": 2577,
-          "pearson": 0.041,
-          "pearson_p": 0.0389,
-          "spearman": 0.021,
-          "spearman_p": 0.2859
+          "n": 2437,
+          "pearson": 0.04,
+          "pearson_p": 0.0475,
+          "spearman": 0.019,
+          "spearman_p": 0.3537
         },
         "tone": {
-          "n": 2577,
-          "pearson": -0.005,
-          "pearson_p": 0.784,
-          "spearman": 0.008,
-          "spearman_p": 0.6832
+          "n": 2437,
+          "pearson": 0.001,
+          "pearson_p": 0.948,
+          "spearman": 0.014,
+          "spearman_p": 0.4894
         }
       },
       "with_signal": {
         "hawk": {
-          "n": 2060,
-          "pearson": 0.045,
-          "pearson_p": 0.0414,
-          "spearman": 0.025,
-          "spearman_p": 0.2531
+          "n": 1969,
+          "pearson": 0.044,
+          "pearson_p": 0.05,
+          "spearman": 0.023,
+          "spearman_p": 0.3165
         },
         "tone": {
-          "n": 2060,
-          "pearson": 0.017,
-          "pearson_p": 0.4353,
-          "spearman": 0.028,
-          "spearman_p": 0.1981
+          "n": 1969,
+          "pearson": 0.024,
+          "pearson_p": 0.2938,
+          "spearman": 0.034,
+          "spearman_p": 0.1366
         }
       }
     }
@@ -114,55 +114,55 @@
   "fed": {
     "yield_sample": [
       "1976-06-01",
-      "2026-12-17"
+      "2026-12-18"
     ],
     "monthly": {
       "hawk": {
-        "n": 356,
-        "pearson": 0.063,
-        "pearson_p": 0.2324,
-        "spearman": 0.035,
-        "spearman_p": 0.5112
+        "n": 357,
+        "pearson": 0.064,
+        "pearson_p": 0.2269,
+        "spearman": 0.04,
+        "spearman_p": 0.4456
       },
       "tone": {
-        "n": 356,
-        "pearson": 0.041,
-        "pearson_p": 0.4379,
-        "spearman": 0.065,
-        "spearman_p": 0.22
+        "n": 357,
+        "pearson": 0.046,
+        "pearson_p": 0.3895,
+        "spearman": 0.073,
+        "spearman_p": 0.168
       }
     },
     "speech_day": {
       "all": {
         "hawk": {
-          "n": 2579,
-          "pearson": 0.026,
-          "pearson_p": 0.1802,
-          "spearman": 0.031,
-          "spearman_p": 0.1206
+          "n": 2479,
+          "pearson": 0.03,
+          "pearson_p": 0.1324,
+          "spearman": 0.032,
+          "spearman_p": 0.1101
         },
         "tone": {
-          "n": 2579,
-          "pearson": -0.005,
-          "pearson_p": 0.8079,
-          "spearman": 0.012,
-          "spearman_p": 0.5449
+          "n": 2479,
+          "pearson": -0.006,
+          "pearson_p": 0.7775,
+          "spearman": 0.01,
+          "spearman_p": 0.6299
         }
       },
       "with_signal": {
         "hawk": {
-          "n": 1968,
-          "pearson": 0.031,
-          "pearson_p": 0.1706,
-          "spearman": 0.032,
-          "spearman_p": 0.1505
+          "n": 1883,
+          "pearson": 0.035,
+          "pearson_p": 0.1246,
+          "spearman": 0.034,
+          "spearman_p": 0.1374
         },
         "tone": {
-          "n": 1968,
-          "pearson": -0.005,
-          "pearson_p": 0.8233,
-          "spearman": 0.014,
-          "spearman_p": 0.5246
+          "n": 1883,
+          "pearson": -0.007,
+          "pearson_p": 0.7603,
+          "spearman": 0.01,
+          "spearman_p": 0.6623
         }
       }
     }
