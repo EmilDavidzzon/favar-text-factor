@@ -34,10 +34,12 @@ FIGURES = REPO / "reports" / "figures"
 PROC = REPO / "data" / "processed"
 
 
+def load_configs() -> tuple[dict, dict, dict]:
+    return tuple(yaml.safe_load((REPO / "config" / f"{n}.yaml").read_text()) for n in ("series_sweden", "series_euro_area", "sweden_favar"))
+
+
 def load_inputs():
-    scfg = yaml.safe_load((REPO / "config" / "series_sweden.yaml").read_text())
-    ecfg = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())
-    fcfg = yaml.safe_load((REPO / "config" / "sweden_favar.yaml").read_text())
+    scfg, ecfg, fcfg = load_configs()
     lv = pd.read_csv(PROC / "sweden_levels.csv", index_col=0, parse_dates=True)
     ea = pd.read_csv(PROC / "euro_area_levels.csv", index_col=0, parse_dates=True)
     return scfg, ecfg, fcfg, lv, ea
