@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from src.report import estimated, target_units
+from src.report import claims, estimated, target_units
 from src.report.estimated import join
 
 REPO = Path(__file__).resolve().parents[2]
@@ -160,14 +160,14 @@ def stamp(paths) -> str:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    data = {"irf.json": irfs(), "text.json": text(), "leaderboard.json": leaderboard()}
+    data = {"irf.json": irfs(), "text.json": text(), "leaderboard.json": leaderboard(), "claims.json": claims.check()}
     for name, obj in data.items():
         (OUT / name).write_text(json.dumps(obj, separators=(",", ":"), default=str))
     # dates from the content, not file times (a fresh checkout resets those)
     updated = {"irf": estimated.main_date(json.loads(estimated.FILE.read_text())), "text": estimated.day(data["text.json"]["last_speech"]),
                **leaderboard_dates(), "generated": dt.date.today().isoformat()}
     (OUT / "updated.json").write_text(json.dumps(updated, indent=1))
-    print(updated)
+    print(updated, *data["claims.json"]["notices"], sep="\n")
 
 
 if __name__ == "__main__":

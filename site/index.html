@@ -37,6 +37,7 @@
   th:first-child, td:first-child, th.l, td.l { text-align: left; }
   td.best { font-weight: 700; }
   .alert { background: #fbe9e1; border-left: 3px solid var(--orange); padding: 6px 10px; font-size: 13px; display: none; }
+  .alert p { margin: 0; } .alert p + p { margin-top: 6px; }
   footer { color: var(--ink2); font-size: 12.5px; padding: 40px 20px 60px; }
 </style>
 </head>
@@ -119,16 +120,18 @@ function lineChart(target, xs, series, opts) {
   }
 }
 
-// What the page says about its own updates. The daily job runs once a day, so more than two days without one means that it failed or stopped.
-function notices(status, now) {
-  if (!status || !status.run_at) return [];
+// What the page says about its own updates, and about claims in the report's text that no longer fit the results (src/report/claims.py).
+// The daily job runs once a day, so more than two days without one means that it failed or stopped.
+function notices(status, now, claims) {
+  const text = (claims && claims.notices) || [];
+  if (!status || !status.run_at) return text;
   const plain = { fetch: "data", fetch_us: "US data", fetch_sweden: "Swedish data", fetch_euro_area: "euro area data", text: "speeches", ledger: "live ledger",
                   monthly: "monthly estimation of the models", report: "tables and page data", pdf: "report PDF" };
   const out = [], bad = Object.entries(status.steps || {}).filter(([k, v]) => !v.ok).map(([k]) => plain[k] || k);
   if (bad.length) out.push(`The automated update of ${status.run_at} failed for: ${bad.join(", ")}. The page shows the last good data.`);
   const days = (now - Date.parse(status.run_at)) / 864e5;
   if (days > 2) out.push(`This page was last updated on ${status.run_at.slice(0, 10)}, ${Math.floor(days)} days ago. It should be updated every day, so newer data may be missing.`);
-  return out;
+  return out.concat(text);
 }
 
 const LOST = '<p class="note">The data for this part of the page could not be loaded. Reload the page or try again later; the report has the same results.</p>';
@@ -139,8 +142,9 @@ let waiting; addEventListener("resize", () => { clearTimeout(waiting); waiting =
 async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 
 (async function () {
-  const [irf, text, lb, upd, status] = await Promise.all(["data/irf.json", "data/text.json", "data/leaderboard.json", "data/updated.json", "data/status.json"].map(getJSON));
-  const news = notices(status, Date.now()); if (news.length) { const a = document.getElementById("alert"); a.style.display = "block"; a.textContent = news.join(" "); }
+  const [irf, text, lb, upd, status, claims] = await Promise.all(["data/irf.json", "data/text.json", "data/leaderboard.json", "data/updated.json", "data/status.json", "data/claims.json"].map(getJSON));
+  const alert = document.getElementById("alert");
+  for (const n of notices(status, Date.now(), claims)) { const p = document.createElement("p"); p.textContent = n; alert.append(p); alert.style.display = "block"; }
   if (upd) { document.getElementById("stamp-irf").textContent = "Models last estimated on " + upd.irf; document.getElementById("stamp-text").textContent = "Latest speech in the corpus: " + upd.text; document.getElementById("stamp-lb").textContent = "Tables computed on " + upd.leaderboard + (upd.ledger ? ". Newest forecast in the live ledger written on " + upd.ledger : ""); }
 
   // impulse responses

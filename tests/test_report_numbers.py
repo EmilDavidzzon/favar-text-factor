@@ -183,7 +183,7 @@ def test_committed_dates_cover_every_part():
 def test_us_speech_model_macros_match_the_file(gen):
     G.speech_model_us()
     x = pd.read_csv(G.RES / "text_favar_irf.csv").query("spec == 'us_no_text' and series == 'INDPRO'").sort_values("h")
-    assert float(G.macros["ustxIpYear"]) == pytest.approx(x.point.iloc[12], abs=0.005)
+    assert float(G.macros["ustxIpYear"].replace(r"\ensuremath{-}", "-")) == pytest.approx(x.point.iloc[12], abs=0.005)      # its sign may change
     q = pd.read_csv(G.RES / "added_fc_pair.csv")
     cells = q[q["sample"] == "all"]
     assert G.macros["pairAbove"] == str(int((cells.FAVAR_97 > 1).sum())) and G.macros["pairCells"] == str(len(cells))

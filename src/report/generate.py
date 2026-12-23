@@ -26,7 +26,7 @@ import yaml  # noqa: E402
 
 from src.models.plots_us_bbe import AQUA, BLUE, INK, INK2, ORANGE  # noqa: E402
 from src.models.run_sweden_favar import month_ranges  # noqa: E402
-from src.report import estimated, target_units  # noqa: E402
+from src.report import claims, estimated, target_units  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "reports" / "results"
@@ -988,8 +988,8 @@ def two_origins_of_2020() -> None:
 
 
 def quoted() -> None:
-    """The numbers that the 13 interpretation paragraphs quote from the tables. The paragraphs use a macro where the printed value is
-    the same as before the corrections; for the others docs/REWRITE_2.md gives the macro next to the sentence."""
+    """Numbers that the 13 interpretation paragraphs quote from the tables; quoted_more() has the others. The counts of the claims
+    that src/report/claims.py checks are among them."""
     se = pd.read_csv(RES / "sweden_favar_irf.csv")
     main_run = se[se.spec == "main"].set_index(["series", "h"]).point
     for name, sid, h in (("seGdpTwoYears", "GDP_IND", 24), ("seGdpFourYears", "GDP_IND", 48), ("seCpifThreeYears", "CPIF", 36), ("seCpifFourYears", "CPIF", 48),
@@ -1014,6 +1014,80 @@ def quoted() -> None:
     pair = pd.read_csv(RES / "tab_fc_text_pair.csv").set_index("country")["rel RMSE"]
     for tag, k in (("Se", "sweden"), ("Us", "us")):
         mac(f"fcPair{tag}Low", f"{pair[k].min():.3f}"); mac(f"fcPair{tag}High", f"{pair[k].max():.3f}")
+
+
+def quoted_more() -> None:
+    """The rest of the numbers in the 13 interpretation paragraphs. Those on the Swedish runs, the local projections and the models
+    with speeches follow the monthly estimation, so nothing here may stop when a claim of a paragraph no longer holds: the
+    dashboard says so then (src/report/claims.py)."""
+    se = pd.read_csv(RES / "sweden_favar_irf.csv")
+    runs = claims.stable_runs(json.loads((RES / "sweden_favar_meta.json").read_text()))
+    mac("seStablePolicy", claims.word(len(runs)))
+    for name, series, written in (("seSameSigns", ("GDP_IND", "CPIF"), 10), ("seSameSignKix", ("KIX",), 16)):
+        month = claims.agree_from(se, runs, series)
+        mac(name, written if month is None else month)      # no common sign any more: the month of 22 December 2026 stays, and the dashboard has the notice
+    five = se[se.spec == "K5"].set_index(["series", "h"]).point
+    mac("seFiveCpifFourYears", f"{five[('CPIF', 48)]:+.2f}"); mac("seFiveKixYear", f"{five[('KIX', 12)]:+.2f}")
+    # the local projections of the main model against the FAVAR
+    lp = pd.read_csv(RES / "sweden_lp.csv").query("spec == 'lp_main'").set_index(["series", "h"]).sort_index()
+    favar = se[se.spec == "main"].set_index(["series", "h"]).point
+    names = {"GDP_IND": "Gdp", "CPIF": "Cpif", "KIX": "Kix", "IP_BD": "Ip", "LFS_UNEMP_RATE": "Unemp", "HOUSE_PRICE": "House"}
+    share = {}
+    for sid, tag in names.items():
+        x = lp.loc[sid]
+        v = favar[sid].reindex(x.index)
+        share[tag] = 100 * float(((v >= x.lower) & (v <= x.upper)).mean())
+        if tag in ("Gdp", "Cpif", "Kix"):
+            n = int(((x.lower > 0) | (x.upper < 0)).sum())
+            mac("lpShare" + tag, f"{share[tag]:.0f}"); mac("lpOut" + tag, str(n) if tag == "Gdp" else claims.word(n))
+    mac("lpShareOthers", int(min(share[t] for t in ("Ip", "Unemp", "House"))))      # "at least", so rounded down
+    # the US extension
+    x = pd.read_csv(RES / "us_extension_irfs.csv").query("series == 'INDPRO'").sort_values("horizon")
+    treasury, shadow = (x[x.run == k] for k in ("ext_gs1", "ext_wuxia"))
+    mac("usxTreasuryIpAbove", outside_zero(treasury.lower, treasury.upper)[1]); mac("usxShadowIpBelow", int((shadow.upper < 0).sum()))
+    # one-step against two-step estimates, before and after the correction of the sampler. The one-step runs are not part of the
+    # monthly estimation, so the Swedish two-step run next to them is the copy of the same day.
+    old = RES / "before_corrections_2026-12-22" / "published"
+    one = lambda folder, run: pd.read_csv(folder / "gibbs_irf.csv").query("run == @run").set_index(["series", "h"]).sort_index()      # noqa: E731
+    two_us = lambda folder: pd.read_csv(folder / "us_bbe_irfs.csv").query("run == 'main'").set_index(["series", "horizon"]).point      # noqa: E731
+    us, now_us = one(RES, "us_gibbs")["median"], two_us(RES)
+    rate = us["FEDFUNDS"].sort_index()
+    below, above = rate.index[rate < 0], rate.index[rate >= 0]
+    mac("gibbsUsGapThen", f"{abs(one(old, 'us_gibbs')['median'][('FEDFUNDS', 12)] - two_us(old)[('FEDFUNDS', 12)]):.2f}")
+    mac("gibbsUsGap", f"{abs(rate[12] - now_us[('FEDFUNDS', 12)]):.2f}")
+    mac("gibbsUsDipMonth", int(below[0])); mac("gibbsUsDip", f"{rate[below[0]]:+.2f}"); mac("gibbsUsRateYear", f"{rate[12]:+.2f}"); mac("gibbsUsNegFrom", int(above[-1]) + 1)
+    mac("gibbsUsIpYear", f"{us[('INDPRO', 12)]:+.2f}"); mac("gibbsUsIpYearTwoStep", f"{now_us[('INDPRO', 12)]:+.2f}")
+    closed = pd.read_csv(RES / "added_sweden_irf.csv").query("spec == 'closed' and variant == 'as_reported'").set_index(["series", "h"])
+    closed_then = pd.read_csv(old / "sweden_favar_irf.csv").query("spec == 'closed'").set_index(["series", "h"])
+    sw = one(RES, "se_gibbs_closed")
+    mac("gibbsSeGapThen", f"{abs(one(old, 'se_gibbs_closed')['median'][('POLICY_RATE', 12)] - closed_then.point[('POLICY_RATE', 12)]):.2f}")
+    a, b = sw["median"][("POLICY_RATE", 12)], closed.point[("POLICY_RATE", 12)]
+    mac("gibbsSeGap", f"{np.ceil(100 * abs(a - b)) / 100:.2f}"); mac("gibbsSeRateYear", f"{a:+.2f}"); mac("gibbsSeRateYearTwoStep", f"{b:+.2f}")      # "within", so rounded up
+    wide, two = sw.loc[("GDP_IND", 24)], closed.loc[("GDP_IND", 24)]
+    mac("gibbsSeGdpWidth", f"{wide.q95 - wide.q05:.2f}"); mac("gibbsSeGdpWidthTwoStep", f"{two.q95 - two.q05:.2f}")
+    # speeches
+    mac("nLabelsFirst", json.loads((RES / "text_validation.json").read_text())["hawk"]["n"])
+    ip = pd.read_csv(RES / "text_favar_irf.csv").query("spec == 'us_no_text' and series == 'INDPRO' and h == 12").point.iloc[0]
+    mac("ustxIpYearSize", f"{ip:.2f}")
+    # forecasts
+    splits = pd.read_csv(RES / "added_fc_splits.csv").query("country == 'sweden' and target in ('inflation', 'unemployment')")
+    for tag, sample in (("Before", "before 2020"), ("From", "from 2020")):
+        x = splits[splits["sample"] == sample].set_index(["target", "h"]).FAVAR
+        mac(f"fcSe{tag}Low", f"{x.min():.2f}"); mac(f"fcSe{tag}High", f"{x.max():.2f}"); mac(f"fcSeInfQuarter{tag}", f"{x[('inflation', 3)]:.3f}")
+    t = pd.read_csv(RES / "tab_fc_tests_sweden.csv").query("test == 'Clark-West' and model == 'FAVAR vs AR'").set_index(["target", "h"]).p
+    mac("fcSeInfMonthP", f"{t[('inflation', 1)]:.4f}")
+    n = pd.read_csv(RES / "added_fc_test_counts.csv").query("country == 'sweden' and model == 'FAVAR' and target in ('inflation', 'unemployment')")
+    count = int(n["GW better"].sum() + n["GW worse"].sum())
+    mac("addGwSe", claims.word(count) if count else "none")
+    pair = pd.read_csv(RES / "tab_fc_text_pair.csv").query("country == 'us' and target == 'unemployment' and h == 12").iloc[0]
+    mac("fcPairUsUnYear", f"{pair['rel RMSE']:.3f}"); mac("fcPairUsUnYearP", f"{pair['CW p']:.4f}")
+    q = pd.read_csv(RES / "added_fc_pair.csv").query("sample == 'without 2020-05'")["Clark-West p"]
+    mac("addPairFiveFirst", claims.word(int((q < 0.05).sum())))
+    # the main model and the panels as they were on 22 December 2026 (the tables next to these numbers are of that day too)
+    r2 = json.loads((RES / "added_sweden_meta.json").read_text())["main|as_reported"]["target_r2"]["KIX"]
+    mac("seRtwoKixShare", f"{100 * r2:.0f}")
+    mac("addCellsEaWord", claims.word(int((pd.read_csv(RES / "added_filled_cells.csv").panel == "euro area").sum())))
+    mac("lpCoverShare", f"{100 * json.loads((RES / 'disclosures.json').read_text())['bands']['mean']:.0f}")
 
 
 def results_log() -> None:
@@ -1054,6 +1128,7 @@ def main() -> None:
     speech_model_us()
     two_origins_of_2020()
     quoted()
+    quoted_more()
     appendix()
     dates = json.loads(estimated.FILE.read_text())
     mac("estimatedOn", estimated.main_date(dates)); mac("estimatedList", estimated.sentence(dates))
