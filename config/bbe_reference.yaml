@@ -62,6 +62,28 @@ variables:
   UMCSENTx:        {bbe_label: "CONSUMER EXPECTATIONS", bbe_series: [HHSNTN], bbe_tcode: 1, sd_tcode: 1, bbe_r2: 0.7005, same_transformation: false,
                     note: "BBE use the Michigan expectations index in levels, inside the panel; ours is Michigan sentiment in first differences, outside the factor panel"}
 
+# Figure 1 of the working paper (two-step, K = 3, 13 lags), read on 23 December 2026 from the vector graphics of
+# the PDF for the 14 series that are comparable with ours. Units: BBE's standard deviation units, not cumulated for
+# employment, as in the paper. Per series: the months in which the 90 per cent band lies below and above zero, the
+# lowest point of the response with its month, and the response after 48 months. A curve is a chain of points on the
+# drawing's own grid, so a value is known to within half a step of it (`step`), and the first and last month of a range
+# can be off by one or two where the band runs close to zero. The bands of the published Figure II were not compared.
+figure1:
+  INDPRO:          {below: [[2, 23]], above: [], lowest: -0.474, month: 12, after_48: -0.188, step: 0.0315}
+  CPIAUCSL:        {below: [], above: [[1, 3]], lowest: -0.647, month: 48, after_48: -0.647, step: 0.0158}
+  TB3MS:           {below: [], above: [[0, 6]], lowest: -0.021, month: 31, after_48: -0.017, step: 0.0042}
+  GS5:             {below: [], above: [[0, 6], [8, 12]], lowest: -0.015, month: 41, after_48: -0.015, step: 0.0021}
+  BOGMBASE:        {below: [], above: [], lowest: -0.063, month: 10, after_48: -0.011, step: 0.0105}
+  M2SL:            {below: [[1, 9]], above: [], lowest: -0.063, month: 7, after_48: 0.063, step: 0.0105}
+  EXJPUSx:         {below: [], above: [[0, 12]], lowest: 0.010, month: 0, after_48: 0.010, step: 0.0105}
+  CUMFNS:          {below: [[4, 29]], above: [[0, 1]], lowest: -0.060, month: 8, after_48: 0.006, step: 0.0021}
+  DPCERA3M086SBEA: {below: [], above: [], lowest: -0.111, month: 9, after_48: 0.220, step: 0.0158}
+  UNRATE:          {below: [[1, 3]], above: [[7, 29]], lowest: -0.024, month: 1, after_48: -0.011, step: 0.0021}
+  PAYEMS:          {below: [[2, 22]], above: [], lowest: -0.079, month: 7, after_48: 0.009, step: 0.0021}
+  CES3000000008:   {below: [], above: [], lowest: -0.253, month: 48, after_48: -0.253, step: 0.0105}
+  HOUST:           {below: [[2, 15]], above: [], lowest: -0.061, month: 7, after_48: 0.004, step: 0.0021}
+  "S&P div yield": {below: [[32, 48]], above: [[0, 5]], lowest: -0.016, month: 33, after_48: -0.015, step: 0.0011}
+
 # FRED-MD series that match a series in BBE's Appendix B, with BBE's mnemonic and transformation
 # code. The main spec ("bbe_appendix" in config/us_bbe.yaml) uses these codes; series not listed
 # here have no BBE counterpart and keep their FRED-MD code.

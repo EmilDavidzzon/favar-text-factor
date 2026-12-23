@@ -2,7 +2,7 @@
 \newcommand{\addCellsEa}{9}
 \newcommand{\addCellsSe}{8}
 \newcommand{\addCpifFourHigh}{+0.40}
-\newcommand{\addCpifFourLow}{-0.66}
+\newcommand{\addCpifFourLow}{\ensuremath{-}0.66}
 \newcommand{\addExplRep}{21\%}
 \newcommand{\addExplRestr}{1\%}
 \newcommand{\addFillInfBest}{1.8}
@@ -19,14 +19,14 @@
 \newcommand{\addFillN}{45}
 \newcommand{\addFillRejectsBest}{four}
 \newcommand{\addFillRejectsOther}{two}
-\newcommand{\addGdpEuro}{-0.27}
+\newcommand{\addGdpEuro}{\ensuremath{-}0.27}
 \newcommand{\addGdpFourHigh}{+1.03}
-\newcommand{\addGdpFourLow}{-0.76}
-\newcommand{\addGdpRep}{-1.08}
-\newcommand{\addGdpThree}{-0.28}
+\newcommand{\addGdpFourLow}{\ensuremath{-}0.76}
+\newcommand{\addGdpRep}{\ensuremath{-}1.08}
+\newcommand{\addGdpThree}{\ensuremath{-}0.28}
 \newcommand{\addIpOut}{14.1}
-\newcommand{\addIpRep}{-13.1}
-\newcommand{\addIpThree}{-6.3}
+\newcommand{\addIpRep}{\ensuremath{-}13.1}
+\newcommand{\addIpThree}{\ensuremath{-}6.3}
 \newcommand{\addJuneNo}{$-$71}
 \newcommand{\addJuneWith}{$-$67}
 \newcommand{\addLastAucEcb}{0.842}
@@ -55,8 +55,28 @@
 \newcommand{\addStableThree}{seven}
 \newcommand{\addUsIpRep}{0}
 \newcommand{\addUsIpThree}{16}
+\newcommand{\bbeConsBelow}{none}
+\newcommand{\bbeConsSd}{\ensuremath{-}0.11}
+\newcommand{\bbeConsSdEnd}{0.22}
+\newcommand{\bbeConsSdMonth}{9}
+\newcommand{\bbeCpiBelow}{none}
+\newcommand{\bbeCpiSd}{\ensuremath{-}0.65}
+\newcommand{\bbeCpiSdEnd}{\ensuremath{-}0.65}
+\newcommand{\bbeCpiSdMonth}{48}
+\newcommand{\bbeEarnBelow}{none}
+\newcommand{\bbeEarnSd}{\ensuremath{-}0.25}
+\newcommand{\bbeEarnSdEnd}{\ensuremath{-}0.25}
+\newcommand{\bbeEarnSdMonth}{48}
+\newcommand{\bbeIpBelow}{2 to 23}
+\newcommand{\bbeIpSd}{\ensuremath{-}0.47}
+\newcommand{\bbeIpSdEnd}{\ensuremath{-}0.19}
+\newcommand{\bbeIpSdMonth}{12}
+\newcommand{\cntDay}{22 December 2026}
 \newcommand{\eaNpanel}{29}
 \newcommand{\eaNseries}{31}
+\newcommand{\estimatedList}{on 22 December 2026: the US replication, the Swedish FAVARs, the local projections, the models with speech factors, the US extension, the one-step estimates and the 2-year-yield runs before and after 2015; on 23 December 2026: the first-round runs of Table~\ref{tab:firstround}}
+\newcommand{\estimatedOn}{22 December 2026}
+\newcommand{\fcEvaluated}{22 December 2026}
 \newcommand{\fcSwedenFirst}{2013-01}
 \newcommand{\fcSwedenLast}{2026-09}
 \newcommand{\fcSwedenN}{165}
@@ -71,7 +91,7 @@
 \newcommand{\frTwoKixTwoYears}{$-$2.72}
 \newcommand{\frTwoKixYear}{$-$1.41}
 \newcommand{\frTwoRoot}{0.9936}
-\newcommand{\generatedOn}{2026-12-23}
+\newcommand{\generatedOn}{23 December 2026}
 \newcommand{\gibbsCpifOut}{6}
 \newcommand{\gibbsCpifOutExact}{0}
 \newcommand{\gibbsGdpOut}{42}
@@ -84,9 +104,9 @@
 \newcommand{\gibbsRhatLastUsExact}{4}
 \newcommand{\gibbsRhatSe}{1.11}
 \newcommand{\gibbsRhatUs}{3.29}
-\newcommand{\gibbsUsCpiBbe}{-0.38}
-\newcommand{\gibbsUsCpiExact}{-1.08}
-\newcommand{\gibbsUsCpiTwoStep}{-0.27}
+\newcommand{\gibbsUsCpiBbe}{\ensuremath{-}0.38}
+\newcommand{\gibbsUsCpiExact}{\ensuremath{-}1.08}
+\newcommand{\gibbsUsCpiTwoStep}{\ensuremath{-}0.27}
 \newcommand{\gibbsWidthSe}{1.8}
 \newcommand{\gibbsWidthUs}{2.3}
 \newcommand{\hawkAuc}{0.798}
@@ -96,12 +116,42 @@
 \newcommand{\labelAgree}{99\%}
 \newcommand{\labelKappa}{0.979}
 \newcommand{\labelKappaN}{100}
+\newcommand{\lpAboveCpif}{5}
+\newcommand{\lpAboveGdp}{0}
+\newcommand{\lpAboveHouse}{0}
+\newcommand{\lpAboveIp}{0}
+\newcommand{\lpAboveKix}{0}
+\newcommand{\lpAboveUnemp}{4}
+\newcommand{\lpBelowCpif}{0}
+\newcommand{\lpBelowGdp}{27}
+\newcommand{\lpBelowHouse}{0}
+\newcommand{\lpBelowIp}{19}
+\newcommand{\lpBelowKix}{12}
+\newcommand{\lpBelowUnemp}{1}
+\newcommand{\lpCover}{74\%}
+\newcommand{\lpCoverEnd}{65\%}
+\newcommand{\lpCoverHigh}{82\%}
+\newcommand{\lpCoverLow}{71\%}
+\newcommand{\lpCoverSamples}{400}
+\newcommand{\lpCoverYear}{78\%}
 \newcommand{\lpInCpif}{29\%}
 \newcommand{\lpInGdp}{37\%}
 \newcommand{\lpInHouse}{98\%}
 \newcommand{\lpInIp}{65\%}
 \newcommand{\lpInKix}{18\%}
 \newcommand{\lpInUnemp}{100\%}
+\newcommand{\lpIvGdp}{\ensuremath{-}15.8 to +1.0}
+\newcommand{\lpIvGdpMonth}{16}
+\newcommand{\lpIvGdpPoint}{\ensuremath{-}7.4}
+\newcommand{\lpIvIp}{\ensuremath{-}40.0 to \ensuremath{-}0.1}
+\newcommand{\lpIvIpMonth}{18}
+\newcommand{\lpIvIpPoint}{\ensuremath{-}20.1}
+\newcommand{\lpWidthCpif}{0.82}
+\newcommand{\lpWidthGdp}{0.38}
+\newcommand{\lpWidthHouse}{0.63}
+\newcommand{\lpWidthIp}{0.46}
+\newcommand{\lpWidthKix}{0.47}
+\newcommand{\lpWidthUnemp}{1.91}
 \newcommand{\mcsAllIn}{17}
 \newcommand{\mcsAllInStationary}{16}
 \newcommand{\mcsSets}{24}
@@ -114,6 +164,11 @@
 \newcommand{\nSpFed}{2525}
 \newcommand{\nSpRiksbank}{523}
 \newcommand{\nSpeeches}{5777}
+\newcommand{\pairAbove}{10}
+\newcommand{\pairAboveWithout}{5}
+\newcommand{\pairCells}{12}
+\newcommand{\pairTextAbove}{11}
+\newcommand{\pairTextAboveWithout}{6}
 \newcommand{\polAucEcb}{0.854}
 \newcommand{\polAucFed}{0.605}
 \newcommand{\polAucPool}{0.722}
@@ -148,22 +203,95 @@
 \newcommand{\seRtwoN}{24}
 \newcommand{\seShockShare}{0.8735}
 \newcommand{\seStableAsReported}{six}
+\newcommand{\seStableModels}{5}
 \newcommand{\seStableRuns}{6}
 \newcommand{\seStarCount}{0}
 \newcommand{\seSubPostRoot}{1.17}
 \newcommand{\seT}{308}
 \newcommand{\seTrob}{261}
+\newcommand{\spArticleEcb}{15}
+\newcommand{\spArticleFed}{0}
+\newcommand{\spArticleRb}{1}
+\newcommand{\spAucAllEcb}{0.854}
+\newcommand{\spAucAllFed}{0.605}
+\newcommand{\spAucAllRb}{0.752}
+\newcommand{\spAucMatchEcb}{0.843}
+\newcommand{\spAucMatchFed}{0.614}
+\newcommand{\spAucMatchRb}{0.761}
+\newcommand{\spAucRandomEcb}{0.820}
+\newcommand{\spAucRandomFed}{0.605}
+\newcommand{\spAucRandomRb}{0.751}
+\newcommand{\spAucSpeechEcb}{0.786}
+\newcommand{\spAucSpeechFed}{0.559}
+\newcommand{\spAucSpeechRb}{0.743}
+\newcommand{\spEnglish}{5,774}
+\newcommand{\spFull}{1,100}
+\newcommand{\spFullOne}{553}
+\newcommand{\spHearingEcb}{218}
+\newcommand{\spHearingFed}{272}
+\newcommand{\spHearingRb}{41}
+\newcommand{\spInMeans}{5,770}
+\newcommand{\spInterviewEcb}{295}
+\newcommand{\spInterviewFed}{0}
+\newcommand{\spInterviewRb}{0}
+\newcommand{\spItemsEcb}{2,729}
+\newcommand{\spItemsFed}{2,525}
+\newcommand{\spItemsRb}{523}
+\newcommand{\spLater}{14\%}
+\newcommand{\spLaterOfSe}{165}
+\newcommand{\spLaterOfUs}{263}
+\newcommand{\spLaterSe}{22}
+\newcommand{\spLaterUs}{13}
+\newcommand{\spNoConcept}{239}
+\newcommand{\spNoMatch}{1,161}
+\newcommand{\spNoMatchLabels}{47}
+\newcommand{\spNoMatchShare}{20\%}
+\newcommand{\spNotEnglish}{3}
+\newcommand{\spOtherEcb}{809}
+\newcommand{\spOtherFed}{296}
+\newcommand{\spOtherRb}{42}
+\newcommand{\spOtherShareEcb}{30\%}
+\newcommand{\spOtherShareFed}{12\%}
+\newcommand{\spOtherShareRb}{8\%}
+\newcommand{\spPressEcb}{281}
+\newcommand{\spPressFed}{24}
+\newcommand{\spPressMonths}{72\%}
+\newcommand{\spPressRb}{0}
+\newcommand{\spTwice}{1,148}
+\newcommand{\spTwiceCorr}{0.999}
 \newcommand{\toneAuc}{0.51}
 \newcommand{\toneCoverage}{100.0\%}
 \newcommand{\toneSpearman}{0.009}
 \newcommand{\toneSpearmanAll}{0.105}
 \newcommand{\toneSpearmanAllP}{0.0772}
 \newcommand{\usBaiNg}{9}
+\newcommand{\usBicLags}{2}
+\newcommand{\usConsBelow}{1 to 22}
+\newcommand{\usConsSd}{\ensuremath{-}0.19}
+\newcommand{\usConsSdEnd}{0.14}
+\newcommand{\usConsSdMonth}{13}
+\newcommand{\usCpiBelow}{33 to 48}
+\newcommand{\usCpiBic}{+0.30}
+\newcommand{\usCpiBicBand}{\ensuremath{-}0.01 to +0.42}
+\newcommand{\usCpiEnd}{\ensuremath{-}0.27}
+\newcommand{\usCpiEndBand}{\ensuremath{-}0.45 to \ensuremath{-}0.03}
 \newcommand{\usCpiMax}{0.03}
 \newcommand{\usCpiMaxH}{5}
 \newcommand{\usCpiNegFrom}{12}
-\newcommand{\usIpEnd}{-0.22}
-\newcommand{\usIpTrough}{-0.58}
+\newcommand{\usCpiSd}{\ensuremath{-}0.90}
+\newcommand{\usCpiSdEnd}{\ensuremath{-}0.90}
+\newcommand{\usCpiSdMonth}{48}
+\newcommand{\usCpiSixLags}{+0.03}
+\newcommand{\usEarnBelow}{11 to 48}
+\newcommand{\usEarnSd}{\ensuremath{-}0.45}
+\newcommand{\usEarnSdEnd}{\ensuremath{-}0.45}
+\newcommand{\usEarnSdMonth}{48}
+\newcommand{\usIpBelow}{1 to 48}
+\newcommand{\usIpEnd}{\ensuremath{-}0.22}
+\newcommand{\usIpSd}{\ensuremath{-}0.69}
+\newcommand{\usIpSdEnd}{\ensuremath{-}0.26}
+\newcommand{\usIpSdMonth}{20}
+\newcommand{\usIpTrough}{\ensuremath{-}0.58}
 \newcommand{\usIpTroughH}{20}
 \newcommand{\usKMComparable}{14}
 \newcommand{\usKMCpiR}{0.47}
@@ -176,9 +304,27 @@
 \newcommand{\usMainComparable}{14}
 \newcommand{\usMainCpiR}{0.87}
 \newcommand{\usMainGap}{0.033}
+\newcommand{\usMainLargestGaps}{average hourly earnings (0.125), the monetary base (0.094) and housing starts (0.093)}
 \newcommand{\usMainWithin}{13}
 \newcommand{\usMaxRoot}{0.975}
 \newcommand{\usN}{120}
 \newcommand{\usNslow}{74}
 \newcommand{\usShockShare}{80\%}
 \newcommand{\usT}{510}
+\newcommand{\usVintage}{November 2026}
+\newcommand{\ustxCpiAbove}{1 to 4}
+\newcommand{\ustxCpiBelow}{none}
+\newcommand{\ustxCpiYear}{+0.12}
+\newcommand{\ustxFfAbove}{0 to 36}
+\newcommand{\ustxFfBelow}{none}
+\newcommand{\ustxFfYear}{+0.52}
+\newcommand{\ustxIpAbove}{1 to 24}
+\newcommand{\ustxIpBelow}{none}
+\newcommand{\ustxIpYear}{+1.09}
+\newcommand{\ustxUnAbove}{none}
+\newcommand{\ustxUnBelow}{0, 2 to 21}
+\newcommand{\ustxUnYear}{\ensuremath{-}0.27}
+\newcommand{\vinLeft}{263}
+\newcommand{\vinLeftLast}{November 2021}
+\newcommand{\vinLeftMost}{17}
+\newcommand{\vinN}{323}

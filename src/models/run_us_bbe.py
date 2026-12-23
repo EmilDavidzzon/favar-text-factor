@@ -29,6 +29,7 @@ from src.models.factors import bai_ng, pca, standardize
 from src.models.favar import favar_irf, var_irf
 from src.panel.transforms import LOG_TCODES, cumulate_to_level, transform_series
 from src.panel.us_panel import build_us_panel
+from src.report import estimated
 
 REPO = Path(__file__).resolve().parents[2]
 CONFIG = REPO / "config" / "us_bbe.yaml"
@@ -412,6 +413,7 @@ def main() -> None:
     r2 = r2_table(meta, cfg, ref)
     r2.to_csv(RESULTS / "us_bbe_r2.csv", index=False)
     (RESULTS / "us_bbe_meta.json").write_text(json.dumps(meta, indent=2, default=str) + "\n")
+    estimated.note("us_replication")
     write_summary(meta, irfs, grid, r2, REPO / "reports" / "us_bbe_run_summary.md", cfg["diagnostic_grid"]["first_step"])
 
     from src.models import plots_us_bbe

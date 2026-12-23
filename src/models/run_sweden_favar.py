@@ -27,6 +27,7 @@ from src.models.factors import bai_ng  # noqa: E402
 from src.models.open_favar import open_favar_irf, standardize_cols  # noqa: E402
 from src.models.plots_us_bbe import AQUA, BAND, BLUE, INK, INK2, MAGENTA, ORANGE, PAPER, YELLOW  # noqa: E402
 from src.panel.sweden_panel import build_sweden_panel  # noqa: E402
+from src.report import estimated  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "reports" / "results"
@@ -362,6 +363,8 @@ def main(argv=None) -> None:
     suffix = "_quick" if a.quick else ""
     irf.round(6).to_csv(RESULTS / f"sweden_favar_irf{suffix}.csv", index=False)
     (RESULTS / f"sweden_favar_meta{suffix}.json").write_text(json.dumps(metas, indent=2) + "\n")
+    if not a.quick:
+        estimated.note("sweden_favar")
     if "main" in metas:
         ext = external_check(irf)
         ext.to_csv(RESULTS / f"sweden_favar_wp445_check{suffix}.csv", index=False)

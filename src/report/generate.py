@@ -12,6 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -25,7 +26,7 @@ import yaml  # noqa: E402
 
 from src.models.plots_us_bbe import AQUA, BLUE, INK, INK2, ORANGE  # noqa: E402
 from src.models.run_sweden_favar import month_ranges  # noqa: E402
-from src.report import target_units  # noqa: E402
+from src.report import estimated, target_units  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "reports" / "results"
@@ -48,9 +49,18 @@ IND_LABELS = {"POLICY_RATE": "policy rate", "GVB_2Y": "2-year yield", "TB_12M": 
 
 
 def mac(name: str, value, fmt: str = "{}") -> None:
+    """A number for the texts. The minus of a negative number is set as a minus sign, in running text and in formulas; the
+    hyphens of dates and names stay."""
     if not name.isalpha():
         raise ValueError(name)
-    macros[name] = fmt.format(value) if not isinstance(value, str) else value
+    v = fmt.format(value) if not isinstance(value, str) else value
+    macros[name] = re.sub(r"(?<![\w$)}])-(?=\d)", lambda m: r"\ensuremath{-}", v)
+
+
+def outside_zero(lower, upper) -> tuple[str, str]:
+    """The months in which a band lies below zero and those in which it lies above, as text; positions are the months."""
+    lo, up = np.asarray(lower), np.asarray(upper)
+    return month_ranges(np.flatnonzero(up < 0).tolist()) or "none", month_ranges(np.flatnonzero(lo > 0).tolist()) or "none"
 
 
 def tex_escape(s) -> str:
@@ -107,17 +117,31 @@ def us_replication() -> None:
         gap = pd.Series({k: abs(rr[k] - ref[k]["bbe_r2"]) for k in comp})
         mac(pre + "Comparable", len(gap)); mac(pre + "Within", int((gap <= 0.1).sum())); mac(pre + "Gap", round(gap.mean(), 3))
         mac(pre + "CpiR", round(float(rr["CPIAUCSL"]), 2))
+        if run == "main":
+            names = {"BOGMBASE": "the monetary base", "HOUST": "housing starts", "CES3000000008": "average hourly earnings"}
+            label = r2[r2.run == "main"].set_index("series").label
+            largest = gap.sort_values(ascending=False).head(3)
+            mac("usMainLargestGaps", estimated.join([f"{names.get(k, label[k])} ({g:.3f})" for k, g in largest.items()]))
     ip = irf[(irf.run == "main") & (irf.series == "INDPRO")].set_index("horizon")
     mac("usIpTrough", round(ip.point.min(), 2)); mac("usIpTroughH", int(ip.point.idxmin())); mac("usIpEnd", round(ip.point.iloc[-1], 2))
     cpi = irf[(irf.run == "main") & (irf.series == "CPIAUCSL")].set_index("horizon")
     mac("usCpiMax", round(cpi.point.max(), 2)); mac("usCpiMaxH", int(cpi.point.idxmax()))
     neg = cpi.point[cpi.point < 0]
     mac("usCpiNegFrom", int(neg.index.min()) if len(neg) else "never")
+    us_figure_one(meta, r2, irf)
+    grid = pd.read_csv(RES / "us_bbe_grid.csv").query("transforms == 'bbe_appendix' and K == 3").set_index("p")
+    mac("usCpiSixLags", f"{grid.cpi_h48[6]:+.2f}")
+    for tag, run in (("End", "main"), ("Bic", "bic_lags")):
+        w = irf[(irf.run == run) & (irf.series == "CPIAUCSL") & (irf.horizon == 48)].iloc[0]
+        mac(f"usCpi{tag}", f"{w.point:+.2f}"); mac(f"usCpi{tag}Band", f"{w.lower:+.2f} to {w.upper:+.2f}")
+    mac("usBicLags", meta["runs"]["bic_lags"]["p"])
+    year, month = Path(meta["data"]["file"]).name[:7].split("-")
+    mac("usVintage", pd.Timestamp(int(year), int(month), 1).strftime("%B %Y"))
     g = r2[(r2.run == "main") & r2.bbe_r2.notna()][["label", "r2", "bbe_r2", "same_transformation_as_bbe"]].copy()
     g["r2"] = g.r2.round(2); g["bbe_r2"] = g.bbe_r2.round(2)
     g["same_transformation_as_bbe"] = g.same_transformation_as_bbe.map({True: "yes", False: "no"})
     g.columns = ["Series", "R2, ours", "R2, BBE Table I", "same series and code"]
-    table(g, GEN / "tab_us_r2.tex", "Share of each plotted series' variance explained by the factors and the funds rate: main run against Table I of BBE (2005, p.~414). Table 1 of the working paper has the same values.", "tab:usr2", "lrrl")
+    table(g, GEN / "tab_us_r2.tex", "Share of each plotted series' variance explained by the factors and the funds rate: main run against Table I of BBE (2005, p.~414). Table 1 of the working paper has the same values. The counts in the text leave out the funds rate, whose share is 1 by construction.", "tab:usr2", "lrrl")
     figure_file(FIG / "us_bbe_main.png", "us_bbe_main.png", "US, 1959:03 to 2001:08: responses to a 25 bp funds rate shock, main specification (K = 3, 13 lags, 90\\% bands, 500 draws).", "usmain")
     figure_file(FIG / "us_bbe_main_bbe_layout.png", "us_bbe_main_bbe_layout.png", "US main run in the layout and standard deviation units of Figure II of BBE (2005, p.~408); the paper's figure itself is not reproduced here.", "uslayout")
     figure_file(FIG / "us_price_puzzle.png", "us_price_puzzle.png", "US: CPI response across specifications.", "uspp")
@@ -130,6 +154,32 @@ def us_replication() -> None:
         table(pd.DataFrame(rows), GEN / "tab_us_ext.tex", "US extension runs: 1-year Treasury yield as indicator over the full sample, and the Wu-Xia shadow rate over its coverage.", "tab:usext", "llrrrrr")
         figure_file(FIG / "us_ext_gs1.png", "us_ext_gs1.png", "US extension: 25 bp shock to the 1-year Treasury yield, 1959:03 to 2026:09.", "usextgs1")
         figure_file(FIG / "us_ext_wuxia.png", "us_ext_wuxia.png", "US extension: 25 bp shock to the Wu-Xia shadow rate, 1960:01 to 2022:02.", "usextwx")
+
+
+def us_figure_one(meta: dict, r2: pd.DataFrame, irf: pd.DataFrame) -> None:
+    """The main run against Figure 1 of BBE's working paper: where the bands exclude zero, the lowest response and the last one.
+    The paper's side was read once from the drawing and is stored in config/bbe_reference.yaml, with its precision."""
+    ref = yaml.safe_load((REPO / "config" / "bbe_reference.yaml").read_text())
+    names = r2[r2.run == "main"].set_index("series").label
+    tag = {"INDPRO": "Ip", "CPIAUCSL": "Cpi", "CES3000000008": "Earn", "DPCERA3M086SBEA": "Cons"}
+    ranges = lambda x: ", ".join(str(a) if a == b else f"{a} to {b}" for a, b in x) or "none"      # noqa: E731
+    rows = []
+    for sid, b in ref["figure1"].items():
+        key = sid + ":growth" if ref["variables"][sid].get("bbe_layout") == "growth" else sid
+        x = irf[(irf.run == "main") & (irf.series == key)].sort_values("horizon")
+        point = x.point.to_numpy() * meta["sd_units"][sid]
+        below, above = outside_zero(x.lower, x.upper)
+        rows.append({"series": names[sid], "below 0, here": below, "below 0, BBE": ranges(b["below"]), "above 0, here": above, "above 0, BBE": ranges(b["above"]),
+                     "lowest (month), here": f"{point.min():.2f} ({point.argmin()})", "lowest (month), BBE": f"{b['lowest']:.2f} ({b['month']})",
+                     "after 48m, here": f"{point[48]:.2f}", "after 48m, BBE": f"{b['after_48']:.2f}"})
+        if sid in tag:
+            mac("us" + tag[sid] + "Below", below); mac("bbe" + tag[sid] + "Below", ranges(b["below"]))
+            mac("us" + tag[sid] + "Sd", f"{point.min():.2f}"); mac("us" + tag[sid] + "SdMonth", int(point.argmin())); mac("us" + tag[sid] + "SdEnd", f"{point[48]:.2f}")
+            mac("bbe" + tag[sid] + "Sd", f"{b['lowest']:.2f}"); mac("bbe" + tag[sid] + "SdMonth", b["month"]); mac("bbe" + tag[sid] + "SdEnd", f"{b['after_48']:.2f}")
+    table(pd.DataFrame(rows).replace("-0.00", "0.00"), GEN / "tab_us_bands.tex",
+          "The main US run against Figure 1 of BBE's working paper \\citep{bernanke2004feds} for the series that are comparable: months in which the 90\\% band lies below or above zero, the lowest response with its month, and the response after 48 months, in BBE's standard deviation units (payroll employment not cumulated, as in their figure). "
+          "BBE's side is read from the vector graphics of that figure, and the first and last month of a range can be off by one or two. The published Figure II shows by eye the same point estimates.",
+          "tab:usbands", "lllllrrrr", r"\scriptsize\setlength{\tabcolsep}{4pt}")
 
 
 # ------------------------------------------------------------------------------------ Sweden panel and FAVAR
@@ -184,7 +234,18 @@ def sweden() -> None:
     keep = [c for c in pol.columns if c in ("block", "candidate", "first_obs", "last_obs", "coverage") or c.startswith("moving") or c == "passes"]
     pol = pol[keep]
     pol["passes"] = pol.passes.map({True: "yes", False: "no"})
-    table(pol, GEN / "tab_policy_rule.tex", "Policy indicator test (RUNBOOK section 5): coverage of 2001-02 to 2026-09 and share of months with a non-zero change in 2015-02 to 2022-04. The first candidate that passes is the indicator.", "tab:polrule", "lllllll", r"\scriptsize")
+    note = ""
+    if (RES / "disclosures.json").exists():
+        x = json.loads((RES / "disclosures.json").read_text())
+        ind = x["indicator"]
+        rate = {"block": "Sweden", "candidate": f"{ind['candidate']} (not a candidate)", "first_obs": ind["first_obs"], "last_obs": ind["last_obs"], "coverage": ind["coverage"],
+                "passes": "yes" if ind["share"] >= ind["needed"] and ind["coverage"] >= 0.95 else "no", next(c for c in pol.columns if c.startswith("moving")): ind["share"]}
+        at = int((pol.block == "Sweden").sum())
+        pol = pd.concat([pol.iloc[:at], pd.DataFrame([rate]), pol.iloc[at:]], ignore_index=True)
+        note = (f" The policy rate was not a candidate. It would have failed: its monthly average moved in {ind['moved']} of those {ind['months']} months. "
+                f"It became the indicator of the main model later, under the stability rule. Its row was computed on {estimated.day(x['files_of'])}.")
+    table(pol, GEN / "tab_policy_rule.tex", "Policy indicator test: coverage of 2001-02 to 2026-09 and share of months with a non-zero change in 2015-02 to 2022-04, with minimums of 95 and 80 per cent. The first candidate that passes is the indicator." + note,
+          "tab:polrule", "lllllll", r"\scriptsize")
     figure_file(FIG / "sweden_favar_main.png", "sweden_favar_main.png", f"Sweden: responses to a 25 bp shock to {ind_label}, main run (selected under the stability rule).", "semain")
 
     def unstable(runs) -> str:
@@ -214,6 +275,7 @@ def sweden() -> None:
           "tab:sekeyresp", "lrrrrrrr", r"\scriptsize")
     stable_runs = [k for k in order if meta[k]["point_max_root"] < 1]
     mac("seStableRuns", len(stable_runs))
+    mac("seStableModels", len({tuple(irf[irf.spec == k].sort_values(["series", "h"]).point) for k in stable_runs}))
     mac("seStarCount", sum(str(v).endswith("*") for r in krows if "(stable)" in r["run"] for k, v in r.items() if k != "run"))
     lpf = RES / "sweden_lp.csv"
     if lpf.exists():
@@ -223,23 +285,34 @@ def sweden() -> None:
         crow = []
         for sid, lab in names_lp.items():
             a = lp[(lp.spec == "lp_main") & (lp.series == sid)].set_index("h")
-            b = irf[(irf.spec == "main") & (irf.series == sid)].set_index("h")[["point"]].rename(columns={"point": "v"})
+            b = irf[(irf.spec == "main") & (irf.series == sid)].set_index("h")[["point", "q05", "q95"]].rename(columns={"point": "v"})
             j = a.join(b, how="inner").dropna()
             if len(j):
+                below, above = outside_zero(j.lower, j.upper)
+                sides = "; ".join(f"{side}, {m}" for side, m in (("below", below), ("above", above)) if m != "none") or "none"
                 crow.append({"series": lab, "horizons": len(j),
                              "FAVAR inside LP band": f"{((j.v >= j.lower) & (j.v <= j.upper)).mean():.2f}",
-                             "LP band excludes 0": f"{((j.lower > 0) | (j.upper < 0)).mean():.2f}",
+                             "LP band excludes 0, months": sides, "width, LP / FAVAR": f"{(j.upper - j.lower).mean() / (j.q95 - j.q05).mean():.2f}",
                              "LP point, 12m": f"{a.point.get(12, float('nan')):+.2f}", "FAVAR, 12m": f"{b.v.get(12, float('nan')):+.2f}",
                              "LP point, 36m": f"{a.point.get(36, float('nan')):+.2f}", "FAVAR, 36m": f"{b.v.get(36, float('nan')):+.2f}"})
                 tag = {"GDP_IND": "Gdp", "IP_BD": "Ip", "LFS_UNEMP_RATE": "Unemp", "CPIF": "Cpif", "KIX": "Kix", "HOUSE_PRICE": "House"}[sid]
                 mac("lpIn" + tag, f"{100 * ((j.v >= j.lower) & (j.v <= j.upper)).mean():.0f}\\%")
+                mac("lpBelow" + tag, int((j.upper < 0).sum())); mac("lpAbove" + tag, int((j.lower > 0).sum()))
+                mac("lpWidth" + tag, f"{(j.upper - j.lower).mean() / (j.q95 - j.q05).mean():.2f}")
         table(pd.DataFrame(crow), GEN / "tab_se_lpcheck.tex",
-              "Local projections against the main FAVAR (same recursive identification, 25 basis point shock): share of horizons 0 to 48 at which the FAVAR point estimate lies inside the 90\\% band of the local projection, share at which that band excludes zero, and the two point estimates at 12 and 36 months.",
-              "tab:selpcheck", "lrrrrrrr", r"\scriptsize")
+              "Local projections against the main FAVAR (same recursive identification, 25 basis point shock): share of horizons 0 to 48 at which the FAVAR point estimate lies inside the 90\\% band of the local projection, months in which that band lies below or above zero, its mean width relative to the FAVAR's band, and the two point estimates at 12 and 36 months. "
+              "The bands of the local projections are too narrow for their label (Appendix~\\ref{app:details}).",
+              "tab:selpcheck", "lrrp{3.6cm}rrrrr", r"\scriptsize")
     lpm = RES / "sweden_lp_meta.json"
     if lpm.exists():
         figure_file(FIG / "sweden_lp_main.png", "sweden_lp_main.png", f"Sweden: local projections with the main identification ({ind_label} ordered last) against the main FAVAR.", "selpmain")
-        figure_file(FIG / "sweden_lp_gvb2y.png", "sweden_lp_gvb2y.png", "Sweden, 2-year yield as indicator: local projections, recursive and with the Riksbank's 2-year swap surprises as instrument, against the explosive first main run.", "selpgvb")
+        figure_file(FIG / "sweden_lp_gvb2y.png", "sweden_lp_gvb2y.png", "Sweden, 2-year yield as indicator: local projections, recursive and with the Riksbank's 2-year swap surprises as instrument, against the explosive first main run. The instrument is weak (first-stage $F$ of \\seProxyF). Its projection is drawn without a band; the stored 90\\% band is wide: \\lpIvGdp{} per cent for GDP in month \\lpIvGdpMonth{} (estimate \\lpIvGdpPoint) and \\lpIvIp{} for industrial production in month \\lpIvIpMonth{} (estimate \\lpIvIpPoint).", "selpgvb")
+        iv = lp[lp.spec == "lp_iv_gvb2y"]
+        for tag, sid in (("Gdp", "GDP_IND"), ("Ip", "IP_BD")):
+            w = iv[iv.series == sid].set_index("h")
+            h = int(w.point.idxmin())
+            mac(f"lpIv{tag}Month", h); mac(f"lpIv{tag}Point", f"{w.point[h]:.1f}")
+            mac(f"lpIv{tag}", " to ".join(f"{v:+.1f}" for v in (w.lower[h], w.upper[h])))
     figure_file(FIG / "sweden_policy_indicators.png", "sweden_policy_indicators.png", "Policy indicator candidates.", "sepol")
     sub = RES / "sweden_favar_subsample_meta.json"
     if sub.exists():
@@ -394,6 +467,8 @@ def forecasts() -> None:
                 else:
                     cap += " AR RMSE is in the target's units; the other columns are ratios to it."
                 cap += " " + target_units.caption_note()
+            if name in ("tab_fc_rmse_sweden", "tab_fc_tests_sweden", "tab_fc_mcs", "tab_fc_text_pair", "tab_fc_rolling"):
+                cap += " " + target_units.VINTAGE_NOTE + (" " + target_units.OUTCOME_NOTE if name == "tab_fc_rmse_sweden" else "")
             if name in ("tab_fc_rmse_us_2005", "tab_fc_tests_us_2005", "tab_fc_text_pair", "tab_fc_mcs") and (RES / "added_fc_pair.csv").exists():
                 cap += (" Both US models on windows from 1997 explode at two origins, May and June 2020; " +
                         {"tab_fc_rmse_us_2005": "Table~\\ref{tab:addfcpair} gives their ratios without them.",
@@ -418,13 +493,15 @@ def forecasts() -> None:
         piv = dm.pivot_table(index=["target", "h"], columns="model", values="cell", aggfunc="first").reset_index()
         piv = piv.sort_values(["target", "h"])
         table(piv.fillna(""), GEN / f"tab_fc_dm_{tag}.tex",
-              f"{names[tag]}: Diebold-Mariano test (with the Harvey-Leybourne-Newbold correction) of each model against the autoregression, two-sided p-values; + the model has the lower mean squared error, - the higher. Full test output in Appendix~\\ref{{app:fctests}}.",
+              f"{names[tag]}: Diebold-Mariano test (with the Harvey-Leybourne-Newbold correction) of each model against the autoregression, two-sided p-values; + the model has the lower mean squared error, - the higher. Full test output in Appendix~\\ref{{app:fctests}}."
+              + (" " + target_units.VINTAGE_NOTE if tag == "sweden" else ""),
               f"tab:fcdm{tag}", None, r"\small")
         cw = t[t.test == "Clark-West"].copy()
         piv = cw.pivot_table(index=["target", "h"], columns="model", values="p", aggfunc="first").reset_index().sort_values(["target", "h"])
         piv = piv.map(lambda v: f"{v:.3f}" if isinstance(v, float) else v)
         table(piv, GEN / f"tab_fc_cw_{tag}.tex",
-              f"{names[tag]}: Clark-West test for nested pairs, one-sided p-values (small values: the larger model forecasts better).",
+              f"{names[tag]}: Clark-West test for nested pairs, one-sided p-values. A small value is evidence that the larger model's extra predictors would help if its coefficients were known. "
+              "Its forecasts can still have the higher RMSE, because the coefficients are estimated." + (" " + target_units.VINTAGE_NOTE if tag == "sweden" else ""),
               f"tab:fccw{tag}", None, r"\small")
 
 
@@ -439,8 +516,6 @@ def longtable(df: pd.DataFrame, path: Path, caption: str, label: str, colspec: s
 
 
 def appendix() -> None:
-    import re
-    import yaml
     m = pd.read_csv(RES / "sweden_panel_series.csv")
     def sa(r):
         if r.sa == "source":
@@ -452,7 +527,7 @@ def appendix() -> None:
     m["in panel"] = np.where(m.in_panel, "yes", np.where(m.id == "GVB_2Y", "indicator", "no"))
     t = m[["id", "label", "group", "source", "tcode", "SA", "speed", "first_obs", "in panel"]]
     t.columns = ["id", "series", "group", "source", "tcode", "SA", "speed", "first", "in panel"]
-    longtable(t, GEN / "app_series_sweden.tex", "Swedish series. Groups: 1 output, 2 labour, 3 housing, 4 consumption, orders and trade, 5 money and credit, 6 rates and exchange rates, 7 prices, 8 stock market, 9 surveys.", "tab:seseries", "p{2.9cm}p{3.6cm}rp{1.3cm}rp{1.5cm}llp{1.5cm}")
+    longtable(t, GEN / "app_series_sweden.tex", "Swedish series. Groups: 1 output, 2 labour, 3 housing, 4 consumption, orders and trade, 5 money and credit, 6 rates and exchange rates, 7 prices, 8 stock market, 9 surveys. The table describes the panel of the first main run, where the 2-year yield (GVB\\_2Y) is the indicator and the policy rate is one of the panel's series. In the main model the two change places.", "tab:seseries", "p{2.9cm}p{3.6cm}rp{1.3cm}rp{1.5cm}llp{1.5cm}")
     e = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())["series"]
     et = pd.DataFrame([{"id": x["id"], "series": x["label"], "source": x["source"], "tcode": x["tcode"], "speed": x["speed"]} for x in e])
     longtable(et, GEN / "app_series_ea.tex", "Euro area series for the foreign block.", "tab:easeries", "lllrl")
@@ -686,7 +761,8 @@ def added() -> None:
             g = g.assign(**{k: g[k].map(lambda v: "" if pd.isna(v) else f"{v:.3f}") for k in g.columns if k not in ("target", "h", "sample", "origins")})
             table(g, GEN / f"tab_added_fc_{c}.tex",
                   f"{names[c]}: RMSE relative to the autoregression (AR RMSE in the target's units), expanding window, for forecasts made before January 2020 and from January 2020"
-                  + (", and without the targets that hold a month between March 2020 and June 2021" if c == "us" else "") + ". Below 1: more accurate than AR.",
+                  + (", and without the targets that hold a month between March 2020 and June 2021" if c == "us" else "") + ". Below 1: more accurate than AR."
+                  + (" " + target_units.VINTAGE_NOTE if c == "sweden" else ""),
                   f"tab:addfc{c}", "lrl" + "r" * (len(g.columns) - 3), r"\scriptsize", one_page=True)
         full = d[d["sample"] == "before 2020"].set_index(["country", "target", "h"])
         cells = [full.FAVAR[("sweden", t, h)] for t in ("inflation", "unemployment") for h in (1, 3, 6, 12)]
@@ -812,6 +888,69 @@ def first_round() -> None:
     mac("frTwoKixMonths", kix.split(", ", 1)[1]); mac("frTwoKixCount", count); mac("frClosedMonths", out.split(", ", 1)[1])
 
 
+BANKS = {"riksbank": ("Rb", "Riksbank"), "ecb": ("Ecb", "ECB"), "fed": ("Fed", "Federal Reserve")}
+
+
+def counts() -> None:
+    """Counts behind what the texts say about the speeches, the US vintages and the bands of the local projections, from a
+    file that is written once (src/report/disclosures.py), so they belong to the data of one day. That day is printed with them."""
+    f = RES / "disclosures.json"
+    if not f.exists():
+        return
+    d = json.loads(f.read_text())
+    s, vin, bands = d["speeches"], d["vintages"], d["bands"]
+    pct = lambda x: f"{100 * x:.0f}\\%"      # noqa: E731
+    mac("cntDay", estimated.day(d["files_of"]))
+    # what the BIS calls speeches (D8)
+    rows = []
+    for inst, (tag, name) in BANKS.items():
+        k, n = s["kinds"][inst], s["items"][inst]
+        rand = s["auc_without_as_many_at_random"][inst]
+        rows.append({"": name, "items": f"{n:,}", "speeches": f"{k['speech']:,}", "press conf.": k["press conference"], "interviews": k["interview"], "hearings": k["hearing"], "articles": k["article"],
+                     "AUC, all": f"{s['auc_all'][inst]:.3f}", "speeches only": f"{s['auc_speeches_only'][inst]:.3f}", "as many left out at random": f"{rand['mean']:.3f} ({rand['p05']:.3f})",
+                     "with a match": f"{s['auc_with_a_match'][inst]:.3f}"})
+        mac("spItems" + tag, f"{n:,}"); mac("spOther" + tag, f"{n - k['speech']:,}"); mac("spOtherShare" + tag, pct(1 - k["speech"] / n))
+        mac("spPress" + tag, k["press conference"]); mac("spInterview" + tag, k["interview"]); mac("spHearing" + tag, k["hearing"]); mac("spArticle" + tag, k["article"])
+        mac("spAucSpeech" + tag, f"{s['auc_speeches_only'][inst]:.3f}"); mac("spAucAll" + tag, f"{s['auc_all'][inst]:.3f}"); mac("spAucRandom" + tag, f"{rand['mean']:.3f}")
+        mac("spAucMatch" + tag, f"{s['auc_with_a_match'][inst]:.3f}")
+    table(pd.DataFrame(rows), GEN / "tab_text_items.tex",
+          f"What the corpus holds, on {estimated.day(d['files_of'])}. The kind of each item is read from its title and the BIS description. Hearings: testimony and statements before a parliament or one of its committees. "
+          "AUC: hikes against cuts in the policy test of Table~\\ref{tab:textpolicy}, with all items, with speeches only, with as many items left out at random as there are other items (mean and, in brackets, 5th percentile of 500 draws), and with only the items that have a match in the dictionary.",
+          "tab:textitems", "lrrrrrrrrrr", r"\scriptsize\setlength{\tabcolsep}{4pt}")
+    mac("spPressMonths", pct(s["ecb_months_with_press_conference"]))
+    # what the scores rest on (D3, D10)
+    mac("spEnglish", f"{s['english']:,}"); mac("spNotEnglish", s["not_english"]); mac("spNoConcept", s["english_without_concept_sentence"])
+    mac("spInMeans", f"{s['in_monthly_means']:,}"); mac("spNoMatch", f"{s['no_match']:,}"); mac("spNoMatchShare", pct(s["no_match"] / s["in_monthly_means"]))
+    mac("spNoMatchLabels", sum(s["no_match_labels"].values()))
+    if set(s["no_match_labels"]) != {"neutral"} or s["english_without_tone"]:
+        raise ValueError("the texts say that every labelled speech without a match has the label neutral and that every English item has a tone")
+    mac("spFull", f"{s['score_of_one']:,}"); mac("spFullOne", s["score_of_one_on_one_match"])
+    mac("spLater", pct(s["published_in_a_later_month"]))
+    for c, tag in (("sweden", "Se"), ("us", "Us")):
+        mac("spLater" + tag, s["origins_whose_factor_changes"][c]["changed"]); mac("spLaterOf" + tag, s["origins_whose_factor_changes"][c]["origins"])
+    mac("spTwice", f"{s['phrases_counted_twice']:,}"); mac("spTwiceCorr", f"{s['correlation_when_counted_once']:.3f}")
+    # series that old FRED-MD vintages lose (A12)
+    mac("vinN", vin["vintages"]); mac("vinLeft", vin["with_series_left_out"]); mac("vinLeftMost", vin["most_left_out"])
+    mac("vinLeftLast", pd.Timestamp(vin["last_with_series_left_out"] + "-01").strftime("%B %Y"))
+    # how often the 90 per cent bands of the local projections hold the true response (C6)
+    mac("lpCoverSamples", bands["samples"]); mac("lpCover", pct(bands["mean"])); mac("lpCoverYear", pct(bands["at_12"])); mac("lpCoverEnd", pct(bands["at_48"]))
+    mac("lpCoverLow", pct(min(bands["mean_by_series"].values()))); mac("lpCoverHigh", pct(max(bands["mean_by_series"].values())))
+
+
+def speech_model_us() -> None:
+    """The US model from 1997 without speeches: output rises after its tightening (E4). And the forecasts of the pair against the autoregression (A11)."""
+    x = pd.read_csv(RES / "text_favar_irf.csv").query("spec == 'us_no_text'").set_index(["series", "h"]).sort_index()
+    for tag, sid in (("Ip", "INDPRO"), ("Un", "UNRATE"), ("Cpi", "CPIAUCSL"), ("Ff", "FEDFUNDS")):
+        g = x.loc[sid]
+        below, above = outside_zero(g.q05, g.q95)
+        mac(f"ustx{tag}Year", f"{g.point[12]:+.2f}"); mac(f"ustx{tag}Below", below); mac(f"ustx{tag}Above", above)
+    q = pd.read_csv(RES / "added_fc_pair.csv")
+    both = next(k for k in q["sample"].unique() if k.startswith("without 20") and " and " in k)
+    for tag, sample in (("", "all"), ("Without", both)):
+        g = q[q["sample"] == sample]
+        mac("pairCells", len(g)); mac("pairAbove" + tag, int((g.FAVAR_97 > 1).sum())); mac("pairTextAbove" + tag, int((g.FAVAR_TEXT_97 > 1).sum()))
+
+
 def results_log() -> None:
     log = GEN / "results_log.tex"
     state_file = GEN / ".inputs.json"
@@ -846,8 +985,13 @@ def main() -> None:
     corrections()
     added()
     first_round()
+    counts()
+    speech_model_us()
     appendix()
-    mac("generatedOn", dt.date.today().isoformat())
+    dates = json.loads(estimated.FILE.read_text())
+    mac("estimatedOn", estimated.main_date(dates)); mac("estimatedList", estimated.sentence(dates))
+    mac("fcEvaluated", estimated.day(json.loads((RES / "forecast_summary.json").read_text())["evaluated"]))
+    mac("generatedOn", estimated.day(dt.date.today().isoformat()))
     hf = RES / "forecast_preregistration_hash.txt"
     if hf.exists():
         mac("preregHash", hf.read_text().split("preregistration commit: ")[1].split()[0][:12])

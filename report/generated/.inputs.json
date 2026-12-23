@@ -13,6 +13,8 @@
  "reports/results/added_us_extension_irfs.csv": "3385da57bdd236de864dfc0849b3ca5f9d7cf43749bcc16b9e7cae90515d48ed",
  "reports/results/added_us_extension_meta.json": "a5e58af8824110e754e5c31a1be1e7f2522e17187442155d0742c38617f3452c",
  "reports/results/corrections_2026-12-22.csv": "d95010d8070f5f4dd9e589c9b4241b4708e8dc2caafe0eb69ac96c7e82c3f311",
+ "reports/results/disclosures.json": "4ec5376104cab4afef080b37c345df0baa0e1f48ea63926a077547938c630b90",
+ "reports/results/estimated.json": "c34f6886cea55cce61b71ff47bb2c77d0eb5b688cf64b6d3cacf1d252999973b",
  "reports/results/first_round_2026-12-18_irf.csv": "14b78afbd490b83594a5bfc61a59e7541a221cd62f75b0e17131927e8a99212b",
  "reports/results/first_round_2026-12-18_meta.json": "fc0f54840f3c6fc916e766f8f7cac2313d61eae6eb197bf5373c07b4a4adb68c",
  "reports/results/first_round_irf.csv": "ff4b93af3243daa816ce6ef62fe97c552cdfe912ebbee5235687daddc93ffaf0",

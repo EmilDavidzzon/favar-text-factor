@@ -23,6 +23,7 @@ import pandas as pd
 from src.models import run_sweden_favar as sw
 from src.models.open_favar import build_states, select_lag_block
 from src.models.run_added import FILL, one
+from src.report import estimated
 
 
 def first_round_specs(fcfg: dict) -> dict[str, dict]:
@@ -70,6 +71,7 @@ def main(argv=None) -> None:
     for name, (p, crit) in aic.items():
         meta[name].update({"aic_choice": p, "aic": crit})
     (sw.RESULTS / "first_round_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    estimated.note("first_round")
 
 
 if __name__ == "__main__":

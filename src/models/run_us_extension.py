@@ -20,6 +20,7 @@ from src.fetch import fred_md, wu_xia
 from src.models import plots_us_bbe
 from src.models.run_us_bbe import BBE_REFERENCE, CONFIG, FIGURES, RESULTS, apply_transform_variant, run_favar
 from src.panel.us_panel import build_us_panel
+from src.report import estimated
 
 RUNS = {
     "ext_gs1": {"policy": "GS1", "label": "1-year Treasury yield", "start": "1959-03", "end": "2026-09"},
@@ -60,6 +61,7 @@ def main() -> None:
     irf, metas = estimate()
     irf.round(5).to_csv(RESULTS / "us_extension_irfs.csv", index=False)
     (RESULTS / "us_extension_meta.json").write_text(json.dumps(metas, indent=2, default=str) + "\n")
+    estimated.note("us_extension")
     show = ["GS1", "WUXIA", "FEDFUNDS", "INDPRO", "CPIAUCSL", "UNRATE", "PAYEMS", "TB3MS", "GS5", "M2SL", "EXJPUSx", "HOUST"]
     for name in RUNS:
         vars_ = [v for v in show if not irf[(irf.run == name) & (irf.series == v)].empty]

@@ -28,6 +28,7 @@ import yaml
 from src.models import run_sweden_favar as sw
 from src.models.gibbs_favar import gibbs_favar
 from src.models.open_favar import standardize_cols
+from src.report import estimated
 
 N_ITER, BURN, THIN, SEED, CHAINS = 2000, 1000, 2, 20261218, 4
 # iterations, burn-in and thinning of runs whose chains had not settled on one distribution after N_ITER iterations
@@ -125,6 +126,7 @@ def main(argv=None) -> None:
                 print(r, meta[r], flush=True)
     pd.concat(frames, ignore_index=True).round(6).to_csv(sw.RESULTS / "gibbs_irf.csv", index=False)
     (sw.RESULTS / "gibbs_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    estimated.note("one_step")
     figure()
 
 

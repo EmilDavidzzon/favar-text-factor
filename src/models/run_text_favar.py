@@ -32,6 +32,7 @@ from src.models.open_favar import open_favar_irf, standardize_cols  # noqa: E402
 from src.models.plots_us_bbe import AQUA, BAND, BLUE, INK, INK2, ORANGE  # noqa: E402
 from src.models.run_us_bbe import apply_transform_variant  # noqa: E402
 from src.panel.us_panel import build_us_panel  # noqa: E402
+from src.report import estimated  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RESULTS = REPO / "reports" / "results"
@@ -189,6 +190,7 @@ def main() -> None:
     irf.round(6).to_csv(RESULTS / "text_favar_irf.csv", index=False)
     meta = {**se_meta, **us_meta}
     (RESULTS / "text_favar_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    estimated.note("speech_favar")
     comp = shock_comparison({**se_shocks, **us_shocks})
     comp.to_csv(RESULTS / "text_favar_shock_comparison.csv", index=False)
     print(comp.to_string(index=False))

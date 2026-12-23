@@ -25,6 +25,7 @@ from src.models import run_sweden_favar as sw  # noqa: E402
 from src.models.local_projections import local_projection  # noqa: E402
 from src.models.open_favar import build_states  # noqa: E402
 from src.models.plots_us_bbe import AQUA, BAND, BLUE, INK, INK2, ORANGE  # noqa: E402
+from src.report import estimated  # noqa: E402
 
 P_LAGS, HORIZON = 6, 48
 
@@ -107,6 +108,7 @@ def main() -> None:
     lp = pd.concat(frames, ignore_index=True)
     lp.round(6).to_csv(sw.RESULTS / "sweden_lp.csv", index=False)
     (sw.RESULTS / "sweden_lp_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    estimated.note("local_projections")
     var = pd.read_csv(sw.RESULTS / "sweden_favar_irf.csv")
     figures(lp, var, meta)
 
