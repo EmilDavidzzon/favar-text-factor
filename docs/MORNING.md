@@ -14,7 +14,7 @@ As of 20 December 2026, 11:00 UTC. The earlier handovers are in the git history 
 ## What runs by itself
 
 - `daily-update`, every day at 04:17 UTC (GitHub often starts it hours late; on 20 December at 10:09): fetches the data and new speeches, scores them, writes live forecasts at a new monthly origin and scores those whose outcome is out, re-estimates the FAVARs only when a new FRED-MD vintage or Swedish month arrives, rebuilds the report and the site data, runs the tests and commits if anything changed. If something is merged into `main` while it runs, it rebases its commit, or queues one fresh run when both changed the same files.
-- `pages` redeploys the site after every successful daily run and on every push to `main` that touches `site/`.
+- `pages` redeploys the site after every daily run and on every push to `main` that touches `site/`.
 - `tests` runs on every pull request and every push to `main`.
 
 ## What is left for you

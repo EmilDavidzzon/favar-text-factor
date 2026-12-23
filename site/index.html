@@ -78,7 +78,7 @@
   </section>
 </main>
 <footer>
-  Data: FRED-MD, FRED, Statistics Sweden, Sveriges Riksbank, Eurostat, ECB Data Portal, BIS central bankers' speeches, bulk files and website (non-commercial use). Each section shows the date its data were last updated. If an automated update fails, the page keeps the last good data and says so above.
+  Data: FRED-MD, FRED, Statistics Sweden, Sveriges Riksbank, Eurostat, ECB Data Portal, BIS central bankers' speeches, bulk files and website (non-commercial use). Each section shows the date its data were last updated. If an automated update fails, or none has run for more than two days, the page keeps the last good data and says so above.
 </footer>
 <script>
 const C = { blue: "#257de0", band: "#b6d5f8", ink2: "#59616b", grid: "#dde1dc", orange: "#f47230", aqua: "#00b894" };
@@ -107,11 +107,21 @@ function lineChart(target, xs, series, opts) {
   }
 }
 
+// What the page says about its own updates. The daily job runs once a day, so more than two days without one means that it failed or stopped.
+function notices(status, now) {
+  if (!status || !status.run_at) return [];
+  const out = [], bad = Object.entries(status.steps || {}).filter(([k, v]) => !v.ok).map(([k]) => k);
+  if (bad.length) out.push(`The automated update of ${status.run_at} failed for: ${bad.join(", ")}. The page shows the last good data.`);
+  const days = (now - Date.parse(status.run_at)) / 864e5;
+  if (days > 2) out.push(`This page was last updated on ${status.run_at.slice(0, 10)}, ${Math.floor(days)} days ago. It should be updated every day, so newer data may be missing.`);
+  return out;
+}
+
 async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 
 (async function () {
   const [irf, text, lb, upd, status] = await Promise.all(["data/irf.json", "data/text.json", "data/leaderboard.json", "data/updated.json", "data/status.json"].map(getJSON));
-  if (status && status.steps) { const bad = Object.entries(status.steps).filter(([k, v]) => !v.ok); if (bad.length) { const a = document.getElementById("alert"); a.style.display = "block"; a.textContent = "The automated update of " + status.run_at + " failed for: " + bad.map(([k, v]) => k).join(", ") + ". The page shows the last good data."; } }
+  const news = notices(status, Date.now()); if (news.length) { const a = document.getElementById("alert"); a.style.display = "block"; a.textContent = news.join(" "); }
   if (upd) { document.getElementById("stamp-irf").textContent = "Data last updated " + upd.irf; document.getElementById("stamp-text").textContent = "Latest speech in the corpus: " + upd.text; document.getElementById("stamp-lb").textContent = "Last updated " + upd.leaderboard; }
 
   // impulse responses
@@ -185,7 +195,7 @@ async function getJSON(p) { try { const r = await fetch(p, { cache: "no-store" }
       document.getElementById("lb-note").textContent = "RMSE relative to the autoregression. The AR RMSE column is in the target's units; the model columns are ratios to it, so below 1 is better than AR. * marks models in the 90% model confidence set (US: computed on origins from 2005, when the 1997-window text pair starts). Bold: lowest ratio when below 1. The design was preregistered before the evaluation ran.";
     };
     c.addEventListener("change", draw); draw();
-    if (lb.live) document.getElementById("live-note").textContent = `Live ledger: ${lb.live.forecasts} forecasts written before their outcomes, ${lb.live.scores} scored so far. Each forecast in live/forecasts.csv is in the units above, not a level: a Swedish IP forecast of 26.94 at h = 1 is annualised monthly growth of industrial production in per cent, and an unemployment forecast is a change in percentage points.`;
+    if (lb.live) document.getElementById("live-note").textContent = `Live ledger: ${lb.live.forecasts} forecasts, ${lb.live.scores} scored so far. Of the first 164, 143 were written before their outcome was published. The other 21, the US forecasts one month ahead, were written on 19 December 2026, when the November figures were already out (unemployment on 4 December, consumer prices on 10 December, industrial production on 16 December). They stay in the ledger and are not scored. Each forecast in live/forecasts.csv is in the units above, not a level: a Swedish IP forecast of 26.94 at h = 1 is annualised monthly growth of industrial production in per cent, and an unemployment forecast is a change in percentage points.`;
   }
 })();
 </script>

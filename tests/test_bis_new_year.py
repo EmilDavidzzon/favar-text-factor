@@ -199,9 +199,10 @@ def ledger(tmp_path, monkeypatch):
         monkeypatch.setattr(live.R, name, type(name, (Data,), {"country": c}))
     monkeypatch.setattr(live.R, "select_hp", lambda d, tg, h: {})
     monkeypatch.setattr(live.R, "forecasts", lambda d, tg, h, hp, models: {m: fc[d["country"]][m] for m in models})
+    monkeypatch.setattr(live.fred_api, "first_releases", lambda series, start: {})      # no outcome is out
     monkeypatch.setattr(live, "latest_origin", lambda country, D: "2027-01")
     monkeypatch.setattr(live, "input_hash", lambda country, origin: "0" * 64)
-    for name in ("LIVE", "FCST", "HASH", "SCORES"):
+    for name in ("LIVE", "FCST", "HASH", "SCORES", "RELEASES"):
         monkeypatch.setattr(live, name, tmp_path / getattr(live, name).name if name != "LIVE" else tmp_path)
     return fc
 

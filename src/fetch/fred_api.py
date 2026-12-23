@@ -86,3 +86,20 @@ def fetch_series(series_id: str, today: dt.date | None = None, raw_root=RAW_ROOT
     obs = pd.DataFrame(js["observations"])
     vals = pd.to_numeric(obs["value"].replace(".", None), errors="coerce")
     return pd.Series(vals.to_numpy(), index=pd.DatetimeIndex(pd.to_datetime(obs["date"])), name=series_id)
+
+
+def first_releases(series_id: str, start: str) -> dict[str, str]:
+    """The day FRED first had a value for each month from `start` (YYYY-MM) on, e.g. {"2026-11": "2026-12-04"}.
+
+    A month without a value is left out, also one with an empty record only (October 2025, never published).
+    """
+    first = pd.Timestamp(start)
+    # FRED answers HTTP 400 when the real-time period starts after today, so it starts a month before the first month asked for
+    js = _get("series/observations", {"series_id": series_id, "observation_start": f"{first:%Y-%m-%d}",
+                                      "realtime_start": f"{first - pd.DateOffset(months=1):%Y-%m-%d}", "realtime_end": "9999-12-31"})
+    days: dict[str, str] = {}
+    for o in js["observations"]:
+        if o["value"] != ".":
+            month = o["date"][:7]
+            days[month] = min(o["realtime_start"], days.get(month, "9999"))
+    return days

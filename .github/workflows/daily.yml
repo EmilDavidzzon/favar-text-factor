@@ -41,20 +41,25 @@ jobs:
             data/raw/bis
           key: models-and-bis-${{ hashFiles('config/text_dictionary.yaml') }}-${{ github.run_id }}
           restore-keys: models-and-bis-${{ hashFiles('config/text_dictionary.yaml') }}-
-      - name: Update data, scores, ledger, models and site data
+      - name: Install TeX
+        # without it only the update's pdf step fails: the page keeps the last PDF and says so
+        continue-on-error: true
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended latexmk lmodern
+      # A step of the update that fails is noted in site/data/status.json and does not stop the job here: what worked
+      # is committed first, and the last step then ends the job with an error. A ledger that did more than grow, or a
+      # failed test, stops the job before the commit, so nothing of that run is published.
+      - name: Update data, scores, ledger, models, site data and report
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python -m src.automation.daily
-      - name: Tests (the ledger must be append-only)
+      - name: The ledger may only grow (compared with main before this run)
+        run: python -m src.eval.check_ledger HEAD
+      - name: Tests
         run: python -m pytest -q
-      - name: Install TeX
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended latexmk lmodern
-      - name: Build the report
-        run: |
-          make -C report
-          cp report/report.pdf site/report.pdf
       - name: Commit if anything changed
         env:
           GH_TOKEN: ${{ github.token }}
           RETRY: ${{ github.event.inputs.retry || 'false' }}
         run: scripts/commit_daily.sh
+      - name: End with an error if a step of the update failed
+        run: python -m src.automation.daily --verdict
