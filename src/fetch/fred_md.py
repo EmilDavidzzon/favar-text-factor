@@ -316,14 +316,19 @@ def read_fred_md_csv(source) -> tuple[pd.DataFrame, pd.Series]:
     return data, tcodes
 
 
+def _newest(kind: str, raw_root: Path) -> Path:
+    """The file of this kind that was downloaded last, among those on this machine. The manifest is in the repository
+    and the daily job adds to it, so its newest lines can name files that are not here."""
+    rows = [r for r in read_manifest(raw_root / "MANIFEST.csv")
+            if r["source"] == SOURCE_DIR and r["kind"] == kind and (raw_root / r["path"]).exists()]
+    if not rows:
+        raise FredMdError(f"No {kind} FRED-MD file on this machine. Run python -m src.fetch.fred_md first.")
+    return raw_root / max(rows, key=lambda r: (r["download_date"], r["filename"]))["path"]
+
+
 def latest_current_path(raw_root: Path = RAW_ROOT) -> Path:
     """Path of the most recently downloaded current FRED-MD file."""
-    rows = [r for r in read_manifest(raw_root / "MANIFEST.csv")
-            if r["source"] == SOURCE_DIR and r["kind"] == "current"]
-    if not rows:
-        raise FredMdError("No current FRED-MD file cached. Run python -m src.fetch.fred_md first.")
-    rows.sort(key=lambda r: (r["download_date"], r["filename"]))
-    return raw_root / rows[-1]["path"]
+    return _newest("current", raw_root)
 
 
 def load_current(raw_root: Path = RAW_ROOT, vintage: str | None = None) -> tuple[pd.DataFrame, pd.Series]:
@@ -398,12 +403,7 @@ def load_appendix(raw_root: Path = RAW_ROOT) -> pd.DataFrame:
     case-insensitive because the appendix and the data differ in case for a
     few names (e.g. IPB51222s vs IPB51222S).
     """
-    rows = [r for r in read_manifest(raw_root / "MANIFEST.csv")
-            if r["source"] == SOURCE_DIR and r["kind"] == "appendix"]
-    if not rows:
-        raise FredMdError("FRED-MD appendix not cached. Run python -m src.fetch.fred_md first.")
-    path = raw_root / sorted(rows, key=lambda r: r["download_date"])[-1]["path"]
-    with zipfile.ZipFile(path) as zf:
+    with zipfile.ZipFile(_newest("appendix", raw_root)) as zf:
         member = next(n for n in zf.namelist() if n.endswith("FRED-MD_updated_appendix.csv"))
         app = pd.read_csv(io.BytesIO(zf.read(member)), encoding="latin-1")
     app["fred"] = app["fred"].str.strip()

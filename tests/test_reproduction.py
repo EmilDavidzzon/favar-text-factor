@@ -1,6 +1,7 @@
 """What "How to reproduce" in README.md promises: stored forecasts are reused and the run says so, a US result can be
 computed on the FRED-MD vintage it came from, and the hashes behind each Swedish panel are kept (audit findings F2, F5, E2, E4)."""
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -156,6 +157,112 @@ def test_a_partial_copy_of_the_frozen_files_runs_and_a_changed_file_does_not(tmp
     there.write_text("something else")
     code, out = run("--partial", "src.model")
     assert code and "changed: raw/scb/2026-12-22/a.json" in out and "ran with" not in out
+
+
+def test_a_frozen_run_ignores_fred_md_files_that_came_later(tmp_path):
+    """The daily job adds lines to data/raw/MANIFEST.csv. A frozen run must not take the newest of them, even if its file
+    is on this machine."""
+    for name in ("src/fetch/fred_md.py", "src/fetch/retry.py", "tools/frozen.py", "src/__init__.py", "src/fetch/__init__.py"):
+        if (REPO / name).exists():
+            (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / name).write_text((REPO / name).read_text())
+    (tmp_path / "src" / "newest.py").write_text(
+        "from src.fetch import fred_md\n\n\ndef main():\n    print(fred_md.latest_current_path().parent.name, sorted(fred_md.list_vintages()))\n")
+    lines = ["source,kind,vintage,filename,url,download_date,sha256,bytes,path"]
+    for vintage, day in (("2026-11", "2026-12-22"), ("2026-12", "2026-12-30")):
+        there = tmp_path / "data" / "raw" / "fred_md" / day / f"{vintage}-md.csv"
+        there.parent.mkdir(parents=True)
+        there.write_text(vintage)
+        lines.append(f"fred_md,current,{vintage},{there.name},,{day},,,fred_md/{day}/{there.name}")
+    (tmp_path / "data" / "raw" / "MANIFEST.csv").write_text("\n".join(lines) + "\n")
+    (tmp_path / "data" / "frozen_2026-12-22.sha256").write_text(
+        f"{hashlib.sha256(b'2026-11').hexdigest()}  raw/fred_md/2026-12-22/2026-11-md.csv\n")
+    r = subprocess.run([sys.executable, "tools/frozen.py", "src.newest"], cwd=tmp_path, capture_output=True, text=True)
+    assert "2026-12-22 ['2026-11']" in r.stdout, r.stdout + r.stderr
+
+
+def test_a_copy_from_another_day_does_not_stand_in_for_a_missing_file(tmp_path):
+    """The fetchers take the newest copy of a workbook, a year of speeches or a speech page, whatever its day. In a frozen
+    run with a partial copy that must not hide that the file of 22 December is missing."""
+    for name in ("src/fetch/fred_md.py", "src/fetch/retry.py", "tools/frozen.py", "src/__init__.py", "src/fetch/__init__.py"):
+        if (REPO / name).exists():
+            (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / name).write_text((REPO / name).read_text())
+    (tmp_path / "src" / "newest.py").write_text("""from src.fetch import fred_md
+
+
+def main():
+    print("copies", [p.parent.name for source, name in (("bis", "speeches-2020.zip"), ("scb", "a.json"))
+                     for p in sorted((fred_md.RAW_ROOT / source).glob(f"*/{name}"))])
+    try:
+        print("FRED-MD", fred_md.latest_current_path())
+    except fred_md.FredMdError as e:
+        print("FRED-MD:", e)
+""")
+    lines = ["source,kind,vintage,filename,url,download_date,sha256,bytes,path"]
+    files = [f"{source}/{day}/{name}" for day in ("2026-12-19", "2026-12-22", "2026-12-30")
+             for source, name in (("bis", "speeches-2020.zip"), ("fred_md", "2026-11-md.csv"), ("scb", "a.json"))]
+    for path in files:
+        source, day, name = path.split("/")
+        lines += [f"fred_md,current,2026-11,{name},,{day},,,{path}"] if source == "fred_md" else []
+        if day != "2026-12-22" or source == "scb":
+            (tmp_path / "data" / "raw" / path).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / "data" / "raw" / path).write_text("x")
+    (tmp_path / "data" / "raw" / "MANIFEST.csv").write_text("\n".join(lines) + "\n")
+    (tmp_path / "data" / "frozen_2026-12-22.sha256").write_text(
+        "".join(f"{hashlib.sha256(b'x').hexdigest()}  raw/{path}\n" for path in files if "2026-12-22" in path))
+    r = subprocess.run([sys.executable, "tools/frozen.py", "--partial", "src.newest"], cwd=tmp_path, capture_output=True, text=True)
+    assert "copies ['2026-12-22']" in r.stdout and "FRED-MD: No current FRED-MD file" in r.stdout, r.stdout + r.stderr
+
+
+def test_a_frozen_run_says_when_the_speech_scores_are_not_those_of_the_corrected_results(tmp_path, monkeypatch, capsys):
+    """The scores are in the repository, where the daily job goes on changing them, so the hashes of the downloads say
+    nothing about them."""
+    spec = importlib.util.spec_from_file_location("frozen_tool", REPO / "tools" / "frozen.py")
+    frozen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(frozen)
+    assert set(frozen.SCORES) == {"scores/monthly_factors.csv", "scores/speech_scores.csv"}
+    (tmp_path / "scores").mkdir()
+    for name in frozen.SCORES:
+        (tmp_path / name).write_text("x")
+    monkeypatch.setattr(frozen, "SCORES", dict.fromkeys(frozen.SCORES, hashlib.sha256(b"x").hexdigest()))
+    monkeypatch.setattr(frozen, "DATA", tmp_path)
+    monkeypatch.setattr(frozen, "problems", lambda: [])
+    monkeypatch.setattr(sys, "argv", ["frozen.py", "--check"])
+    frozen.main()
+    assert "scores" not in capsys.readouterr().out
+    (tmp_path / "scores" / "monthly_factors.csv").write_text("y")
+    frozen.main()
+    out = capsys.readouterr().out
+    assert "data/scores/monthly_factors.csv" in out and "speech_scores.csv" not in out
+
+
+def test_worker_processes_of_a_frozen_run_are_frozen_too(tmp_path):
+    """On macOS and Windows a worker starts from scratch and knows nothing of what the first process has changed."""
+    for folder in ("tools", "src", "data/raw/scb/2026-12-22"):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / "data/raw/scb/2026-12-22/a.json").write_text("as frozen")
+    (tmp_path / "data" / "frozen_2026-12-22.sha256").write_text(f"{hashlib.sha256(b'as frozen').hexdigest()}  raw/scb/2026-12-22/a.json\n")
+    (tmp_path / "tools" / "frozen.py").write_text((REPO / "tools" / "frozen.py").read_text())
+    (tmp_path / "src" / "workers.py").write_text("""import datetime as dt
+import multiprocessing
+import socket
+from concurrent.futures import ProcessPoolExecutor
+
+
+def one(_):
+    try:
+        socket.create_connection(("127.0.0.1", 9))
+    except OSError as e:
+        return f"{dt.date.today()} {'no network in a frozen run' in str(e)}"
+
+
+def main():
+    with ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn")) as pool:
+        print(list(pool.map(one, [0])))
+""")
+    r = subprocess.run([sys.executable, "tools/frozen.py", "src.workers"], cwd=tmp_path, capture_output=True, text=True)
+    assert "['2026-12-22 True']" in r.stdout, r.stdout + r.stderr
 
 
 # ------------------------------------------------------------------------------ E2 and E4: sentences that lean on a count

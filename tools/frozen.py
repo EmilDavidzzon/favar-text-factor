@@ -13,7 +13,7 @@ server for the description of each table on every run, so it cannot run without 
 The script
   1. compares every file with its hash and stops if one is missing, changed or not in the list,
   2. sets today's date to 22 December 2026 for the project's modules, so that the fetchers read the
-     files of that day,
+     files of that day, and hides the raw files of every other day and their lines in MANIFEST.csv,
   3. refuses every network connection,
   4. runs the module's main(), as python -m would.
 
@@ -22,6 +22,10 @@ It changes nothing in the project's code, so old and new code can be run in the 
 With --partial files may be missing, but none may differ. A copy without the speeches and the zip files of old
 FRED-MD vintages is enough for the Swedish models, for example. A module that needs a missing file stops,
 because it cannot download it.
+
+The speech scores in data/scores are in the repository, and the daily job goes on changing them. The script says so
+when they are not those that the corrected results were computed with. The models with speeches then give other numbers.
+The scores of 22 December are in the git history.
 """
 
 from __future__ import annotations
@@ -39,6 +43,9 @@ REPO = Path(__file__).resolve().parents[1]
 DATA = REPO / "data"
 DAY = dt.date(2026, 12, 22)
 HASHES = DATA / f"frozen_{DAY.isoformat()}.sha256"
+# the speech scores that the corrected results were computed with; src.text.run_text made them from the frozen speeches
+SCORES = {"scores/monthly_factors.csv": "7f25f26e7c580a59f2afaca266036d368d6d9783711b0eaa0527e7f433e0ff2a",
+          "scores/speech_scores.csv": "aee8d983123e907040bb5b7dd0a1e25dbd90efba7a4be1701f4e45ab64a54d39"}
 
 
 def sha256(path: Path) -> str:
@@ -63,6 +70,10 @@ def problems(data: Path = DATA, hashes: Path = HASHES) -> list[str]:
             + [f"changed: {n}" for n in sorted(set(want) & set(have)) if sha256(have[n]) != want[n]])
 
 
+def changed_scores() -> list[str]:
+    return [f"data/{name}" for name, h in SCORES.items() if not (DATA / name).exists() or sha256(DATA / name) != h]
+
+
 class _Meta(type):
     """dt.date as the project's modules see it: real dates in every respect except today()."""
 
@@ -82,16 +93,36 @@ class _Date(metaclass=_Meta):
         return DAY
 
 
+def modules_with(text: str) -> list:
+    """The project's modules that have this text in their code."""
+    return [importlib.import_module(".".join(p.relative_to(REPO).with_suffix("").parts))
+            for p in sorted((REPO / "src").rglob("*.py")) if text in p.read_text(encoding="utf-8")]
+
+
 def set_date() -> None:
     """Only in the project's own modules: replacing datetime.date for everybody breaks pandas."""
     import pandas as pd
     proxy = types.ModuleType("datetime")
     proxy.__dict__.update(vars(dt))
     proxy.date = _Date
-    for path in sorted((REPO / "src").rglob("*.py")):
-        if "dt.date.today()" in path.read_text(encoding="utf-8"):
-            importlib.import_module(".".join(path.relative_to(REPO).with_suffix("").parts)).dt = proxy
+    for module in modules_with("dt.date.today()"):
+        module.dt = proxy
     pd.Timestamp.today = classmethod(lambda cls, tz=None: cls(DAY.isoformat()))
+
+
+def of_another_day(path: Path) -> bool:
+    """True for data/raw/<source>/<day>/... if the day is not that of the frozen files."""
+    raw = DATA / "raw"
+    return path.is_relative_to(raw) and len(path.relative_to(raw).parts) > 2 and path.relative_to(raw).parts[1] != DAY.isoformat()
+
+
+def hide_other_days() -> None:
+    """Some fetchers take the newest copy of a file, whatever its day. They find it in the manifest, to which the daily
+    job goes on adding, or with glob. With a partial copy another day's file would stand in for a missing one."""
+    for module in modules_with("def read_manifest("):
+        module.read_manifest = lambda *args, read=module.read_manifest: [r for r in read(*args) if r["download_date"] == DAY.isoformat()]
+    glob = Path.glob
+    Path.glob = lambda self, *args, **kwargs: (p for p in glob(self, *args, **kwargs) if not of_another_day(p))
 
 
 def block_network() -> None:
@@ -106,6 +137,13 @@ def block_network() -> None:
     os.environ["HF_HUB_OFFLINE"] = "1"
 
 
+def prepare() -> None:
+    sys.path.insert(0, str(REPO))
+    set_date()
+    hide_other_days()
+    block_network()
+
+
 def main() -> None:
     args = sys.argv[1:]
     bad, note = problems(), ""
@@ -115,14 +153,16 @@ def main() -> None:
     if bad:
         raise SystemExit("The files are not the frozen ones:\n  " + "\n  ".join(bad[:20]))
     print(f"frozen inputs of {DAY}: {len(frozen_files())} files, all hashes match{note}", flush=True)
+    if scores := changed_scores():
+        print(f"note: not the speech scores that the corrected results were computed with: {', '.join(scores)}", flush=True)
     if args in ([], ["--check"]):
         return
-    sys.path.insert(0, str(REPO))
-    set_date()
-    block_network()
+    prepare()
     sys.argv = args
     importlib.import_module(sys.argv[0]).main()
 
 
 if __name__ == "__main__":
     main()
+elif __name__ == "__mp_main__":   # a worker process that starts from scratch, as on macOS and Windows
+    prepare()
