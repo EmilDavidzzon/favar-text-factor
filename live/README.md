@@ -49,6 +49,8 @@ Example: `sweden,2026-11,...,ip,1,FAVAR_TEXT,26.9355,...` is a forecast that Swe
 
 Appended when an outcome is in the data: the forecast, the `outcome` in the same unit, `error` (outcome minus forecast) and `scored_at`. Rows that do not count and empty forecasts have no score.
 
+An outcome is fixed on the first day on which it is in the data and is not changed when the data are revised later. For Swedish inflation it is CPIF, adjusted for seasonal variation by this project with the data of that day. The backtest adjusts the whole sample at once, so that later months also affect its outcomes. Live errors for Swedish inflation can therefore not be compared one to one with those of the backtest.
+
 ## first_releases.csv
 
 For the US series: the `month` of an outcome and the day on which FRED first had a value for it (`first_release`), from FRED's real-time data.

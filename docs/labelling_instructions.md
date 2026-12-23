@@ -1,6 +1,6 @@
 # Instructions for labelling speeches
 
-Used for the second run's labels (decisions log, 2026-12-19, tests of the text factor). The labeller sees a batch file with excerpts of central bank speeches and these instructions, nothing else: no scores, no earlier labels, no other files.
+Used for the second run's labels (decisions log, 2026-12-19, tests of the text factor). The labeller sees a batch file with excerpts of central bank speeches and these instructions, nothing else: no scores, no earlier labels, no other files. Above each excerpt the batch file gives the bank, the date and the title of the speech, so the labeller knows who spoke and when. (This sentence was added on 23 December 2026. Until then this file, the decisions log and the report spoke of the excerpt alone.)
 
 ## Task
 
@@ -23,3 +23,13 @@ speech_id,label,confidence,reason
 - `label`: hawkish, neutral or dovish.
 - `confidence`: high, medium or low.
 - `reason`: at most 15 words, in your own words. Do not quote the speech.
+
+## Human labels
+
+All labels used in the report were made by Claude. `data/scores/human_labels_template.csv` has room for a person's labels of 100 of the speeches, those that Claude labelled twice. Once the column is filled in,
+
+```bash
+python -m src.text.agreement
+```
+
+compares them with the Claude labels. Six of the 100 are by speakers from other central banks, left the corpus on 22 December 2026 and need no label: r120905d, r160811b, r170630e, r180529c, r210720a, r980327a. The report does not depend on this file.

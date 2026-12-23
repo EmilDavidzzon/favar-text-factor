@@ -1,18 +1,25 @@
 # favar-text-factor
 
-Factor-augmented VARs in the style of Bernanke, Boivin and Eliasz for the United States and Sweden, extended with monthly factors built from central bank speeches. The US model replicates their FAVAR (QJE 2005) on current FRED-MD data. The Swedish model has 99 monthly series from 2001 to 2026 and a block-exogenous euro area block. Speeches by the Riksbank, the ECB and the Federal Reserve are scored for hawkishness and tone, tested against policy decisions, yields and labels, and added to the FAVARs, and every model's forecasts are compared in a preregistered out-of-sample exercise. Data, models, report and dashboard are updated by a daily GitHub Actions workflow.
+Factor-augmented VARs (FAVARs) for the United States and Sweden, in the style of Bernanke, Boivin and Eliasz, extended with monthly factors built from central bank speeches. A FAVAR sums up a large set of monthly series in a few factors and models them together with the policy rate. The US model replicates Bernanke, Boivin and Eliasz (QJE 2005) on current FRED-MD data. The Swedish model has 99 monthly series from 2001 to 2026 and a block of euro area variables that Swedish shocks do not affect. Speeches by the Riksbank, the ECB and the Federal Reserve are scored for hawkishness and tone, tested against policy decisions, yields and labels, and added to the FAVARs. Every model's forecasts are compared in a preregistered out-of-sample exercise.
 
 - Report (PDF, draft): [report/report.pdf](report/report.pdf)
-- Dashboard: https://emildavidzzon.github.io/favar-text-factor/ (live once GitHub Pages is switched on for this repository)
+- Dashboard: https://emildavidzzon.github.io/favar-text-factor/
+
+## Who did what
+
+Emil Fekete Davidsson chose the project, made the decisions recorded in the [decisions log](docs/SPEC.md) and wrote the 13 paragraphs of the report that interpret the results: one each in the abstract and the introduction, seven in the results, and four in the discussion and the conclusion. Claude, Anthropic's AI model, wrote the code, ran the analyses and drafted the remaining text, this page included. Some choices came up while Claude worked unattended. A written protocol settled those, and the log names the rule behind each. Claude also made nearly all the commits, so GitHub's list of contributors does not show who did what.
 
 ## Headline results
 
-As of 22 December 2026, after an audit of the code found nine errors that affected results. The report's appendix has the numbers before and after the corrections, and the decisions log gives the reason for each. The report has the tables, the bands and the caveats.
+As of 23 December 2026. The day before, an audit of the code found nine errors that affected results. The report's appendix has the numbers before and after the corrections, and the decisions log gives the reason for each. The report has the tables, the bands and the caveats.
 
-- **Speech factor.** In the months just before a policy rate change, the dictionary hawkishness score separates hikes from cuts (AUC: Riksbank 0.75, ECB 0.85, Fed 0.61, where the 95% interval includes 0.5). The sign of the last change, a rule that needs no speeches, does about as well or better (0.81, 0.84 and 0.86). Adding the score to the FAVAR leaves the identified shock almost unchanged (correlation 0.98 in Sweden, 0.99 in the US) and improves no forecast significantly in the preregistered comparison. All validation labels were made by Claude, not by human annotators. Human labels are optional future work: `data/scores/human_labels_template.csv` holds 100 speeches to label, and `python -m src.text.agreement` compares them with the Claude labels.
-- **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR reproduces the published results: for 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table I (the working paper's Table 1 has the same values).
-- **Forecasts.** In Sweden the FAVAR has a lower error than the autoregression for inflation and unemployment at every horizon over 2013 to 2026, but all of the gain comes from forecasts made since 2020; before that its error is higher at every horizon. In the US the random forest and LightGBM do best for inflation 6 and 12 months ahead. By the Diebold-Mariano test few models differ significantly from the autoregression, and in the preregistered comparison the speech factor improves no forecast significantly. In the US that depends on two origins, May and June 2020, at which both models in the comparison explode. Without them its gain for industrial production one, three and six months ahead has p-values of 0.011, 0.007 and 0.036, but it is small (1 to 2 per cent), the origins were left out after the results were known, and the p-values are not adjusted for 12 tests. They also depend on how the gaps in the panel are filled. That step has several solutions, and with another one that fits about as well the p-values are 0.02, 0.04 and 0.07.
-- **Sweden.** In the main tables, which use the full sample, no stable two-step run has a 90 per cent band that excludes zero for GDP, industrial production, CPIF or the krona. With a restricted bootstrap, added as a check, the run with five factors has one for the krona index (KIX) at 23 of 49 horizons. On data up to 2014 the main specification does show a significant fall in GDP (38 horizons) and industrial production (34). For CPIF and KIX it shows none, and against the euro the krona weakens at 13 horizons, by a narrow margin. That run was added after the results were known. One-step estimation without the euro area block does give bands that exclude zero, at 42 of 49 horizons for GDP, 41 for the krona and 6 for CPIF. Those bands are too narrow, because the original paper's factor draw is an approximation: with an exact draw they are 1.8 times as wide and the counts are 20, 15 and 0. The counts also move a little with the random draws (on another type of processor 36 for the krona and 2 for CPIF). The first main run, with the 2-year government bond yield as policy indicator, has an explosive VAR (largest root 1.025); under a stability rule added after that run, the main result uses the policy rate (largest root 0.980), and local projections disagree with it on CPIF and the krona. From month 16 on, the stable runs agree on the signs for all three, but both signs and size depend on how a few empty cells in the panels are filled, above all nine cells of the euro area panel, five of them in April 2020: with three factors in that step instead of eight and four, the main estimate for GDP after two years is -0.28 per cent instead of -1.08, and the signs vary between the stable runs. The selection under the rule was not blind; the decisions log says why.
+- **Speech factor.** In the months just before a policy rate change, the dictionary hawkishness score separates hikes from cuts (AUC: Riksbank 0.75, ECB 0.85, Fed 0.61, where the 95% interval includes 0.5). The sign of the last change, a rule that needs no speeches, does about as well or better (0.81, 0.84 and 0.86). The BIS collection behind the score also holds press statements, interviews and hearings, and on speeches alone the values are 0.74, 0.79 and 0.56. Adding the score to the FAVAR leaves the identified shock almost unchanged (correlation 0.98 in Sweden, 0.99 in the US) and improves no forecast significantly in the preregistered comparison. All validation labels were made by Claude, not by human annotators; [docs/labelling_instructions.md](docs/labelling_instructions.md) says how to add human ones.
+- **US replication.** On the November 2026 FRED-MD vintage the two-step FAVAR comes close to the published results. For 13 of the 14 comparable series the share of variance explained by the factors and the funds rate is within 0.1 of the paper's Table I. Part of that match is built in: the paper's text on the first step can be read in three ways, and the reading used here was kept because it fits the published table best. The literal one gives 11 of 14, the third 10. Industrial production falls further than in the paper, and the fall in consumer prices depends on the number of lags: with the paper's 13 it is there, with 6 it is gone.
+- **Forecasts, Sweden.** Over 2013 to 2026 the FAVAR has a lower error than the autoregression for inflation and unemployment at every horizon, and a higher one for industrial production 3, 6 and 12 months ahead (by 7, 5 and 20 per cent). All of the gain comes from forecasts made since 2020; before that its error for inflation and unemployment is higher at every horizon. The two tests disagree about these eight gains: Clark-West, which asks whether the extra predictors would help if the parameters were known, rejects at 5 per cent in seven of them, and Diebold-Mariano, which compares the errors as they are, in one. The forecasts use today's data at every origin, not the data published at the time, and the inflation outcome is CPIF adjusted for seasonal variation by this project.
+- **Forecasts, US.** The random forest and LightGBM do best for inflation 6 and 12 months ahead, but by the Diebold-Mariano test few models differ significantly from the autoregression. The FAVAR has a 32 per cent higher error for industrial production 12 months ahead, and that is significant. The speech factor improves no forecast significantly. This depends on two origins, May and June 2020, at which both models in the comparison explode. Without them its gain for industrial production one, three and six months ahead has p-values of 0.011, 0.007 and 0.036, but it is small (1 to 2 per cent), the origins were left out after the results were known, and the p-values are not adjusted for 12 tests. They also depend on how the gaps in the panel are filled. That step has several solutions, and with another one that fits about as well the p-values are 0.02, 0.04 and 0.07.
+- **Sweden, main result.** With the policy rate as indicator, six two-step runs on the full sample are stable, and none of them has a 90 per cent band that excludes zero for GDP, industrial production, CPIF or the krona. The first main run used the 2-year government bond yield and has an explosive VAR (largest root 1.025). Under a stability rule added after that run, the main result uses the policy rate (largest root 0.980). The selection was not blind; the decisions log says why.
+- **Sweden, what does not fit.** Two runs of the first round, with the 2-year yield, are also stable and do have significant responses. With two lags the krona gets stronger and stays so for four years; without the euro area block GDP and industrial production rise for five months. They were dropped when the main model moved to the policy rate, and this page and the report did not mention them until 23 December. On data up to 2014 the main specification shows a significant fall in GDP (38 of 49 horizons) and industrial production (34); against the euro the krona weakens at 13, by a narrow margin. With a restricted bootstrap the run with five factors has a band that excludes zero for the krona index (KIX) at 23 horizons. Local projections have the opposite signs for CPIF and the krona after three years, and their band for GDP lies below zero in 27 of 49 months, though these bands are too narrow. One-step estimation without the euro area block gives bands that exclude zero at 42 horizons for GDP, 41 for the krona and 6 for CPIF. They are too narrow as well, because the original paper's factor draw is an approximation: with an exact draw they are 1.8 times as wide and the counts are 20, 15 and 0. The one-step counts also move a little with the random draws (on another type of processor 36 for the krona and 2 for CPIF).
+- **Sweden, signs and sizes.** From month 16 on the stable runs with the policy rate agree on the signs for GDP, CPIF and the krona. But both signs and sizes depend on how a few empty cells in the panels are filled, above all nine cells of the euro area panel, five of them in April 2020. With three factors in that step instead of eight and four, the main estimate for GDP after two years is -0.28 per cent instead of -1.08, and the signs vary between the stable runs.
 
 ## Forecast targets and units
 
@@ -30,35 +37,64 @@ The live ledger (`live/forecasts.csv`) holds the frozen models' forecasts for ea
 
 ## How to reproduce
 
-Python 3.12; dependencies are pinned in `requirements.txt` (FinBERT also needs `requirements-text.txt` and a CPU build of torch).
+Python 3.12; the dependencies are pinned in `requirements.txt`.
 
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
+export OMP_NUM_THREADS=1
 ```
 
-The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in order:
+One thread matters: on a machine with four cores the Swedish FAVAR takes under two minutes that way, and with the default it had not finished after 44 while the machine was busy. The FRED API key is read from the environment variable `FRED_API_KEY`. Then, in order:
 
 ```bash
 .venv/bin/python -m src.fetch.fred_md && .venv/bin/python -m src.models.run_us_bbe
 .venv/bin/python -m src.fetch.sweden && .venv/bin/python -m src.fetch.euro_area && .venv/bin/python -m src.panel.run_sweden_panel
 .venv/bin/python -m src.models.run_sweden_favar && .venv/bin/python -m src.models.run_lp
-.venv/bin/python -m src.text.run_text && .venv/bin/python -m src.text.validate && .venv/bin/python -m src.text.validity
+.venv/bin/python -m src.text.run_text --no-finbert && .venv/bin/python -m src.text.validate && .venv/bin/python -m src.text.validity
 .venv/bin/python -m src.models.run_text_favar
 .venv/bin/python -m src.eval.run_forecasts --country sweden && .venv/bin/python -m src.eval.run_forecasts --country us && .venv/bin/python -m src.eval.evaluate
 .venv/bin/python -m src.models.run_us_extension && .venv/bin/python -m src.models.run_subsample && .venv/bin/python -m src.models.run_gibbs --jobs 4
-.venv/bin/python -m src.models.run_added --jobs 4 && .venv/bin/python -m src.text.policy_added && .venv/bin/python -m src.eval.added && .venv/bin/python -m src.eval.added_filling --jobs 4
-.venv/bin/python -m src.report.generate && .venv/bin/python -m src.report.site_data && make -C report
+.venv/bin/python -m src.models.run_added --jobs 4 && .venv/bin/python -m src.models.run_first_round && .venv/bin/python -m src.text.policy_added
+.venv/bin/python -m src.eval.added && .venv/bin/python -m src.eval.added_filling --jobs 4 && .venv/bin/python -m src.report.disclosures
+.venv/bin/python -m src.report.rerender && .venv/bin/python -m src.report.generate && .venv/bin/python -m src.report.site_data && make -C report
 .venv/bin/python -m pytest -o addopts=""
 ```
 
-The results of 22 December 2026 were computed on input files frozen that day. The files are not in the repository; `data/frozen_2026-12-22.sha256` has their hashes, and `python tools/frozen.py <module>` runs a module on them without network access. New downloads give slightly different numbers.
+The last step but one builds the PDF and needs LaTeX with `latexmk`. `--no-finbert` keeps the tone scores that are in the repository. To compute the tone of new speeches too, install FinBERT's requirements and leave the option out:
 
-The reproducibility appendix of the report lists the steps with what each produces. Every choice made along the way, and the rule behind it, is in the decisions log in [docs/SPEC.md](docs/SPEC.md). `.github/workflows/daily.yml` runs the whole chain every day and commits only what changed. If a step of the update fails, the job commits what worked and then ends with an error, and the dashboard names the step. The dashboard also says when its last update is more than two days old. If something is merged into `main` while it runs, `scripts/commit_daily.sh` rebases its commit onto the new `main`, or, when both changed the same files, queues one fresh run instead of pushing outputs built from the old code. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online. A check it cannot run (no admin rights, no network) is reported as "could not check", not as a problem.
+```bash
+uv pip install --python .venv/bin/python torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python .venv/bin/python -r requirements-text.txt
+```
+
+How close will you get?
+
+- **Forecasts: nothing is computed again unless you ask for it.** The forecasts of the comparison are in the repository, one file for each origin, and `run_forecasts` skips every origin that has a file. In a fresh clone it computes nothing and says so, and `evaluate` gives the same tables from the stored forecasts. To compute an origin again, delete its file in `reports/results/forecasts/`. All 488 take hours.
+- **US: the same numbers, on the same vintage.** The US scripts read the newest FRED-MD file. With `--vintage 2026-11`, which `run_us_bbe`, `run_us_extension`, `run_gibbs`, `run_text_favar`, `run_added` and `disclosures` accept, they use the one behind the published results. The one-step estimates (`run_gibbs`) differ somewhat between types of processor.
+- **Speeches: the same dictionary scores** for every speech in the BIS files.
+- **Sweden: close, not equal.** Statistics Sweden and Eurostat revise their data and do not offer the old versions. The corrected results of 22 December 2026 were computed on files frozen that day. The files are not in the repository; `data/frozen_2026-12-22.sha256` has their hashes, and `python tools/frozen.py <module>` checks them and runs a module on them without network access. The hashes of each Swedish panel are kept in `reports/results/sweden_panel_freezes/`.
+
+## What runs when
+
+The daily job (`.github/workflows/daily.yml`) runs a part of these steps and commits only what changed.
+
+- **Every day:** the downloads, the scores of new speeches and their comparison with the labels, the live ledger, and the tables, the report and the dashboard, built from the saved results.
+- **When a new FRED-MD vintage or a new month of Swedish consumer prices has arrived:** the US replication, the Swedish panel with its FAVARs, the stability rule and the local projections, and the FAVARs with speech factors. They are published together. If one of them fails, all of them stay as they were.
+- **Only by hand:** the tests of the scores against decisions and yields, the preregistered forecast comparison, the US extension, the one-step estimates, the runs before and after 2015, and the checks that the report marks as added after the results.
+
+The report prints the days on which the models were last estimated.
+
+If a step of the update fails, the job commits what worked and then ends with an error, and the dashboard names the step. The dashboard also says when its last update is more than two days old. If something is merged into `main` while the job runs, `scripts/commit_daily.sh` rebases its commit onto the new `main`, or, when both changed the same files, queues one fresh run instead of pushing outputs built from the old code. After merging into `main`, `scripts/verify_deploy.sh` checks the repository settings, the latest daily run, whether it committed, and that the dashboard and the report PDF are online. A check it cannot run (no admin rights, no network) is reported as "could not check", not as a problem.
 
 ## Documentation
 
-- Reading list: [docs/READING_LIST.md](docs/READING_LIST.md) gives every reference the report cites, with its DOI and the open version each citation was checked against.
+- [docs/SPEC.md](docs/SPEC.md): the plan, and the decisions log with every choice made along the way and the reason or rule behind it. The report has a short table of the entries that matter for how the results are read.
+- [config/preregistration.yaml](config/preregistration.yaml): the forecast comparison as registered before it was run.
+- [live/README.md](live/README.md): columns and rules of the live ledger.
+- [docs/READING_LIST.md](docs/READING_LIST.md): every reference the report cites, with its DOI and the open version each citation was checked against.
+- [docs/labelling_instructions.md](docs/labelling_instructions.md): how the speeches were labelled, and how to add human labels.
+- [docs/archive/](docs/archive/): working documents of the build, no longer kept up to date.
 
 ## Data sources and terms
 
