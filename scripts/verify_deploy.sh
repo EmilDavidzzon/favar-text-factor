@@ -51,7 +51,7 @@ fi
 
 echo "== Latest daily-update run"
 if ! run=$(q "repos/$REPO/actions/workflows/daily.yml/runs?per_page=1" \
-      --jq '.workflow_runs[0] | select(.) | [.id, .status, (.conclusion // "none"), .created_at, .event, .html_url] | @tsv'); then
+      --jq '.workflow_runs[0] | select(.) | [.id, .status, (.conclusion // "none"), .created_at, .event, .html_url, ((now - (.created_at | fromdateiso8601)) / 86400 | floor)] | @tsv'); then
   if not_found; then
     bad "no daily-update workflow on the default branch"
   else
@@ -60,9 +60,10 @@ if ! run=$(q "repos/$REPO/actions/workflows/daily.yml/runs?per_page=1" \
 elif [ -z "$run" ]; then
   bad "no daily-update run yet: run it once by hand from the Actions tab"
 else
-  IFS=$'\t' read -r id st concl created event url <<<"$run"
+  IFS=$'\t' read -r id st concl created event url age <<<"$run"
   echo "  run $id ($event), started $created: $st, $concl"
   echo "  $url"
+  [ "$age" -lt 2 ] || bad "that was $age days ago, and it should run every day: see whether the workflow is still switched on (Actions, daily-update)"
   if [ "$st" != completed ]; then
     bad "the run has not finished; run this script again later"
   elif [ "$concl" != success ]; then

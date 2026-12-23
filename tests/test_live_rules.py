@@ -18,21 +18,22 @@ HORIZONS = (1, 3, 6, 12)
 
 
 class Toy:
-    """One country with a monthly origin since 2013. The data never show an outcome, as in a monthly file that is older than the release."""
+    """One country with the backtest's monthly origins. The data never show an outcome, as in a monthly file that is older than the release."""
     targets = SERIES
     country = ""
     last, outcomes = {}, {}
 
     def __init__(self, prereg):
-        self.end = self.last[self.country]
+        s = prereg["samples"][self.country]
+        self.first, self.end = s["evaluation_from" if self.country == "sweden" else "first_origin_vintage"], self.last[self.country]
 
     def _key(self, origin):
         return pd.Timestamp(origin) if self.country == "sweden" else origin
 
     def origins(self):
-        return [self._key(d.strftime("%Y-%m")) for d in pd.date_range("2013-01", self.end, freq="MS")]
+        return [self._key(d.strftime("%Y-%m")) for d in pd.date_range(self.first, self.end, freq="MS")]
 
-    def at(self, origin):
+    def at(self, origin, window_start=None):
         o = pd.Timestamp(origin)
         return {"date": o if self.country == "sweden" else o - pd.DateOffset(months=1), "origin": o.strftime("%Y-%m"), "idx": [0]}
 
@@ -182,24 +183,28 @@ def test_the_settings_come_from_the_first_origin_of_the_cycle(toy, country, orig
     assert {(t, h) for _, t, h in toy.selected} == EVERY
 
 
-@pytest.mark.parametrize("country", ["sweden", "us"])
-def test_ledger_and_backtest_choose_their_settings_at_the_same_origin(toy, tmp_path, monkeypatch, country):
-    """The backtest's own loop on the same toy data, for an origin in the middle of a cycle."""
-    toy.last[country] = "2013-08"
+@pytest.mark.parametrize("country, origin", [("sweden", "2014-08"), ("us", "2001-08")])
+def test_ledger_and_backtest_choose_their_settings_at_the_same_origin(toy, tmp_path, monkeypatch, country, origin):
+    """The backtest's own loop on the same toy data, for an origin in the middle of its second cycle."""
+    toy.last[country] = origin
     live.forecast_now(country)
     ledger, toy.selected[:] = set(toy.selected), []
     monkeypatch.setattr(R, "OUTDIR", tmp_path / "forecasts")
     R.run(country, dev=False, max_origins=None)
-    assert ledger == set(toy.selected)
+    assert ledger == set(toy.selected[-len(EVERY):]) and len(toy.selected) == 2 * len(EVERY)
 
 
-def test_a_gap_in_the_list_of_vintages_stops_the_us_rows(toy, monkeypatch):
-    """The cycle is counted along the list of origins, so a vintage missing from the list would shift it."""
-    full = R.UsData({}).origins()
-    monkeypatch.setattr(R.UsData, "origins", lambda self: [o for o in full if o != "2026-03"])
-    with pytest.raises(RuntimeError, match="2026-03"):
-        live.forecast_now("us")
-    assert live.read_ledger().empty
+def test_without_the_first_vintage_of_the_cycle_no_us_row_is_written(toy, monkeypatch):
+    at = R.UsData.at
+
+    def missing(self, origin, window_start=None):
+        if origin == "2026-01":
+            raise RuntimeError("Vintage 2026-01 not cached")
+        return at(self, origin)
+    monkeypatch.setattr(R.UsData, "at", missing)
+    with pytest.raises(RuntimeError, match="us.*2026-01"):
+        live.main()
+    assert set(live.read_ledger().country) == {"sweden"}
 
 
 # --------------------------------------------------------------------------------- G3: rows that must not get in
