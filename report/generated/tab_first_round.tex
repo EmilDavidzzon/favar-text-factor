@@ -1,0 +1,35 @@
+\begin{table}[H]
+\centering
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrlrrlrrll}
+\toprule
+ & \multicolumn{3}{c}{18 December} & \multicolumn{3}{c}{corrected} & \multicolumn{3}{c}{corrected, three filling factors} & restricted bootstrap \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-11}
+response & 12m & 24m & band & 12m & 24m & band & 12m & 24m & band & band \\
+\midrule
+\multicolumn{11}{l}{\textit{2 lags, with the euro area block}} \\
+largest root & \multicolumn{3}{l}{0.9936} & \multicolumn{3}{l}{0.9936} & \multicolumn{3}{l}{0.9936} & 0.9936 \\
+draws with root $\geq 1$ & \multicolumn{3}{l}{0.16} & \multicolumn{3}{l}{0.19} & \multicolumn{3}{l}{0.15} & 0.08 \\
+GDP & +0.48 & +0.72 & includes 0 & +0.54 & +0.83 & includes 0 & +0.46 & +0.69 & includes 0 & above, 1 to 6 \\
+industrial production & +0.87 & +1.06 & includes 0 & +0.97 & +1.24 & includes 0 & +0.84 & +1.01 & includes 0 & above, 1 \\
+CPIF & +0.10 & +0.21 & includes 0 & +0.10 & +0.21 & includes 0 & +0.10 & +0.21 & includes 0 & includes 0 \\
+KIX & -1.39 & -2.69 & below, 1 to 48 & -1.41 & -2.72 & below, 1 to 48 & -1.37 & -2.66 & below, 1 to 48 & below, 1 to 48 \\
+SEK per EUR & -1.00 & -1.94 & below, 2 to 48 & -1.05 & -2.02 & below, 2 to 48 & -0.98 & -1.90 & below, 2 to 48 & below, 1 to 48 \\
+unemployment & -0.07 & -0.07 & below, 0 to 48 & -0.07 & -0.07 & below, 0, 2 to 48 & -0.07 & -0.07 & below, 0 to 48 & below, 0, 2 to 48 \\
+\midrule
+\multicolumn{11}{l}{\textit{6 lags, without the euro area block}} \\
+largest root & \multicolumn{3}{l}{0.9755} & \multicolumn{3}{l}{0.9755} & \multicolumn{3}{l}{0.9755} &  \\
+draws with root $\geq 1$ & \multicolumn{3}{l}{0.00} & \multicolumn{3}{l}{0.00} & \multicolumn{3}{l}{0.00} &  \\
+GDP & +0.22 & -0.03 & above, 1 to 5 & +0.22 & -0.03 & above, 1 to 5 & +0.22 & -0.03 & above, 1 to 5 &  \\
+industrial production & +0.78 & +0.09 & above, 1 to 5 & +0.78 & +0.08 & above, 1 to 5 & +0.78 & +0.09 & above, 1 to 5 &  \\
+CPIF & -0.07 & -0.08 & includes 0 & -0.07 & -0.08 & includes 0 & -0.08 & -0.09 & includes 0 &  \\
+KIX & +0.17 & +0.15 & includes 0 & +0.17 & +0.15 & includes 0 & +0.15 & +0.14 & includes 0 &  \\
+SEK per EUR & +0.18 & +0.28 & includes 0 & +0.19 & +0.28 & includes 0 & +0.17 & +0.27 & includes 0 &  \\
+unemployment & -0.07 & -0.05 & below, 0 to 24 & -0.07 & -0.05 & below, 0 to 24 & -0.07 & -0.05 & below, 0 to 24 &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{First-round runs: the two Swedish FAVARs with the 2-year yield that had a largest root below one on 18 December 2026, before the stability rule was written. As computed then, with the corrected code on the data frozen on 22 December, and the same with three factors in the gap filling. Response to a 25 basis point rise in the 2-year yield, per cent (unemployment: percentage points), and the months in which the 90\% band lies below or above zero. The restricted bootstrap changes only the bands and exists only with the euro area block.}
+\label{tab:firstround}
+\end{table}

@@ -24,6 +24,7 @@ import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
 
 from src.models.plots_us_bbe import AQUA, BLUE, INK, INK2, ORANGE  # noqa: E402
+from src.models.run_sweden_favar import month_ranges  # noqa: E402
 from src.report import target_units  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -763,6 +764,54 @@ def added() -> None:
               "tab:addfccounts", "lllllll", r"\scriptsize")
 
 
+def first_round() -> None:
+    """The two stable runs of 18 December 2026 with the 2-year yield, then and with the corrected code (audit finding C1)."""
+    if not (RES / "first_round_irf.csv").exists():
+        return
+    then, now = (json.loads((RES / f"first_round{k}_meta.json").read_text()) for k in ("_2026-12-18", ""))
+    x = pd.concat([pd.read_csv(RES / "first_round_2026-12-18_irf.csv").assign(variant="then"), pd.read_csv(RES / "first_round_irf.csv")])
+    x = x.set_index(["spec", "variant", "series", "h"]).sort_index()
+
+    def months(run: str, variant: str, sid: str) -> tuple[str, int]:
+        """Where the 90% band excludes zero, as text and as a number of months."""
+        g = x.loc[(run, variant, sid)]
+        sides = {"below": list(g.index[g.q95 < 0]), "above": list(g.index[g.q05 > 0])}
+        return "; ".join(f"{side}, {month_ranges(h)}" for side, h in sides.items() if h) or "includes 0", sum(map(len, sides.values()))
+
+    meta = lambda run, v: then[run] if v == "then" else now[f"{run}|{v}"]      # noqa: E731
+    lines = [r"\begin{table}[H]", r"\centering", r"\scriptsize\setlength{\tabcolsep}{3pt}", r"\begin{adjustbox}{max width=\linewidth}", r"\begin{tabular}{lrrlrrlrrll}", r"\toprule",
+             r" & \multicolumn{3}{c}{18 December} & \multicolumn{3}{c}{corrected} & \multicolumn{3}{c}{corrected, three filling factors} & restricted bootstrap \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-11}", "response" + r" & 12m & 24m & band" * 3 + r" & band \\"]
+    for run, lab in (("first_round_p2", "2 lags, with the euro area block"), ("first_round_closed", "6 lags, without the euro area block")):
+        versions = [v for v in ("then", "corrected", "fill3", "restricted") if v == "then" or f"{run}|{v}" in now]
+        lines += [r"\midrule", rf"\multicolumn{{11}}{{l}}{{\textit{{{lab}}}}} \\"]
+        cells = [f"{meta(run, v)['point_max_root']:.4f}" for v in versions[:3]]
+        lines.append("largest root" + "".join(rf" & \multicolumn{{3}}{{l}}{{{c}}}" for c in cells) + (f" & {meta(run, 'restricted')['point_max_root']:.4f}" if len(versions) > 3 else " & ") + r" \\")
+        cells = [f"{meta(run, v)['draws_max_root_above_1']:.2f}" for v in versions]
+        lines.append(r"draws with root $\geq 1$" + "".join(rf" & \multicolumn{{3}}{{l}}{{{c}}}" for c in cells[:3]) + f" & {cells[3] if len(cells) > 3 else ''}" + r" \\")
+        for sid, name in (("GDP_IND", "GDP"), ("IP_BD", "industrial production"), ("CPIF", "CPIF"), ("KIX", "KIX"), ("FX_EUR", "SEK per EUR"), ("LFS_UNEMP_RATE", "unemployment")):
+            row = [name]
+            for v in versions[:3]:
+                row += [f"{x.point[(run, v, sid, 12)]:+.2f}", f"{x.point[(run, v, sid, 24)]:+.2f}", months(run, v, sid)[0]]
+            lines.append(" & ".join(row + [months(run, "restricted", sid)[0] if len(versions) > 3 else ""]) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}",
+              r"\caption{First-round runs: the two Swedish FAVARs with the 2-year yield that had a largest root below one on 18 December 2026, before the stability rule was written. As computed then, with the corrected code on the data frozen on 22 December, and the same with three factors in the gap filling. "
+              r"Response to a 25 basis point rise in the 2-year yield, per cent (unemployment: percentage points), and the months in which the 90\% band lies below or above zero. The restricted bootstrap changes only the bands and exists only with the euro area block.}",
+              r"\label{tab:firstround}", r"\end{table}"]
+    (GEN / "tab_first_round.tex").write_text("\n".join(lines) + "\n")
+    mac("frTwoRoot", f"{now['first_round_p2|corrected']['point_max_root']:.4f}")
+    mac("frClosedRoot", f"{now['first_round_closed|corrected']['point_max_root']:.4f}")
+    mac("frTwoExpl", f"{100 * now['first_round_p2|corrected']['draws_max_root_above_1']:.0f}\\%")
+    for tag, h in (("Year", 12), ("TwoYears", 24)):
+        mac("frTwoKix" + tag, f"{x.point[('first_round_p2', 'corrected', 'KIX', h)]:+.2f}".replace("-", "$-$"))
+    n = {months("first_round_p2", v, "KIX") for v in ("then", "corrected", "fill3", "restricted")}
+    m = {months("first_round_closed", v, s) for v in ("then", "corrected", "fill3") for s in ("GDP_IND", "IP_BD")}
+    if len(n) != 1 or len(m) != 1 or not next(iter(n))[0].startswith("below") or not next(iter(m))[0].startswith("above"):
+        raise ValueError("the text says that the bands of the first-round runs exclude zero in the same months in every version")
+    (kix, count), (out, _) = n.pop(), m.pop()
+    mac("frTwoKixMonths", kix.split(", ", 1)[1]); mac("frTwoKixCount", count); mac("frClosedMonths", out.split(", ", 1)[1])
+
+
 def results_log() -> None:
     log = GEN / "results_log.tex"
     state_file = GEN / ".inputs.json"
@@ -796,6 +845,7 @@ def main() -> None:
     forecasts()
     corrections()
     added()
+    first_round()
     appendix()
     mac("generatedOn", dt.date.today().isoformat())
     hf = RES / "forecast_preregistration_hash.txt"
