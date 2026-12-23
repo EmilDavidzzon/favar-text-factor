@@ -97,7 +97,7 @@ Series without a BBE counterpart keep FRED-MD codes. Among them: the commercial 
 | consumption, output, employment, prices, wages | slow | slow |
 | consumer expectations | fast | fast (outside the panel) |
 
-At the first review, moving orders, inventories, oil and metals prices to fast changed the responses by less than 0.00001. Not changed.
+Moving the four orders and inventories series of the panel (AMDMNOx, AMDMUOx, BUSINVx, ISRATIOx) to fast changes no plotted response by more than 0.022, and industrial production by 0.008 at most (`reports/results/disclosures.json`). They stay slow. An earlier version of this note said "less than 0.00001", which was wrong (corrected on 23 December 2026, audit finding E2).
 
 ### Plotted variables
 

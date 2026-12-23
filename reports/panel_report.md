@@ -2,7 +2,7 @@
 
 This is the list for the Phase 2 checkpoint in `docs/SPEC.md`: gaps, breaks, short series and every judgment call behind the Swedish panel, plus a proposal for the policy indicator. Nothing has been modelled on Swedish data. The numbers come from `reports/sweden_panel_summary.md` and `reports/results/sweden_panel_series.csv`, both written by `python -m src.panel.run_sweden_panel`. The series list, with a one-line reason per transformation, is `config/series_sweden.yaml`. All data were downloaded on 18 December 2026.
 
-Status: closed on 18 December 2026 by the unattended run under `docs/RUNBOOK.md`, without Emil's sign-off. Each open item was settled by the runbook's decision protocol (its section 4; rule 1 means the runbook or the decisions log settles it, rule 2 follows the paper, rule 5 takes the more conservative option). The table gives the answer and the rule. The sections below keep the analysis written for the checkpoint, with the decisions added where they change something. The frozen panel is recorded in `reports/results/sweden_panel_freeze.json`.
+Status: closed on 18 December 2026 by the unattended run under `docs/archive/RUNBOOK.md`, without Emil's sign-off. Each open item was settled by the runbook's decision protocol (its section 4; rule 1 means the runbook or the decisions log settles it, rule 2 follows the paper, rule 5 takes the more conservative option). The table gives the answer and the rule. The sections below keep the analysis written for the checkpoint, with the decisions added where they change something. The frozen panel is recorded in `reports/results/sweden_panel_freeze.json`.
 
 ## Decisions
 
@@ -89,7 +89,7 @@ Slow/fast follows BBE's appendix by analogy:
 
 Judgment calls in this table:
 
-- Industrial orders are fast here, as in BBE. In the US replication orders and inventories were slow; moving them changed the US responses by less than 0.00001. Here I followed BBE directly.
+- Industrial orders are fast here, as in BBE. In the US replication orders and inventories are slow; moving them changes the US responses by at most 0.022 (an earlier version of this report said "less than 0.00001", which was wrong). Here I followed BBE directly.
 - House prices are fast. BBE have no house price series; their housing series (starts, permits) are fast.
 - Trade values (exports and imports, SEK) are slow, like other quantities. Part of their monthly movement is the exchange rate, which is fast.
 - The ESI is slow because it is a composite like the PMI, although one of its five components is consumer confidence, which I put in fast.
@@ -242,7 +242,7 @@ There is no 1-year yield for the whole sample (the 12-month T-bill ends in 2010)
 
 ### Decision
 
-Settled by the runbook's rule (section 5 of `docs/RUNBOOK.md`): take the first candidate, in the order 12-month T-bill, 2-year government bond yield, with at least 95% coverage of the sample and non-zero monthly changes in at least 80% of the months from 2015-02 to 2022-04.
+Settled by the runbook's rule (section 5 of `docs/archive/RUNBOOK.md`): take the first candidate, in the order 12-month T-bill, 2-year government bond yield, with at least 95% coverage of the sample and non-zero monthly changes in at least 80% of the months from 2015-02 to 2022-04.
 
 | candidate | first | last | coverage | moving share 2015-02 to 2022-04 | passes |
 |---|---|---|---|---|---|

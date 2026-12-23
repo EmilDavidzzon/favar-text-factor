@@ -75,13 +75,17 @@ def test_table_of_bands_uses_our_response_in_their_units(gen):
 def test_counts_are_those_of_the_file(gen):
     d = json.loads((G.RES / "disclosures.json").read_text())
     G.counts()
-    number = lambda name: int(G.macros[name].replace(",", ""))      # noqa: E731
+    s, rows = d["speeches"], (gen / "tab_text_items.tex").read_text().splitlines()
+    share = lambda x: f"{100 * x:.0f}"      # noqa: E731
+    printed = lambda name: G.macros[name].split("\\")[0].split()[0]      # noqa: E731
     for inst, (tag, _) in G.BANKS.items():
-        kinds = d["speeches"]["kinds"][inst]
-        assert number("spItems" + tag) == sum(kinds.values()) == d["speeches"]["items"][inst]
-        assert number("spOther" + tag) == sum(kinds.values()) - kinds["speech"]
-    assert number("spNoMatch") == d["speeches"]["no_match"]
-    assert G.macros["lpCover"] == f"{100 * d['bands']['mean']:.0f}\\%"
+        kinds = s["kinds"][inst]
+        n = sum(kinds.values())
+        assert n == s["items"][inst]
+        assert any(f"{n:,}" in r and f"{kinds['speech']:,}" in r for r in rows), inst
+        assert printed("spOtherShare" + tag) == share(1 - kinds["speech"] / n)
+    assert printed("spNoMatchShare") == share(s["no_match"] / s["in_monthly_means"])
+    assert printed("lpCover") == share(d["bands"]["mean"])
 
 
 def test_counts_stop_when_a_sentence_would_no_longer_be_true(gen, tmp_path, monkeypatch):
@@ -105,6 +109,14 @@ def test_note_writes_the_real_day_and_keeps_the_others(tmp_path):
     assert dates["sweden_favar"] == pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d")
     with pytest.raises(ValueError):
         estimated.note("no such part", f)
+
+
+def test_a_model_script_run_by_a_test_leaves_the_committed_dates_alone():
+    committed = G.REPO / "reports" / "results" / "estimated.json"
+    before = committed.read_text()
+    estimated.note("one_step")
+    assert committed.read_text() == before
+    assert json.loads(estimated.FILE.read_text())["one_step"] == pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d")
 
 
 def test_the_frozen_runner_does_not_change_the_recorded_day():

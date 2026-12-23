@@ -19,9 +19,14 @@
 \newcommand{\placeholder}[1]{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small\textbf{Placeholder for Emil.} #1}}\par}
 \InputIfFileExists{generated/numbers.tex}{}{}
 
+% No time stamps in the PDF: the daily job builds it every day and should commit a new file only when the content changed.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+
 \title{Monetary policy shocks in a data-rich small open economy:\\a factor-augmented VAR for Sweden with a central bank speech factor}
 \author{Emil Fekete Davidsson}
-\date{Draft, \today}
+\date{Draft. Main models last estimated on \estimatedOn}
 
 \begin{document}
 \maketitle
@@ -45,7 +50,7 @@
 \bibliography{references}
 
 \section*{Acknowledgements}
-Code, data processing and a first draft of the text were produced with AI assistance (Claude). All decisions are documented in the decisions log (Appendix~\ref{app:decisions}).
+The author chose the project, made the decisions recorded in the decisions log (\texttt{docs/SPEC.md} in the repository) and wrote the 13 paragraphs that interpret the results: one each in the abstract and the introduction, seven in Section~\ref{sec:results}, and four in Sections~\ref{sec:discussion} and~\ref{sec:conclusion}. Claude, an AI model made by Anthropic, wrote the code, ran the analyses and drafted the remaining text. Choices that came up while it worked unattended were settled by a written protocol (Section~\ref{sec:limitations}).
 
 \appendix
 \input{sections/appendix_details}

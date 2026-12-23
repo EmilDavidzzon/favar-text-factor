@@ -75,7 +75,7 @@ def us() -> None:
         plots_us_bbe.grid_figure(irf, vars_, name, [(name, plots_us_bbe.BLUE, "-")],
                                  f"US extension: {ext.RUNS[name]['label']} as indicator, {ext.RUNS[name]['start']} to {ext.RUNS[name]['end']}",
                                  "25 bp shock to the indicator; K = 3, 13 lags, 90% bands, 500 draws",
-                                 "Backlog run; BBE appendix codes for matched series.", run_us_bbe.FIGURES / f"us_{name}.png", ncols=4)
+                                 "BBE's codes for the series that match theirs.", run_us_bbe.FIGURES / f"us_{name}.png", ncols=4)
 
 
 def main() -> None:

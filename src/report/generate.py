@@ -46,6 +46,7 @@ RUN_LABELS = {"main": "main", "K5": "5 factors", "p4": "4 lags", "pAIC": "lags b
               "se_text_after": "Sweden, speech factor after indicator", "us_no_text": "US, no speech factor",
               "us_text_before": "US, speech factor before indicator", "us_text_after": "US, speech factor after indicator"}
 IND_LABELS = {"POLICY_RATE": "policy rate", "GVB_2Y": "2-year yield", "TB_12M": "12-month T-bill"}
+WORDS = ("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
 
 
 def mac(name: str, value, fmt: str = "{}") -> None:
@@ -161,7 +162,7 @@ def us_figure_one(meta: dict, r2: pd.DataFrame, irf: pd.DataFrame) -> None:
     The paper's side was read once from the drawing and is stored in config/bbe_reference.yaml, with its precision."""
     ref = yaml.safe_load((REPO / "config" / "bbe_reference.yaml").read_text())
     names = r2[r2.run == "main"].set_index("series").label
-    tag = {"INDPRO": "Ip", "CPIAUCSL": "Cpi", "CES3000000008": "Earn", "DPCERA3M086SBEA": "Cons"}
+    used = {"INDPRO": ("Ip", ("Below", "Sd", "SdMonth")), "CPIAUCSL": ("Cpi", ("Below", "SdEnd")), "CES3000000008": ("Earn", ("Below", "SdEnd")), "DPCERA3M086SBEA": ("Cons", ("Below",))}
     ranges = lambda x: ", ".join(str(a) if a == b else f"{a} to {b}" for a, b in x) or "none"      # noqa: E731
     rows = []
     for sid, b in ref["figure1"].items():
@@ -172,13 +173,16 @@ def us_figure_one(meta: dict, r2: pd.DataFrame, irf: pd.DataFrame) -> None:
         rows.append({"series": names[sid], "below 0, here": below, "below 0, BBE": ranges(b["below"]), "above 0, here": above, "above 0, BBE": ranges(b["above"]),
                      "lowest (month), here": f"{point.min():.2f} ({point.argmin()})", "lowest (month), BBE": f"{b['lowest']:.2f} ({b['month']})",
                      "after 48m, here": f"{point[48]:.2f}", "after 48m, BBE": f"{b['after_48']:.2f}"})
-        if sid in tag:
-            mac("us" + tag[sid] + "Below", below); mac("bbe" + tag[sid] + "Below", ranges(b["below"]))
-            mac("us" + tag[sid] + "Sd", f"{point.min():.2f}"); mac("us" + tag[sid] + "SdMonth", int(point.argmin())); mac("us" + tag[sid] + "SdEnd", f"{point[48]:.2f}")
-            mac("bbe" + tag[sid] + "Sd", f"{b['lowest']:.2f}"); mac("bbe" + tag[sid] + "SdMonth", b["month"]); mac("bbe" + tag[sid] + "SdEnd", f"{b['after_48']:.2f}")
+        if sid == "INDPRO":          # the reading of BBE's first step that keeps all purged components
+            mac("usKMFullIpSd", f"{irf[(irf.run == 'step_K1') & (irf.series == key)].point.min() * meta['sd_units'][sid]:.2f}")
+        name, stats = used.get(sid, ("", ()))
+        here = {"Below": below, "Sd": f"{point.min():.2f}", "SdMonth": int(point.argmin()), "SdEnd": f"{point[48]:.2f}"}
+        there = {"Below": ranges(b["below"]), "Sd": f"{b['lowest']:.2f}", "SdMonth": b["month"], "SdEnd": f"{b['after_48']:.2f}"}
+        for s in stats:
+            mac("us" + name + s, here[s]); mac("bbe" + name + s, there[s])
     table(pd.DataFrame(rows).replace("-0.00", "0.00"), GEN / "tab_us_bands.tex",
           "The main US run against Figure 1 of BBE's working paper \\citep{bernanke2004feds} for the series that are comparable: months in which the 90\\% band lies below or above zero, the lowest response with its month, and the response after 48 months, in BBE's standard deviation units (payroll employment not cumulated, as in their figure). "
-          "BBE's side is read from the vector graphics of that figure, and the first and last month of a range can be off by one or two. The published Figure II shows by eye the same point estimates.",
+          "BBE's side is read from the vector graphics of that figure, and the first and last month of a range can be off by one or two. The published Figure II shows by eye the same point estimates, with bands that are close but not identical.",
           "tab:usbands", "lllllrrrr", r"\scriptsize\setlength{\tabcolsep}{4pt}")
 
 
@@ -201,7 +205,7 @@ def sweden() -> None:
                      "stable": "yes" if v["point_max_root"] < 1 else "no",
                      "draws root>=1": f"{v['draws_max_root_above_1']:.2f}"})
     df = pd.DataFrame(rows)
-    table(df, GEN / "tab_se_specs.tex", "Swedish FAVAR runs. Max root: largest companion root of the point estimate; stable: below 1, the condition for a main result (decisions log, 19 December 2026); last column: share of bootstrap draws with a root of at least 1. Runs that are not stable are reported, but their responses do not die out and are not valid as estimates of a policy shock's effects.", "tab:sespecs", "lllllrrrrll", r"\scriptsize")
+    table(df, GEN / "tab_se_specs.tex", "Swedish FAVAR runs. Max root: largest companion root of the point estimate; stable: below 1, the condition for a main result (decisions log, 19 December 2026); last column: share of bootstrap draws with a root of at least 1, which is raised by the way the bootstrap rebuilds the euro area series (Appendix~\\ref{app:details}). Runs that are not stable are reported, but their responses do not die out and are not valid as estimates of a policy shock's effects.", "tab:sespecs", "lllllrrrrll", r"\scriptsize")
     m = meta["main"]
     mac("seMaxRoot", m["point_max_root"]); mac("seShockShare", m["policy_shock_share"]); mac("seLags", m["p"])
     first = meta["first_main_gvb2y"]
@@ -219,6 +223,7 @@ def sweden() -> None:
     cand = {c["candidate"]: c for c in sel["candidates"]}
     if "cand_a_proxy" in cand:
         mac("seProxyF", f"{cand['cand_a_proxy']['first_stage_F']:.1f}")
+        mac("seProxyFRobust", f"{meta['cand_a_proxy']['first_stage_F_robust']:.1f}")
         mac("seProxyRoot", cand["cand_a_proxy"]["largest_root"])
     ind_label = {"POLICY_RATE": "the policy rate", "GVB_2Y": "the 2-year government bond yield"}.get(m["indicator"], m["indicator"])
     mac("seMainIndicator", ind_label)
@@ -274,6 +279,7 @@ def sweden() -> None:
           + (f" The lag length chosen by AIC is {meta['pAIC']['p']}, so ``4 lags'' and ``lags by AIC'' are the same model." if meta["pAIC"]["p"] == meta["p4"]["p"] else ""),
           "tab:sekeyresp", "lrrrrrrr", r"\scriptsize")
     stable_runs = [k for k in order if meta[k]["point_max_root"] < 1]
+    mac("seAicLags", WORDS[meta["pAIC"]["p"]])
     mac("seStableRuns", len(stable_runs))
     mac("seStableModels", len({tuple(irf[irf.spec == k].sort_values(["series", "h"]).point) for k in stable_runs}))
     mac("seStarCount", sum(str(v).endswith("*") for r in krows if "(stable)" in r["run"] for k, v in r.items() if k != "run"))
@@ -297,8 +303,10 @@ def sweden() -> None:
                              "LP point, 36m": f"{a.point.get(36, float('nan')):+.2f}", "FAVAR, 36m": f"{b.v.get(36, float('nan')):+.2f}"})
                 tag = {"GDP_IND": "Gdp", "IP_BD": "Ip", "LFS_UNEMP_RATE": "Unemp", "CPIF": "Cpif", "KIX": "Kix", "HOUSE_PRICE": "House"}[sid]
                 mac("lpIn" + tag, f"{100 * ((j.v >= j.lower) & (j.v <= j.upper)).mean():.0f}\\%")
-                mac("lpBelow" + tag, int((j.upper < 0).sum())); mac("lpAbove" + tag, int((j.lower > 0).sum()))
-                mac("lpWidth" + tag, f"{(j.upper - j.lower).mean() / (j.q95 - j.q05).mean():.2f}")
+                if tag in ("Gdp", "Ip", "Kix"):
+                    mac("lpBelow" + tag, int((j.upper < 0).sum()))
+                if tag == "Cpif":
+                    mac("lpAbove" + tag, int((j.lower > 0).sum()))
         table(pd.DataFrame(crow), GEN / "tab_se_lpcheck.tex",
               "Local projections against the main FAVAR (same recursive identification, 25 basis point shock): share of horizons 0 to 48 at which the FAVAR point estimate lies inside the 90\\% band of the local projection, months in which that band lies below or above zero, its mean width relative to the FAVAR's band, and the two point estimates at 12 and 36 months. "
               "The bands of the local projections are too narrow for their label (Appendix~\\ref{app:details}).",
@@ -439,7 +447,7 @@ def text() -> None:
                  "shock share": f"{v['policy_shock_share']:.2f}", "max root": f"{v['point_max_root']:.3f}"} for k, v in tm.items()]
         table(pd.DataFrame(rows), GEN / "tab_text_specs.tex", "FAVAR with and without speech factors: runs and diagnostics.", "tab:textspecs", "llrrrr")
         figure_file(FIG / "text_favar_sweden.png", "text_favar_sweden.png", "Sweden: responses with and without speech factors (main ordering: speech factor before the indicator).", "textse")
-        figure_file(FIG / "text_favar_us.png", "text_favar_us.png", "US, 1997 to 2026, 1-year Treasury yield as indicator: responses with and without the Fed speech factor.", "textus")
+        figure_file(FIG / "text_favar_us.png", "text_favar_us.png", "US, 1997 to 2026, 1-year Treasury yield as indicator: responses with and without the Fed speech factor." + rise_after_tightening(), "textus")
 
 
 # ------------------------------------------------------------------------------------ forecasts
@@ -531,34 +539,6 @@ def appendix() -> None:
     e = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())["series"]
     et = pd.DataFrame([{"id": x["id"], "series": x["label"], "source": x["source"], "tcode": x["tcode"], "speed": x["speed"]} for x in e])
     longtable(et, GEN / "app_series_ea.tex", "Euro area series for the foreign block.", "tab:easeries", "lllrl")
-    # decisions log from docs/SPEC.md
-    spec = (REPO / "docs" / "SPEC.md").read_text()
-    log = spec.split("## Decisions log", 1)[1]
-    out, in_list, in_sub = [], False, False
-    def inline(x):
-        x = breakable(tex_escape(x))
-        x = re.sub(r"`([^`]*)`", r"\\texttt{\1}", x)
-        x = re.sub(r"\*\*([^*]*)\*\*", r"\\textbf{\1}", x)
-        return x.replace("≥", r"$\geq$").replace("−", "-").replace("≤", r"$\leq$").replace("Φ", r"$\Phi$")
-    for line in log.splitlines():
-        if line.startswith("### "):
-            if in_sub: out.append(r"\end{itemize}"); in_sub = False
-            if in_list: out.append(r"\end{enumerate}"); in_list = False
-            out.append(r"\subsection*{" + inline(line[4:]) + "}")
-        elif re.match(r"^\d+\. ", line):
-            if in_sub: out.append(r"\end{itemize}"); in_sub = False
-            if not in_list: out.append(r"\begin{enumerate}"); in_list = True
-            out.append(r"\item " + inline(re.sub(r"^\d+\. ", "", line)))
-        elif re.match(r"^\s+- ", line):
-            if not in_sub: out.append(r"\begin{itemize}"); in_sub = True
-            out.append(r"\item " + inline(line.strip()[2:]))
-        elif line.strip():
-            if in_sub: out.append(r"\end{itemize}"); in_sub = False
-            if in_list: out.append(r"\end{enumerate}"); in_list = False
-            out.append(inline(line.strip()) + "\n")
-    if in_sub: out.append(r"\end{itemize}")
-    if in_list: out.append(r"\end{enumerate}")
-    (GEN / "app_decisions.tex").write_text("\n".join(out) + "\n")
 
 
 # ---------------------------------------------------------------- corrections of 22 December 2026, and checks added after them
@@ -607,8 +587,8 @@ def added() -> None:
         for tag, k in (("Rep", "as_reported"), ("Three", "fill3"), ("Euro", "fill3_euro")):
             mac("addGdp" + tag, f"{x.point[('main', k, 'GDP_IND', 24)]:+.2f}")
         stable = {v: [k for k in order if f"{k}|{v}" in meta and meta[f"{k}|{v}"]["point_max_root"] < 1] for v in ("as_reported", "fill3")}
-        mac("seStableAsReported", {6: "six", 7: "seven"}.get(len(stable["as_reported"]), len(stable["as_reported"])))
-        mac("addStableThree", {6: "six", 7: "seven"}.get(len(stable["fill3"]), len(stable["fill3"])))
+        mac("seStableAsReported", WORDS[len(stable["as_reported"])])
+        mac("addStableThree", WORDS[len(stable["fill3"])])
         for sid, tag in (("GDP_IND", "addGdpFour"), ("CPIF", "addCpifFour")):
             v = [x.point[(k, "fill3", sid, 48)] for k in stable["fill3"]]
             mac(tag + "Low", f"{min(v):+.2f}")
@@ -714,8 +694,6 @@ def added() -> None:
               "Split R-hat compares the chains: values above about 1.1 mean that they have not settled on the same distribution. The largest value over all responses and horizons is "
               f"{u['rhat_max']:.2f} for the US and {sx['rhat_max']:.2f} for Sweden under BBE's draw, and {gm['us_gibbs_exact']['rhat_max']:.2f} and {gm['se_gibbs_closed_exact']['rhat_max']:.2f} under the exact draw. All four are in the month of the shock, where the chains have not settled, so these values move a lot from run to run.",
               "tab:addgibbs", "lrrrr", r"\scriptsize")
-        mac("gibbsRhatUs", f"{u['rhat_max']:.2f}")
-        mac("gibbsRhatSe", f"{sx['rhat_max']:.2f}")
         for tag, run in (("Us", "us_gibbs"), ("Se", "se_gibbs_closed")):
             a, b = g.loc[run], g.loc[run + "_exact"]
             wide = (b.q95 - b.q05) / (a.q95 - a.q05).where(a.q95 - a.q05 > 1e-9)      # the rate's own response on impact is fixed
@@ -744,6 +722,7 @@ def added() -> None:
             tag = {"riksbank": "Rb", "ecb": "Ecb", "fed": "Fed", "pooled": "Pool"}[inst]
             mac("addLastAuc" + tag, f"{q['last_change']['hike_vs_cut']['auc']:.3f}")
             mac("addLastP" + tag, f"{q['hawk']['logit_with_last_change']['p']:.4f}")
+            mac("addHawkLow" + tag, f"{q['hawk']['hike_vs_cut']['lo']:.2f}"); mac("addHawkHigh" + tag, f"{q['hawk']['hike_vs_cut']['hi']:.2f}")
         q = pol["riksbank_meetings"]
         cols["Riksbank, by meeting"] = ("", "", "", "", *ci(q["hawk"]["hike_vs_cut"]), *ci(q["tone"]["hike_vs_cut"]), "", "")
         table(pd.DataFrame(cols), GEN / "tab_added_policy.tex",
@@ -818,16 +797,17 @@ def added() -> None:
         lowest = min(t["Clark-West p"][v].loc["all"].min() for v in ("the best fit", "the best of the others"))
         if list(gap.index[gap > 0.01]) != ["2020-05", "2020-07", "2020-08"] or lowest < 0.05 or (other - own[more]).max() > 0.005 or list(more) != sorted(own.index)[:len(more)]:
             raise ValueError("the appendix says something else about the solutions of the filling step or the tests with them")
-        words = ("none", "one", "two", "three", "four", "five", "six")
         for k, v in {"addFillN": len(more), "addFillLast": month(more.max()), "addFillLooked": fills.origin.nunique(),
                      "addFillMayOwn": r3(own["2020-05"]), "addFillMayBest": r3(best.fit["2020-05"]),
                      **{"addFillIpP" + g: three([f"{t['Clark-West p'][(v, both, *k_)]:.4f}" for k_ in ip]) for g, v in (("Best", "the best fit"), ("Other", "the best of the others"))},
-                     **{"addFillRejects" + g: words[int((t["Clark-West p"][v].loc[both] < 0.05).sum())] for g, v in (("Best", "the best fit"), ("Other", "the best of the others"))},
+                     **{"addFillRejects" + g: WORDS[int((t["Clark-West p"][v].loc[both] < 0.05).sum())] for g, v in (("Best", "the best fit"), ("Other", "the best of the others"))},
                      "addFillLowestP": f"{lowest:.4f}",
                      "addFillInfOwn": f"{samples['all']['FAVAR_97'][('inflation', 12)]:,.0f}", "addFillInfBest": f"{t['FAVAR_97'][('the best fit', 'all', 'inflation', 12)]:.1f}",
                      "addFillMayInf": f"{best['FAVAR_97 inflation 12']['2020-05']:,.0f}", "addFillMayUn": f"{best['FAVAR_97 unemployment 12']['2020-05']:,.0f}"}.items():
             mac(k, str(v).replace("-", "$-$"))
         n = pd.read_csv(RES / "added_fc_test_counts.csv")
+        own_tests = n[(n.country == "sweden") & (n.model == "FAVAR") & n.target.isin(["inflation", "unemployment"])]
+        mac("addCwSe", WORDS[int(own_tests.CW.sum())]); mac("addDmSe", WORDS[int(own_tests["DM better"].sum())])
         rows = []
         for (c, mdl), g in n.groupby(["country", "model"], sort=False):
             g = g.set_index("target")
@@ -877,15 +857,15 @@ def first_round() -> None:
     (GEN / "tab_first_round.tex").write_text("\n".join(lines) + "\n")
     mac("frTwoRoot", f"{now['first_round_p2|corrected']['point_max_root']:.4f}")
     mac("frClosedRoot", f"{now['first_round_closed|corrected']['point_max_root']:.4f}")
-    mac("frTwoExpl", f"{100 * now['first_round_p2|corrected']['draws_max_root_above_1']:.0f}\\%")
+    mac("frTwoExpl", f"{100 * now['first_round_p2|corrected']['draws_max_root_above_1']:.0f} per cent")
     for tag, h in (("Year", 12), ("TwoYears", 24)):
         mac("frTwoKix" + tag, f"{x.point[('first_round_p2', 'corrected', 'KIX', h)]:+.2f}".replace("-", "$-$"))
     n = {months("first_round_p2", v, "KIX") for v in ("then", "corrected", "fill3", "restricted")}
     m = {months("first_round_closed", v, s) for v in ("then", "corrected", "fill3") for s in ("GDP_IND", "IP_BD")}
     if len(n) != 1 or len(m) != 1 or not next(iter(n))[0].startswith("below") or not next(iter(m))[0].startswith("above"):
         raise ValueError("the text says that the bands of the first-round runs exclude zero in the same months in every version")
-    (kix, count), (out, _) = n.pop(), m.pop()
-    mac("frTwoKixMonths", kix.split(", ", 1)[1]); mac("frTwoKixCount", count); mac("frClosedMonths", out.split(", ", 1)[1])
+    (kix, _), (out, _) = n.pop(), m.pop()
+    mac("frTwoKixMonths", kix.split(", ", 1)[1]); mac("frClosedMonths", out.split(", ", 1)[1])
 
 
 BANKS = {"riksbank": ("Rb", "Riksbank"), "ecb": ("Ecb", "ECB"), "fed": ("Fed", "Federal Reserve")}
@@ -909,46 +889,101 @@ def counts() -> None:
         rows.append({"": name, "items": f"{n:,}", "speeches": f"{k['speech']:,}", "press conf.": k["press conference"], "interviews": k["interview"], "hearings": k["hearing"], "articles": k["article"],
                      "AUC, all": f"{s['auc_all'][inst]:.3f}", "speeches only": f"{s['auc_speeches_only'][inst]:.3f}", "as many left out at random": f"{rand['mean']:.3f} ({rand['p05']:.3f})",
                      "with a match": f"{s['auc_with_a_match'][inst]:.3f}"})
-        mac("spItems" + tag, f"{n:,}"); mac("spOther" + tag, f"{n - k['speech']:,}"); mac("spOtherShare" + tag, pct(1 - k["speech"] / n))
-        mac("spPress" + tag, k["press conference"]); mac("spInterview" + tag, k["interview"]); mac("spHearing" + tag, k["hearing"]); mac("spArticle" + tag, k["article"])
-        mac("spAucSpeech" + tag, f"{s['auc_speeches_only'][inst]:.3f}"); mac("spAucAll" + tag, f"{s['auc_all'][inst]:.3f}"); mac("spAucRandom" + tag, f"{rand['mean']:.3f}")
-        mac("spAucMatch" + tag, f"{s['auc_with_a_match'][inst]:.3f}")
+        mac("spOtherShare" + tag, pct(1 - k["speech"] / n)); mac("spAucSpeech" + tag, f"{s['auc_speeches_only'][inst]:.3f}")
+        if inst != "riksbank":
+            mac("spAucAll" + tag, f"{s['auc_all'][inst]:.3f}")
     table(pd.DataFrame(rows), GEN / "tab_text_items.tex",
           f"What the corpus holds, on {estimated.day(d['files_of'])}. The kind of each item is read from its title and the BIS description. Hearings: testimony and statements before a parliament or one of its committees. "
           "AUC: hikes against cuts in the policy test of Table~\\ref{tab:textpolicy}, with all items, with speeches only, with as many items left out at random as there are other items (mean and, in brackets, 5th percentile of 500 draws), and with only the items that have a match in the dictionary.",
           "tab:textitems", "lrrrrrrrrrr", r"\scriptsize\setlength{\tabcolsep}{4pt}")
     mac("spPressMonths", pct(s["ecb_months_with_press_conference"]))
     # what the scores rest on (D3, D10)
-    mac("spEnglish", f"{s['english']:,}"); mac("spNotEnglish", s["not_english"]); mac("spNoConcept", s["english_without_concept_sentence"])
-    mac("spInMeans", f"{s['in_monthly_means']:,}"); mac("spNoMatch", f"{s['no_match']:,}"); mac("spNoMatchShare", pct(s["no_match"] / s["in_monthly_means"]))
-    mac("spNoMatchLabels", sum(s["no_match_labels"].values()))
+    mac("spEnglish", f"{s['english']:,}"); mac("spNoConcept", s["english_without_concept_sentence"]); mac("spNoMatchShare", pct(s["no_match"] / s["in_monthly_means"]))
     if set(s["no_match_labels"]) != {"neutral"} or s["english_without_tone"]:
         raise ValueError("the texts say that every labelled speech without a match has the label neutral and that every English item has a tone")
-    mac("spFull", f"{s['score_of_one']:,}"); mac("spFullOne", s["score_of_one_on_one_match"])
+    mac("spFull", f"{s['score_of_one']:,}")
     mac("spLater", pct(s["published_in_a_later_month"]))
     for c, tag in (("sweden", "Se"), ("us", "Us")):
         mac("spLater" + tag, s["origins_whose_factor_changes"][c]["changed"]); mac("spLaterOf" + tag, s["origins_whose_factor_changes"][c]["origins"])
-    mac("spTwice", f"{s['phrases_counted_twice']:,}"); mac("spTwiceCorr", f"{s['correlation_when_counted_once']:.3f}")
+    mac("spTwiceCorr", f"{s['correlation_when_counted_once']:.3f}")
+    # orders and inventories as fast series in the US replication (E2)
+    o = d["orders_as_fast"]
+    mac("oiMost", f"{o['largest_change']:.3f}"); mac("oiIp", f"{o['by_series']['INDPRO']:.3f}")
     # series that old FRED-MD vintages lose (A12)
     mac("vinN", vin["vintages"]); mac("vinLeft", vin["with_series_left_out"]); mac("vinLeftMost", vin["most_left_out"])
     mac("vinLeftLast", pd.Timestamp(vin["last_with_series_left_out"] + "-01").strftime("%B %Y"))
     # how often the 90 per cent bands of the local projections hold the true response (C6)
-    mac("lpCoverSamples", bands["samples"]); mac("lpCover", pct(bands["mean"])); mac("lpCoverYear", pct(bands["at_12"])); mac("lpCoverEnd", pct(bands["at_48"]))
-    mac("lpCoverLow", pct(min(bands["mean_by_series"].values()))); mac("lpCoverHigh", pct(max(bands["mean_by_series"].values())))
+    mac("lpCoverSamples", bands["samples"]); mac("lpCover", pct(bands["mean"])); mac("lpCoverEnd", pct(bands["at_48"]))
+
+
+def rise_after_tightening() -> str:
+    """A sentence for the caption of the US speech figure while its shock raises output, which a tightening should not do (E4)."""
+    x = pd.read_csv(RES / "text_favar_irf.csv").query("series == 'INDPRO'").sort_values("h")
+    above = [outside_zero(g.q05, g.q95)[1] for g in (x[x.spec == s] for s in ("us_no_text", "us_text_before"))]
+    if "none" in above:
+        return ""
+    return (f" In both models the 90\\% band for industrial production lies above zero after the tightening, in months {above[0]} without speeches and {above[1]} with them, "
+            "so this shock does not behave like a tightening (Section~\\ref{sec:limitations}).")
 
 
 def speech_model_us() -> None:
     """The US model from 1997 without speeches: output rises after its tightening (E4). And the forecasts of the pair against the autoregression (A11)."""
     x = pd.read_csv(RES / "text_favar_irf.csv").query("spec == 'us_no_text'").set_index(["series", "h"]).sort_index()
-    for tag, sid in (("Ip", "INDPRO"), ("Un", "UNRATE"), ("Cpi", "CPIAUCSL"), ("Ff", "FEDFUNDS")):
-        g = x.loc[sid]
-        below, above = outside_zero(g.q05, g.q95)
-        mac(f"ustx{tag}Year", f"{g.point[12]:+.2f}"); mac(f"ustx{tag}Below", below); mac(f"ustx{tag}Above", above)
+    ip = x.loc["INDPRO"]
+    mac("ustxIpYear", f"{ip.point[12]:+.2f}"); mac("ustxUnYear", f"{x.loc['UNRATE'].point[12]:+.2f}"); mac("ustxIpAbove", outside_zero(ip.q05, ip.q95)[1])
     q = pd.read_csv(RES / "added_fc_pair.csv")
     both = next(k for k in q["sample"].unique() if k.startswith("without 20") and " and " in k)
     for tag, sample in (("", "all"), ("Without", both)):
         g = q[q["sample"] == sample]
         mac("pairCells", len(g)); mac("pairAbove" + tag, int((g.FAVAR_97 > 1).sum())); mac("pairTextAbove" + tag, int((g.FAVAR_TEXT_97 > 1).sum()))
+
+
+def two_origins_of_2020() -> None:
+    """What the corrected filling did to the ratios of the main US FAVAR, with and without the origins May and June 2020, from the
+    stored forecasts before and after the corrections."""
+    old = RES / "before_corrections_2026-12-22" / "published" / "forecasts" / "us"
+    if not old.exists():
+        return
+
+    def ratio(folder: Path, drop: tuple = ()) -> pd.Series:
+        x = pd.concat([pd.read_csv(f, dtype={"origin": str}) for f in sorted(folder.glob("*.csv"))])
+        x = x[(x.window == "expanding") & x.model.isin(["AR", "FAVAR"]) & x.truth.notna() & ~x.origin.isin(drop)]
+        e = ((x.forecast - x.truth) ** 2).groupby([x.target, x.h, x.model]).mean().unstack() ** 0.5
+        return e.FAVAR / e.AR
+
+    for tag, drop in (("", ()), ("Cut", ("2020-05", "2020-06"))):
+        then, now = ratio(old, drop), ratio(RES / "forecasts" / "us", drop)
+        mac("fcUsUnThen" + tag, f"{then[('unemployment', 12)]:.3f}"); mac("fcUsUnNow" + tag, f"{now[('unemployment', 12)]:.3f}")
+        mac("fcUsInfRise" + tag, f"{(now - then)['inflation'].max():.3f}")
+
+
+def quoted() -> None:
+    """The numbers that the 13 interpretation paragraphs quote from the tables. The paragraphs use a macro where the printed value is
+    the same as before the corrections; for the others docs/REWRITE_2.md gives the macro next to the sentence."""
+    se = pd.read_csv(RES / "sweden_favar_irf.csv")
+    main_run = se[se.spec == "main"].set_index(["series", "h"]).point
+    for name, sid, h in (("seGdpTwoYears", "GDP_IND", 24), ("seGdpFourYears", "GDP_IND", 48), ("seCpifThreeYears", "CPIF", 36), ("seCpifFourYears", "CPIF", 48),
+                         ("seKixYear", "KIX", 12), ("seKixThreeYears", "KIX", 36)):
+        mac(name, f"{main_run[(sid, h)]:+.2f}")
+    lp = pd.read_csv(RES / "sweden_lp.csv").query("spec == 'lp_main'").set_index(["series", "h"]).point
+    mac("lpCpifThreeYears", f"{lp[('CPIF', 36)]:+.2f}"); mac("lpKixThreeYears", f"{lp[('KIX', 36)]:+.2f}")
+    meta = json.loads((RES / "sweden_favar_meta.json").read_text())
+    stable = se[se.spec.isin([k for k, v in meta.items() if v["point_max_root"] < 1 and k != meta["main"].get("selected_candidate")])]
+    outside = stable[(stable.q05 > 0) | (stable.q95 < 0)]
+    mac("seSentimentRuns", WORDS[outside[outside.series == "SURV_ESI"].spec.nunique()]); mac("seSharesRuns", WORDS[outside[outside.series == "SHARE_PRICES"].spec.nunique()])
+    ext = json.loads((RES / "us_extension_meta.json").read_text())
+    mac("usxTreasuryRoot", f"{ext['ext_gs1']['point_max_root']:.4f}"); mac("usxShadowRoot", f"{ext['ext_wuxia']['point_max_root']:.4f}")
+    c = pd.read_csv(RES / "text_favar_shock_comparison.csv")
+    for tag, k in (("Se", "se"), ("Us", "us")):
+        mac("textCorr" + tag, " and ".join(sorted({f"{v:.2f}" for v in c[c.country == k].corr_with_no_text_shock})))
+    r = pd.read_csv(RES / "tab_fc_rmse_sweden.csv").set_index(["target", "h"])
+    for tag, t in (("Inf", "inflation"), ("Un", "unemployment")):
+        mac(f"fcSe{tag}Low", f"{r.FAVAR[t].min():.2f}"); mac(f"fcSe{tag}High", f"{r.FAVAR[t].max():.2f}")
+    mac("fcSeInfQuarter", f"{r.FAVAR[('inflation', 3)]:.3f}"); mac("fcSeTextInfQuarter", f"{r.FAVAR_TEXT[('inflation', 3)]:.3f}")
+    mac("fcUsForestInfYear", f"{pd.read_csv(RES / 'tab_fc_rmse_us.csv').set_index(['target', 'h']).RF[('inflation', 12)]:.2f}")
+    pair = pd.read_csv(RES / "tab_fc_text_pair.csv").set_index("country")["rel RMSE"]
+    for tag, k in (("Se", "sweden"), ("Us", "us")):
+        mac(f"fcPair{tag}Low", f"{pair[k].min():.3f}"); mac(f"fcPair{tag}High", f"{pair[k].max():.3f}")
 
 
 def results_log() -> None:
@@ -987,11 +1022,12 @@ def main() -> None:
     first_round()
     counts()
     speech_model_us()
+    two_origins_of_2020()
+    quoted()
     appendix()
     dates = json.loads(estimated.FILE.read_text())
     mac("estimatedOn", estimated.main_date(dates)); mac("estimatedList", estimated.sentence(dates))
     mac("fcEvaluated", estimated.day(json.loads((RES / "forecast_summary.json").read_text())["evaluated"]))
-    mac("generatedOn", estimated.day(dt.date.today().isoformat()))
     hf = RES / "forecast_preregistration_hash.txt"
     if hf.exists():
         mac("preregHash", hf.read_text().split("preregistration commit: ")[1].split()[0][:12])
@@ -999,6 +1035,8 @@ def main() -> None:
     import yaml
     ecfg = yaml.safe_load((REPO / "config" / "series_euro_area.yaml").read_text())
     mac("eaNseries", len(ecfg["series"]))
+    mac("fcOrigins", sum(len(list((RES / "forecasts" / c).glob("*.csv"))) for c in ("sweden", "us")))
+    mac("usMatched", len(yaml.safe_load((REPO / "config" / "bbe_reference.yaml").read_text())["series_map"]))
     mac("eaNpanel", json.loads((RES / "sweden_favar_meta.json").read_text())["main"]["N_foreign"])
     scfg = yaml.safe_load((REPO / "config" / "series_sweden.yaml").read_text())
     mac("seNconsidered", len(scfg["series"]))

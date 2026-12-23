@@ -1,4 +1,4 @@
-# Reference list built from docs/LITERATURE.md. Each entry is checked by report/refs/verify.py:
+# Reference list built from docs/archive/LITERATURE.md. Each entry is checked by report/refs/verify.py:
 #   crossref: the DOI (or a bibliographic query) must resolve in the Crossref API to a record whose
 #             title, year and first author match; the bib entry is then built from the Crossref record.
 #   pdf:      the document is downloaded from the issuing institution and its first pages must contain

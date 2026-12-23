@@ -6,7 +6,7 @@
 
 \section{Corrections of 22 December 2026}\label{app:corrections}
 
-An audit of the code on 22 December 2026 found nine errors that affected results. The decisions log of that day (Appendix~\ref{app:decisions}) gives the reason for each correction and lists what was rerun. That entry was committed before the reruns, but the choices were not blind, because the audit had already computed approximate corrected numbers for most of them. What was wrong:
+An audit of the code on 22 December 2026 found nine errors that affected results. The decisions log of that day (\texttt{docs/SPEC.md} in the repository) gives the reason for each correction and lists what was rerun. That entry was committed before the reruns, but the choices were not blind, because the audit had already computed approximate corrected numbers for most of them. What was wrong:
 
 \begin{itemize}\sloppy
 \item A2: in the Swedish backtest, seasonal adjustment, the outlier rule and the gap filling at an origin had seen the slow-moving series' value for that month, which is the outcome one month ahead. These series now end one month before the origin.
@@ -28,7 +28,19 @@ The US replication for 1959 to 2001 is unchanged. The gap filling converges for 
 
 \section{Checks added after the results}\label{app:added}
 
-These checks were added on 22 December 2026, when the results and the audit's approximate numbers were known. They replace nothing in the main text, and the daily job does not update them.
+These checks were added on 22 and 23 December 2026, when the results and the audit's approximate numbers were known. They replace nothing in the main text, and the daily job does not update them.
+
+\subsection{Two runs of the first round}\label{app:firstround}
+
+The first round of 18 December 2026 had the 2-year yield as the Swedish indicator. Its main run was explosive, but two of its robustness runs were not: the one with the lags chosen by the AIC, which took two, and the one without the euro area block. When the stability rule moved the main model to the policy rate a day later, the robustness runs moved with it, and these two were not shown any more. Table~\ref{tab:firstround} brings them back, as they were on 18 December and estimated again on 23 December with the corrected code on the frozen files, with both versions of the gap filling.
+
+Neither the corrections nor the filling changes the series in the table much, and the largest roots are the same to four decimals. With two lags and the euro area block the root is \frTwoRoot, and the krona gets significantly stronger: the 90 per cent band for KIX lies below zero in months \frTwoKixMonths, and the estimate is \frTwoKixYear{} per cent after one year and \frTwoKixTwoYears{} after two. After one and two years GDP, industrial production and CPIF are higher, with bands that include zero, and unemployment is significantly lower. Without the euro area block the root is \frClosedRoot. GDP and industrial production are significantly higher in months \frClosedMonths{} and unemployment is significantly lower for two years, while CPIF, KIX and the krona against the euro do not respond significantly.
+
+The sign of the krona's response thus depends on the indicator and on the euro area block. With the yield and the block the krona gets stronger. In the main model, with the policy rate, it gets weaker, though not significantly, and with the yield but without the block it hardly moves.
+
+This is no reason to go back to the yield. In both runs unemployment falls after the rate goes up and output rises, without the block only for the first months. That is not what a tightening should do. The run with two lags is close to a unit root, and \frTwoExpl{} of its bootstrap draws are explosive. With six lags the same model has a root of \seFirstRoot, and with four it had 1.006 on 18 December. Neither run was a candidate under the stability rule, and the main model stays.
+
+\input{generated/tab_first_round}
 
 \subsection{Gap filling with three factors}
 
@@ -64,7 +76,7 @@ Table~\ref{tab:addrtwo} gives the share of variance that the model's states expl
 
 The one-step sampler draws the factors month by month, backwards from the end of the sample. \citet{bernanke2005measuring} condition each month on the next one only, which is an approximation when the VAR has more than one lag. The main one-step runs keep it. Table~\ref{tab:addgibbs} sets them against runs that draw the factors from their exact joint distribution, and Figure~\ref{fig:gibbs} shows the medians of both next to the two-step estimates.
 
-The exact draw gives wider bands. The typical band, by the median over series and horizons, is \gibbsWidthUs{} times as wide in the US and \gibbsWidthSe{} times as wide in Sweden. The US responses are larger too: the median response of the CPI after 48 months is $\gibbsUsCpiExact$ per cent under the exact draw, $\gibbsUsCpiBbe$ under BBE's and $\gibbsUsCpiTwoStep$ in the two-step run. The width of the bands matters most for the Swedish run, which leaves out the foreign block. Under BBE's draw its band excludes zero at \gibbsGdpOut{} of 49 horizons for the GDP indicator, \gibbsKixOut{} for KIX and \gibbsCpifOut{} for CPIF. Under the exact draw the counts are \gibbsGdpOutExact{}, \gibbsKixOutExact{} and \gibbsCpifOutExact{}, and in the two-step run without the foreign block all three are zero. The counts carry simulation error. In a rerun of the main run on another type of processor, with the same data and seeds, GDP stays at 42 horizons, while KIX is at 36 and CPIF at 2. If one of the four chains with the exact draw is left out, the count moves by at most 2 for GDP and 1 for KIX, and stays at zero for CPIF. The approximate draw makes the estimates look more precise than they are.
+The exact draw gives wider bands. The typical band, by the median over series and horizons, is \gibbsWidthUs{} times as wide in the US and \gibbsWidthSe{} times as wide in Sweden. The US responses are larger too: the median response of the CPI after 48 months is $\gibbsUsCpiExact$ per cent under the exact draw, $\gibbsUsCpiBbe$ under BBE's and $\gibbsUsCpiTwoStep$ in the two-step run. The width of the bands matters most for the Swedish run, which leaves out the foreign block. Under BBE's draw its band excludes zero at \gibbsGdpOut{} of 49 horizons for the GDP indicator, \gibbsKixOut{} for KIX and \gibbsCpifOut{} for CPIF. Under the exact draw the counts are \gibbsGdpOutExact{}, \gibbsKixOutExact{} and \gibbsCpifOutExact{}, and in the two-step run without the foreign block all three are zero. The counts carry simulation error. In a rerun of the main run on another type of processor, with the same data and seeds, the count for GDP is the same, while that for KIX is 36 and that for CPIF 2. If one of the four chains with the exact draw is left out, the count moves by at most 2 for GDP and 1 for KIX, and stays at zero for CPIF. The approximate draw makes the estimates look more precise than they are.
 
 Under BBE's draw the chains agree from the first months on: the last month with a split R-hat above 1.1 is month \gibbsRhatLastUs{} in the US and month \gibbsRhatLastSe{} in Sweden, where month 0 is the month of the shock. Under the exact draw it is month \gibbsRhatLastUsExact{} in the US and month \gibbsRhatLastSeExact{} in Sweden. The Swedish chains of the exact draw needed 10,000 iterations each for this. After 2,000, the length of the other runs, 15 per cent of the responses were still above 1.1.
 
@@ -88,7 +100,7 @@ The numbers also depend on where the filling step ends. Table~\ref{tab:addfcfill
 
 The model confidence sets suffer too. For US inflation a year ahead the set keeps both models, although their errors are more than a thousand times as large as the autoregression's, because one huge error makes the loss differences too variable for the test to reject anything. With May 2020 left out, \addPairSetsFirst{} instead of \addPairSetsAll{} of the \addPairSetsN{} US sets keep every model, and with both origins left out \addPairSets{} do. With other bootstrap seeds the first two numbers can be one lower.
 
-The same two origins account for nearly all of what the corrected filling does to the main US FAVAR for industrial production and unemployment. That model is estimated from 1960 (Table~\ref{tab:corrections}). For unemployment a year ahead its RMSE ratio rises from 0.909 to 1.120. Without the two origins it goes from 1.062 to 1.072, so the advantage over the autoregression in the published table came from these two forecasts as well. For inflation its ratios rise by 0.013 at most, and by 0.003 at most without the two origins.
+The same two origins account for nearly all of what the corrected filling does to the main US FAVAR for industrial production and unemployment. That model is estimated from 1960 (Table~\ref{tab:corrections}). For unemployment a year ahead its RMSE ratio rises from \fcUsUnThen{} to \fcUsUnNow. Without the two origins it goes from \fcUsUnThenCut{} to \fcUsUnNowCut, so the advantage over the autoregression in the published table came from these two forecasts as well. For inflation its ratios rise by \fcUsInfRise{} at most, and by \fcUsInfRiseCut{} at most without the two origins.
 
 \input{generated/tab_added_fc_sweden}
 \input{generated/tab_added_fc_us}
@@ -97,11 +109,12 @@ The same two origins account for nearly all of what the corrected filling does t
 \input{generated/tab_added_fc_filling}
 \input{generated/tab_added_fc_counts}
 
-\section{Decisions log}\label{app:decisions}
+\clearpage
+\section{Deviations, later choices and corrections}\label{app:decisions}
 
-The decisions log as kept in \texttt{docs/SPEC.md}. Entries made by the unattended run name the rule of its decision protocol that settled each choice.
+The decisions log is in the repository (\texttt{docs/SPEC.md}). Most of its entries are routine. Table~\ref{tab:decisions} lists those that bear on how the results should be read: where the project departs from the paper it replicates, from its own plan or from the preregistration, what was chosen after results had been seen, and what was wrong. The author made the decisions in the log, apart from choices that came up while runs went on unattended. A written protocol settled those, and the log names the rule behind each.
 
-\input{generated/app_decisions}
+\input{sections/decisions_table}
 
 \section{Full forecast tests}\label{app:fctests}
 
@@ -114,19 +127,20 @@ The complete output of the forecast tests summarised in Section~\ref{sec:results
 
 \section{Reproducibility}\label{app:repro}
 
-The repository contains the code, configuration, result files and this report's sources; downloaded data are not committed but are fetched again, and every download is listed with its date and checksum in \texttt{data/raw/MANIFEST.csv}. With Python 3.12 and the pinned requirements, the steps are:
+The repository contains the code, the settings, the result files and the sources of this report. Downloaded data are not in it. They are fetched again, and \texttt{data/raw/MANIFEST.csv} lists every download with its date and checksum. The steps need Python 3.12, the pinned packages of \texttt{requirements.txt} and a FRED API key in the environment variable \texttt{FRED\_API\_KEY}. Set \texttt{OMP\_NUM\_THREADS=1}: on a machine with four cores the Swedish FAVAR then took under two minutes, and without it, while the machine was busy, it had not finished after 44.
 
 \begin{enumerate}\sloppy
-\item \texttt{python -m src.fetch.fred\_md}, then \texttt{python -m src.models.run\_us\_bbe} (US replication; the FRED API key is read from the environment variable \texttt{FRED\_API\_KEY}).
+\item \texttt{python -m src.fetch.fred\_md}, then \texttt{python -m src.models.run\_us\_bbe} (US replication). Like every script that uses US data it reads the newest FRED-MD file; \texttt{-{}-vintage 2026-11} gives the one used here.
 \item \texttt{python -m src.fetch.sweden}, \texttt{python -m src.fetch.euro\_area}, \texttt{python -m src.panel.run\_sweden\_panel} (panels).
 \item \texttt{python -m src.models.run\_sweden\_favar} (Swedish FAVAR, stability rule and robustness runs), then \texttt{python -m src.models.run\_lp} (local projections).
-\item \texttt{python -m src.text.run\_text} and \texttt{python -m src.text.validate} (speech scores and validation).
+\item \texttt{python -m src.text.run\_text} and \texttt{python -m src.text.validate} (speech scores and validation). The first of the two needs PyTorch and \texttt{requirements-text.txt} for FinBERT. With \texttt{-{}-no-finbert} it runs without them and keeps the tone scores in the repository.
 \item \texttt{python -m src.text.validity} (policy and market tests of the scores); \texttt{python -m src.text.label\_sample} draws the second label sample and writes its excerpts, which are not stored; \texttt{python -m src.text.agreement} compares human labels, once filled in, with the Claude labels.
 \item \texttt{python -m src.models.run\_text\_favar} (FAVAR with speech factors).
-\item \texttt{python -m src.eval.run\_forecasts --country sweden} and \texttt{--country us}, then \texttt{python -m src.eval.evaluate} (forecast comparison).
-\item \texttt{python -m src.report.generate}, \texttt{python -m src.report.rerender} (figures, from the saved results) and \texttt{make} in \texttt{report/}.
+\item \texttt{python -m src.eval.run\_forecasts -{}-country sweden} and \texttt{-{}-country us}, then \texttt{python -m src.eval.evaluate} (forecast comparison). The forecasts are in the repository, one file for each origin, and the first command skips every origin that has a file. In a fresh copy it computes nothing, and says so, while the second evaluates the stored forecasts. To compute an origin again, delete its file in \texttt{reports/results/forecasts/}. All \fcOrigins{} take hours.
+\item \texttt{python -m src.models.run\_us\_extension}, \texttt{run\_gibbs}, \texttt{run\_subsample}, \texttt{run\_added} and \texttt{run\_first\_round}, all in \texttt{src.models} (US extension, one-step runs, 2-year yield before and after 2015, and the Swedish and US checks of Appendix~\ref{app:added}); \texttt{src.text.policy\_added}, \texttt{src.eval.added} and \texttt{src.eval.added\_filling} (its other checks); \texttt{src.report.disclosures} (the counts behind Table~\ref{tab:textitems} and the statements on the data and the bands).
+\item \texttt{python -m src.report.rerender} (figures, from the saved results), then \texttt{python -m src.report.generate} (tables, numbers and copies of the figures) and \texttt{make} in \texttt{report/}, which needs a TeX distribution with \texttt{latexmk}.
 \end{enumerate}
 
-{\sloppy The one-step runs, the US extension and the sub-samples come from \texttt{src.models.run\_gibbs}, \texttt{run\_us\_extension} and \texttt{run\_subsample}, and the checks of Appendix~\ref{app:added} from \texttt{src.models.run\_added}, \texttt{src.text.policy\_added}, \texttt{src.eval.added} and \texttt{src.eval.added\_filling}. The daily job does not rerun any of these, nor the forecast comparison and the tests of the scores.
+The daily job runs the fetch steps, the speech scores with their validation, the live ledger (\texttt{python -m src.eval.live}) and the last step without \texttt{rerender}. It estimates the models of steps 1 to 3 and 6 again when a new FRED-MD vintage or a new month of Swedish prices has arrived, and publishes them together or not at all. It runs none of steps 5, 7 and 8.
 
-Data revisions change some numbers. The corrected results were computed on files frozen on 22 December 2026, whose hashes are in \texttt{data/frozen\_2026-12-22.sha256}; \texttt{python tools/frozen.py} followed by a module name checks them and runs the module on them without network access. The hashes of the Swedish panel are in \texttt{reports/results/sweden\_panel\_freeze.json}, and the preregistration commit is \texttt{\preregHash}.\par}
+{\sloppy How close will a rerun come? With the same FRED-MD vintage the US replication and extension give the same numbers, the stored forecasts give the same forecast tables, and speeches that are in the BIS files get the same scores. The one-step results differ somewhat between types of processor. The Swedish results come out close and not equal, because Statistics Sweden and Eurostat revise their data and do not offer the old versions. The corrected results of 22 December 2026 were computed on files frozen that day. Their hashes are in \texttt{data/frozen\_2026-12-22.sha256}, and \texttt{python tools/frozen.py} followed by a module name checks them and runs the module on them without network access. The files themselves are not public, because of their size, the providers' terms and the speech texts. The hashes of each Swedish panel are kept in \texttt{reports/results/sweden\_panel\_freezes}. The preregistration commit is \texttt{\preregHash}.\par}
