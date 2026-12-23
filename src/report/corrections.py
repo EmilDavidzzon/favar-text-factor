@@ -204,8 +204,8 @@ def rows(r: Results) -> list[tuple[str, str, str, str]]:
                                              ("CPIF", "Swedish CPIF", (24, 48)), ("KIX", "KIX", (24, 48))))):
         for sid, lab, hs in series:
             for h in hs:
-                add(p, f"{lab} after {h} months, posterior median", "B1, C2" if run.startswith("se") else "B1", at(r.gibbs, sid, h, "median", run=run), "{:+.2f}")
-        add(p, f"{'US' if run.startswith('us') else 'Sweden'}: largest split R-hat of the responses", "B1", gm[run].get("rhat_max"), "{:.2f}")
+                add(p, f"{lab} after {h} months, posterior median", "B1, C2", at(r.gibbs, sid, h, "median", run=run), "{:+.2f}")
+        add(p, f"{'US' if run.startswith('us') else 'Sweden'}: largest split R-hat of the responses", "B1, C2", gm[run].get("rhat_max"), "{:.2f}")
 
     # ---------------------------------------------------------------- speeches
     p = "Speeches"
@@ -234,7 +234,7 @@ def rows(r: Results) -> list[tuple[str, str, str, str]]:
     p = "Speeches and 2-year yields"
     for k in ("riksbank", "ecb", "fed"):
         v = mk[k]["monthly"]["hawk"]
-        add(p, f"{INSTITUTIONS[k]}: monthly rank correlation (p-value)", "D1, D9", f"{v['spearman']:.3f} ({v['spearman_p']:.4f})")
+        add(p, f"{INSTITUTIONS[k]}: monthly rank correlation (p-value)", "D1", f"{v['spearman']:.3f} ({v['spearman_p']:.4f})")
     p = "FAVARs with speeches"
     c = r.csv("text_favar_shock_comparison.csv").set_index("model").corr_with_no_text_shock
     for k, lab in (("se_text_before", "Sweden, speeches before the indicator"), ("se_text_after", "Sweden, speeches after the indicator"),
@@ -245,13 +245,12 @@ def rows(r: Results) -> list[tuple[str, str, str, str]]:
     for country, label in (("sweden", "Sweden"), ("us", "US")):
         p = f"Forecasts, {label}"
         t = r.rmse(country)
-        codes = "A2" if country == "sweden" else "C2"
         both = "A2, C2" if country == "sweden" else "C2"
         for tg in ("IP", "inflation", "unemployment"):
             add(p, f"{tg}: RMSE of the autoregression at 1, 3, 6 and 12 months", "A2" if country == "sweden" else "none", ", ".join(f"{t.loc[(tg, h), 'AR RMSE']:.3f}" for h in HORIZONS))
             for mdl in ("DI", "FAVAR", "FAVAR_TEXT", "BVAR", "ENET", "RF", "LGBM"):
                 if mdl in t:
-                    c_ = {"BVAR": f"{codes}, A5" if country == "sweden" else "A5, C2", "FAVAR_TEXT": both + ", D1"}.get(mdl, both)
+                    c_ = {"BVAR": both + ", A5", "FAVAR_TEXT": both + ", D1"}.get(mdl, both)
                     add(p, f"{tg}: {mdl}, RMSE ratio at 1, 3, 6 and 12 months", c_, ", ".join(f"{t.loc[(tg, h), mdl]:.3f}" for h in HORIZONS))
         cw = r.cw(country, "FAVAR vs AR")
         dm = r.dm(country, "FAVAR")
@@ -295,7 +294,7 @@ def forecast_data(folders: list[Path]) -> dict[str, pd.DataFrame]:
 
 def without_two_origins(us: pd.DataFrame) -> dict[str, str]:
     """RMSE ratios of the main US FAVAR without the origins May and June 2020, by target. The corrected filling moves the
-    forecasts of these two far more than all others, so these ratios show what it does elsewhere."""
+    forecasts made in May more than all others, so these ratios show what it does elsewhere."""
     from src.eval import evaluate as E
     from src.eval.added import EXPLODES
     out = {}
@@ -343,7 +342,7 @@ def from_forecast_files() -> list[tuple[str, str, str, str, str, str]]:
             raise RuntimeError(f"{name}, {b} blocks: {counts[name][0][b]} sets keep every model here, {stored} in the stored file")
     p, total = "Model confidence sets", counts["corrected"][1]
     return out + [(p, f"sets that keep every model (of {total}), {lab}", codes, *(str(counts[k][0][b]) for k in SETS))
-                  for b, lab, codes in (("stationary", "blocks of random length", "A2, C2, A5"), ("circular", "blocks of h months (on the published forecasts counted afterwards)", "A6, A2, C2, A5"))]
+                  for b, lab, codes in (("stationary", "blocks of random length", "A2, C2, A5, D1"), ("circular", "blocks of h months (on the published forecasts counted afterwards)", "A6, A2, C2, A5, D1"))]
 
 
 def main() -> None:

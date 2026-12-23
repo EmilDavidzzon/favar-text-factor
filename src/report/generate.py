@@ -478,10 +478,10 @@ def forecasts() -> None:
             if name in ("tab_fc_rmse_sweden", "tab_fc_tests_sweden", "tab_fc_mcs", "tab_fc_text_pair", "tab_fc_rolling"):
                 cap += " " + target_units.VINTAGE_NOTE + (" " + target_units.OUTCOME_NOTE if name == "tab_fc_rmse_sweden" else "")
             if name in ("tab_fc_rmse_us_2005", "tab_fc_tests_us_2005", "tab_fc_text_pair", "tab_fc_mcs") and (RES / "added_fc_pair.csv").exists():
-                cap += (" The two US models on windows from 1997 explode at the origins May and June 2020; " +
-                        {"tab_fc_rmse_us_2005": "Table~\\ref{tab:addfcpair} gives their ratios without them.",
-                         "tab_fc_mcs": "without them \\addPairSets{} instead of \\addPairSetsAll{} of the \\addPairSetsN{} US sets keep every model."}.get(
-                            name, "Table~\\ref{tab:addfcpairtests} gives the ratio of the two and the p-value without them."))
+                explode = " At the origins May and June 2020 the forecasts of the two US models on windows from 1997 explode for some targets; "
+                cap += {"tab_fc_rmse_us_2005": explode + "Table~\\ref{tab:addfcpair} gives their ratios without these origins.",
+                        "tab_fc_mcs": " Without the origins May and June 2020, at which several US forecasts are far off, \\addPairSets{} instead of \\addPairSetsAll{} of the \\addPairSetsN{} US sets keep every model."}.get(
+                            name, explode + "Table~\\ref{tab:addfcpairtests} gives the ratio of the two and the p-value without these origins.")
             if name == "tab_fc_mcs":
                 cap += (" Out: excluded from the set; blank: model not run for that country. The set keeps every model in \\mcsAllIn{} of the \\mcsSets{} "
                         "comparisons; with blocks of random length, which were used until 22 December 2026, it would do so in \\mcsAllInStationary{}. With nine other bootstrap seeds, tried on 22 December, "
@@ -748,7 +748,7 @@ def added() -> None:
         above = sum(c > 1 for c in cells)
         mac("addSeBeforeAbove", "all eight of its ratios" if above == 8 else f"{above} of its eight ratios")
         q = pd.read_csv(RES / "added_fc_pair.csv")
-        first, both = [k for k in q["sample"].unique() if k.startswith("without 20")]
+        first, second, both = "without 2020-05", "without 2020-06", "without 2020-05 and 2020-06"
         samples = {k: q[q["sample"] == k].set_index(["target", "h"]) for k in ("all", first, both, "before 2020", "without the pandemic")}
         r3 = lambda x: f"{x:.3f}"      # noqa: E731
         tags = dict(zip(samples, ("", " (a)", " (b)", " (c)", " (d)")))
@@ -770,12 +770,19 @@ def added() -> None:
         ip = [("IP", h) for h in (1, 3, 6)]
         if rejected["all"] or rejected["before 2020"] or rejected[both] != ip or rejected["without the pandemic"] != ip or rejected[first] != ip + [("unemployment", 3)]:
             raise ValueError("the appendix names other Clark-West tests of the US speech pair than the ones that reject")
+        p_second = q[q["sample"] == second]["Clark-West p"]
+        if p_second.min() < 0.10:
+            raise ValueError("the texts say that without June 2020 alone no Clark-West test of the US speech pair rejects")
+        mac("addPairJuneLowestP", f"{p_second.min():.4f}")
+        out = sets[both]["dropped"]
+        if len(out) != 5 or {k for k, v in out.items() if "FAVAR" in v} != {"IP 3", "IP 6", "IP 12"} or sorted(len({"FAVAR_97", "FAVAR_TEXT_97"} & set(v)) for v in out.values()) != [0, 0, 0, 0, 1]:
+            raise ValueError("the appendix says that other models leave the US confidence sets without May and June 2020")
         three = lambda v: f"{v[0]}, {v[1]} and {v[2]}"      # noqa: E731
         ratio = samples[both]["with over without"]
         for k, v in {"addMayNo": f"{may['FAVAR_97']:,.0f}", "addMayWith": f"{may['FAVAR_TEXT_97']:,.0f}", "addJuneNo": f"{june['FAVAR_97']:.0f}", "addJuneWith": f"{june['FAVAR_TEXT_97']:.0f}",
                      "addPairLow": r3(ratio.min()), "addPairHigh": r3(ratio.max()), "addPairLowestP": f"{samples['all']['Clark-West p'].min():.4f}",
                      "addPairIpP": three([f"{samples[both]['Clark-West p'][k_]:.4f}" for k_ in ip]), "addPairIpRatio": three([r3(ratio[k_]) for k_ in ip]),
-                     **{"addPairTen" + g: (WORDS[n_] if n_ else "none") for g, n_ in ((g, int((samples[s_]["Clark-West p"] < 0.10).sum())) for g, s_ in (("All", "all"), ("Both", both), ("Before", "before 2020")))},
+                     **{"addPairTen" + g: (WORDS[n_] if n_ else "none") for g, n_ in ((g, int((samples[s_]["Clark-West p"] < 0.10).sum())) for g, s_ in (("All", "all"), ("First", first), ("Both", both), ("Before", "before 2020")))},
                      "addPairSets": sets[both]["keep_every_model"], "addPairSetsFirst": sets[first]["keep_every_model"], "addPairSetsAll": int(long.sum()), "addPairSetsN": sets["sets"]}.items():
             mac(k, str(v))
         # the same comparison with other solutions of the gap filling (src.eval.added_filling)
@@ -853,10 +860,13 @@ def first_round() -> None:
             for v in versions[:3]:
                 row += [f"{x.point[(run, v, sid, 12)]:+.2f}", f"{x.point[(run, v, sid, 24)]:+.2f}", months(run, v, sid)[0]]
             lines.append(" & ".join(row + [months(run, "restricted", sid)[0] if len(versions) > 3 else ""]) + r" \\")
+    sp, after = "first_round_speeches", "first_round_speeches_after"
+    if any(meta(after, v)["point_max_root"] != meta(sp, v)["point_max_root"] for v in ("then", "corrected", "fill3")):
+        raise ValueError("the caption says that the roots of the first-round run with speeches do not depend on the place of the scores")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}",
               r"\caption{First-round runs: the Swedish FAVARs with the 2-year yield that had a largest root below one on the full sample on 18 December 2026, before the stability rule was written. As computed then, with the corrected code on the data frozen on 22 December, and the same with three factors in the gap filling. "
-              r"Response to a 25 basis point rise in the 2-year yield, per cent (unemployment: percentage points), and the months in which the 90\% band lies below or above zero. The restricted bootstrap changes only the bands and was used for the first run alone. "
-              r"In the run with speeches the scores enter just before the policy indicators. With the scores after them the roots are the same.}",
+              r"Response to a 25 basis point rise in the 2-year yield, per cent (unemployment: percentage points), and the months in which the 90\% band lies below or above zero. The restricted bootstrap changes the bands and the share of explosive draws, not the estimates, and was used for the first run alone. "
+              rf"In the run with speeches the scores enter just before the policy indicators. With the scores after them the roots are the same, and with the corrected code the band for KIX lies below zero in {months(after, 'corrected', 'KIX')[1]} months instead of {months(sp, 'corrected', 'KIX')[1]}.}}",
               r"\label{tab:firstround}", r"\end{table}"]
     (GEN / "tab_first_round.tex").write_text("\n".join(lines) + "\n")
     mac("frTwoRoot", f"{now['first_round_p2|corrected']['point_max_root']:.4f}")
@@ -864,7 +874,6 @@ def first_round() -> None:
     mac("frTwoExpl", f"{100 * now['first_round_p2|corrected']['draws_max_root_above_1']:.0f} per cent")
     for tag, h in (("Year", 12), ("TwoYears", 24)):
         mac("frTwoKix" + tag, f"{x.point[('first_round_p2', 'corrected', 'KIX', h)]:+.2f}")
-    sp = "first_round_speeches"
     for tag, v in (("Then", "then"), ("", "corrected"), ("Three", "fill3")):
         mac("frSpeechRoot" + tag, f"{meta(sp, v)['point_max_root']:.4f}")
         mac("frSpeechKixN" + tag, months(sp, v, "KIX")[1])
@@ -917,7 +926,7 @@ def counts() -> None:
         raise ValueError("the texts say that every labelled speech without a match has the label neutral")
     exploding = {(o, tg, m) for o, x in d["pair_roots"].items() for tg, y in x.items() for m, root in y.items() if root >= 1}
     if exploding != {("2020-05", tg, "FAVAR_97") for tg in ("ip", "inflation", "unemployment")} | {("2020-05", "inflation", "FAVAR_TEXT_97"), ("2020-06", "unemployment", "FAVAR_97"), ("2020-06", "unemployment", "FAVAR_TEXT_97")}:
-        raise ValueError("the appendix names other US forecasting models that explode in May and June 2020 than the ones that do")
+        raise ValueError("the appendix names other US forecasts that explode in May and June 2020 than the ones that do")
     mac("spFull", f"{s['score_of_one']:,}")
     mac("spLater", pct(s["published_in_a_later_month"]))
     for c, tag in (("sweden", "Se"), ("us", "Us")):
@@ -956,8 +965,8 @@ def speech_model_us() -> None:
 
 
 def two_origins_of_2020() -> None:
-    """What the corrected filling did to the ratios of the main US FAVAR, with and without the origins May and June 2020, from the
-    stored forecasts before and after the corrections."""
+    """What the corrected filling did to the ratios of the main US FAVAR, with every origin, without May 2020 and without May and
+    June 2020, from the stored forecasts before and after the corrections."""
     old = RES / "before_corrections_2026-12-22" / "published" / "forecasts" / "us"
     if not old.exists():
         return
@@ -968,10 +977,14 @@ def two_origins_of_2020() -> None:
         e = ((x.forecast - x.truth) ** 2).groupby([x.target, x.h, x.model]).mean().unstack() ** 0.5
         return e.FAVAR / e.AR
 
-    for tag, drop in (("", ()), ("Cut", ("2020-05", "2020-06"))):
+    for tag, drop in (("", ()), ("May", ("2020-05",)), ("Cut", ("2020-05", "2020-06"))):
         then, now = ratio(old, drop), ratio(RES / "forecasts" / "us", drop)
         mac("fcUsUnThen" + tag, f"{then[('unemployment', 12)]:.3f}"); mac("fcUsUnNow" + tag, f"{now[('unemployment', 12)]:.3f}")
-        mac("fcUsInfRise" + tag, f"{(now - then)['inflation'].max():.3f}")
+        if tag != "Cut":
+            mac("fcUsInfRise" + tag, f"{(now - then)['inflation'].max():.3f}")
+        moved = (now - then).abs()[["ip", "unemployment"]]
+        if tag and moved.max() > 0.03 or not tag and moved.min() < 0.05:
+            raise ValueError("the appendix says that the origin May 2020 accounts for nearly all of what the corrected filling does to the main US FAVAR")
 
 
 def quoted() -> None:

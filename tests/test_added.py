@@ -56,8 +56,9 @@ def test_speech_pair_with_and_without_the_origins_that_explode():
             rows.append({"origin": str(o), "data_end": str(o - 1), "target": "ip", "h": 1, "model": m, "window": w, "forecast": 1.0 - err, "truth": 1.0})
     r = A.speech_pair(pd.DataFrame(rows)).set_index("sample")
     n = 12 * 17      # origins from 2005 to 2021
-    assert r.origins.to_dict() == {"all": n, "without 2020-05": n - 1, "without 2020-05 and 2020-06": n - 2, "before 2020": 12 * 15, "without the pandemic": n - 16}
+    assert r.origins.to_dict() == {"all": n, "without 2020-05": n - 1, "without 2020-05 and 2020-06": n - 2, "without 2020-06": n - 1, "before 2020": 12 * 15, "without the pandemic": n - 16}
     assert r.FAVAR_97["all"] > 30 and r.FAVAR_97["without 2020-05"] > 3
+    assert r["2020-05 in FAVAR_97"]["without 2020-06"] > 0.99 and r["2020-06 in FAVAR_97"]["without 2020-06"] == 0
     assert r["2020-05 in FAVAR_97"]["all"] > 0.98 and r["2020-06 in FAVAR_97"]["without 2020-05"] > 0.9 and r["2020-05 in FAVAR_TEXT_97"]["all"] < 0.01
     for s in ("without 2020-05 and 2020-06", "before 2020", "without the pandemic"):
         assert r.FAVAR_97[s] == 2.0 and r.FAVAR_TEXT_97[s] == 1.0 and r["with over without"][s] == 0.5

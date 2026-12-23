@@ -12,12 +12,12 @@ A4: how many horizons have a p-value below 0.05 in the Clark-West test (one-side
 Diebold-Mariano test with the HLN correction and the Giacomini-White test on rolling windows (both two-sided), by
 country, model and target. For the two-sided tests the count is split by which forecast was more accurate.
 
-The US speech pair (windows from 1997): at the origins May and June 2020 they explode, in May the one without speeches for
-every target and the one with speeches for inflation, in June both for unemployment. Their ratios and Clark-West
-p-values are given for all origins, without the first and without both, before 2020 and without the pandemic targets, and
-the US confidence sets are counted once more without the first and without both (decisions log, 2026-12-22, the entries
-on the origin that dominates the comparison and on the blind checks). With origins left out, the variance in the test
-treats the months on either side as neighbours.
+The US speech pair (windows from 1997): at the origins May and June 2020 some of their forecasts explode, in May those
+without speeches for every target and those with speeches for inflation, in June both for unemployment. Their ratios and
+Clark-West p-values are given for all origins, without the first, without the second and without both, before 2020 and
+without the pandemic targets, and the US confidence sets are counted once more without the first and without both
+(decisions log, 2026-12-22, the entries on the origin that dominates the comparison and on the blind checks). With
+origins left out, the variance in the test treats the months on either side as neighbours.
 
 Writes reports/results/added_fc_splits.csv, added_fc_test_counts.csv, added_fc_pair.csv and added_fc_pair_sets.json.
 """
@@ -36,7 +36,7 @@ PANDEMIC = (pd.Period("2020-03", "M"), pd.Period("2021-06", "M"))
 LEVEL = 0.05
 TARGETS = ("ip", "inflation", "unemployment")
 PAIR = ("FAVAR_97", "FAVAR_TEXT_97")
-EXPLODES = ("2020-05", "2020-06")      # the origins at which the models of the pair explode
+EXPLODES = ("2020-05", "2020-06")      # the origins at which the forecasts of the pair explode for some targets
 
 
 def touches_pandemic(last_month: pd.Series, h: int) -> pd.Series:
@@ -87,7 +87,7 @@ def speech_pair(d: pd.DataFrame) -> pd.DataFrame:
             if w.empty:
                 continue
             last = d[(d.target == tg) & (d.h == h)].groupby("origin").data_end.first().reindex(w.index)
-            samples = {"all": w, **without_exploding(w), "before 2020": w[w.index < BREAK],
+            samples = {"all": w, **without_exploding(w), f"without {EXPLODES[1]}": w[w.index != EXPLODES[1]], "before 2020": w[w.index < BREAK],
                        "without the pandemic": w[~touches_pandemic(last, int(h))]}
             for name, x in samples.items():
                 sq = pd.DataFrame({m: (x["truth"] - x[m]) ** 2 for m in ("AR", *PAIR)})

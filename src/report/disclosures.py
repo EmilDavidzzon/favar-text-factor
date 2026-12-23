@@ -10,7 +10,7 @@ It changes no result. It counts, in the inputs and in the stored scores:
              BIS published in a later month, and the forecast origins whose factor changes with that; phrases counted twice
   vintages   how many FRED-MD vintages lose series because the current appendix gives them no group
   indicator  how often the policy rate moved in the window of the rule that chose the 2-year yield
-  pair_roots the largest roots of the US forecasting VARs with and without speeches at the two origins where they explode
+  pair_roots the largest roots of the US forecasting VARs with and without speeches at the two origins where some of their forecasts explode
   orders     how much the responses of the main US run change when orders and inventories are fast, as in BBE's appendix
   bands      how often the 90% bands of the local projections cover the true response in samples simulated from the
              main Swedish model

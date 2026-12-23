@@ -105,13 +105,13 @@ KIX: horizons with the FAVAR inside the band (of 49) & C2 & 7 & 8 & \textbf{9} \
 house prices: horizons with the FAVAR inside the band (of 49) & C2 & 45 & 45 & \textbf{48} \\
 \addlinespace
 \multicolumn{5}{l}{\textit{One-step estimation}} \\*
-US federal funds rate after 12 months, posterior median & B1 & -0.37 & -0.37 & \textbf{+0.07} \\
-US federal funds rate after 48 months, posterior median & B1 & -0.11 & -0.11 & \textbf{-0.03} \\
-US industrial production after 12 months, posterior median & B1 & -1.19 & -1.31 & \textbf{-0.47} \\
-US industrial production after 48 months, posterior median & B1 & +1.21 & +1.26 & \textbf{+0.08} \\
-US CPI after 12 months, posterior median & B1 & -0.35 & -0.38 & \textbf{+0.01} \\
-US CPI after 48 months, posterior median & B1 & -1.19 & -1.24 & \textbf{-0.38} \\
-US: largest split R-hat of the responses & B1 &  &  & \textbf{3.29} \\
+US federal funds rate after 12 months, posterior median & B1, C2 & -0.37 & -0.37 & \textbf{+0.07} \\
+US federal funds rate after 48 months, posterior median & B1, C2 & -0.11 & -0.11 & \textbf{-0.03} \\
+US industrial production after 12 months, posterior median & B1, C2 & -1.19 & -1.31 & \textbf{-0.47} \\
+US industrial production after 48 months, posterior median & B1, C2 & +1.21 & +1.26 & \textbf{+0.08} \\
+US CPI after 12 months, posterior median & B1, C2 & -0.35 & -0.38 & \textbf{+0.01} \\
+US CPI after 48 months, posterior median & B1, C2 & -1.19 & -1.24 & \textbf{-0.38} \\
+US: largest split R-hat of the responses & B1, C2 &  &  & \textbf{3.29} \\
 Swedish policy rate after 12 months, posterior median & B1, C2 & -0.31 & -0.29 & \textbf{+0.39} \\
 Swedish policy rate after 48 months, posterior median & B1, C2 & -0.00 & -0.01 & -0.01 \\
 Swedish GDP indicator after 24 months, posterior median & B1, C2 & +0.35 & +0.36 & \textbf{-0.85} \\
@@ -120,7 +120,7 @@ Swedish CPIF after 24 months, posterior median & B1, C2 & -0.09 & -0.08 & \textb
 Swedish CPIF after 48 months, posterior median & B1, C2 & +0.03 & +0.03 & \textbf{-0.36} \\
 KIX after 24 months, posterior median & B1, C2 & +0.21 & +0.18 & \textbf{+0.72} \\
 KIX after 48 months, posterior median & B1, C2 & +0.08 & -0.02 & \textbf{+0.46} \\
-Sweden: largest split R-hat of the responses & B1 &  &  & \textbf{1.11} \\
+Sweden: largest split R-hat of the responses & B1, C2 &  &  & \textbf{1.11} \\
 \addlinespace
 \multicolumn{5}{l}{\textit{Speeches}} \\*
 speeches & D1 & 6017 & 6017 & \textbf{5777} \\
@@ -155,9 +155,9 @@ AUC, hikes against cuts, dictionary score & D1, D2 & 0.760 & 0.760 & \textbf{0.7
 AUC, hikes against cuts, FinBERT tone & D1, D2 & 0.657 & 0.657 & \textbf{0.645} \\
 \addlinespace
 \multicolumn{5}{l}{\textit{Speeches and 2-year yields}} \\*
-Riksbank: monthly rank correlation (p-value) & D1, D9 & 0.044 (0.5113) & 0.044 (0.5088) & \textbf{0.065 (0.3148)} \\
-ECB: monthly rank correlation (p-value) & D1, D9 & 0.206 (0.0008) & 0.203 (0.0008) & \textbf{0.193 (0.0016)} \\
-Federal Reserve: monthly rank correlation (p-value) & D1, D9 & 0.035 (0.5112) & 0.034 (0.5174) & \textbf{0.040 (0.4456)} \\
+Riksbank: monthly rank correlation (p-value) & D1 & 0.044 (0.5113) & 0.044 (0.5088) & \textbf{0.065 (0.3148)} \\
+ECB: monthly rank correlation (p-value) & D1 & 0.206 (0.0008) & 0.203 (0.0008) & \textbf{0.193 (0.0016)} \\
+Federal Reserve: monthly rank correlation (p-value) & D1 & 0.035 (0.5112) & 0.034 (0.5174) & \textbf{0.040 (0.4456)} \\
 \addlinespace
 \multicolumn{5}{l}{\textit{FAVARs with speeches}} \\*
 Sweden, speeches before the indicator: correlation with the shock without speeches & D1, C2 & 0.9723 & 0.9726 & \textbf{0.9766} \\
@@ -170,7 +170,7 @@ IP: RMSE of the autoregression at 1, 3, 6 and 12 months & A2 & 35.580, 15.262, 9
 IP: DI, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.986, 1.010, 1.005, 1.231 & 0.986, 1.010, 1.005, 1.231 & \textbf{0.979, 1.017, 1.000, 1.216} \\
 IP: FAVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.984, 1.053, 1.010, 1.161 & 0.984, 1.053, 1.010, 1.161 & \textbf{0.982, 1.074, 1.046, 1.205} \\
 IP: FAVAR\_TEXT, RMSE ratio at 1, 3, 6 and 12 months & A2, C2, D1 & 0.989, 1.060, 1.020, 1.181 & 0.990, 1.060, 1.020, 1.181 & \textbf{0.989, 1.083, 1.055, 1.218} \\
-IP: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, A5 & 1.006, 1.038, 0.993, 1.288 & 1.006, 1.038, 0.993, 1.288 & \textbf{1.019, 1.048, 0.999, 1.253} \\
+IP: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, C2, A5 & 1.006, 1.038, 0.993, 1.288 & 1.006, 1.038, 0.993, 1.288 & \textbf{1.019, 1.048, 0.999, 1.253} \\
 IP: ENET, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.982, 1.024, 1.015, 1.200 & 0.982, 1.005, 1.015, 1.200 & \textbf{0.983, 1.019, 1.011, 1.217} \\
 IP: RF, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 1.023, 1.035, 0.990, 1.185 & 1.023, 1.036, 0.991, 1.193 & \textbf{1.021, 1.028, 0.984, 1.194} \\
 IP: LGBM, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 1.039, 1.067, 1.097, 1.451 & 1.040, 1.088, 1.090, 1.454 & \textbf{1.054, 1.060, 1.073, 1.442} \\
@@ -178,7 +178,7 @@ inflation: RMSE of the autoregression at 1, 3, 6 and 12 months & A2 & 4.602, 2.7
 inflation: DI, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.928, 0.975, 1.042, 1.001 & 0.928, 0.975, 1.042, 1.001 & \textbf{0.874, 0.999, 1.026, 1.014} \\
 inflation: FAVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.923, 0.878, 0.947, 0.913 & 0.923, 0.878, 0.947, 0.913 & \textbf{0.818, 0.938, 0.893, 0.932} \\
 inflation: FAVAR\_TEXT, RMSE ratio at 1, 3, 6 and 12 months & A2, C2, D1 & 0.931, 0.901, 0.976, 0.938 & 0.931, 0.901, 0.976, 0.938 & \textbf{0.822, 0.946, 0.917, 0.956} \\
-inflation: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, A5 & 0.946, 0.958, 1.067, 1.009 & 0.946, 0.958, 1.067, 1.009 & \textbf{0.749, 0.945, 0.993, 1.019} \\
+inflation: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, C2, A5 & 0.946, 0.958, 1.067, 1.009 & 0.946, 0.958, 1.067, 1.009 & \textbf{0.749, 0.945, 0.993, 1.019} \\
 inflation: ENET, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.952, 0.971, 1.021, 0.992 & 0.952, 0.971, 1.021, 0.992 & \textbf{0.765, 0.969, 0.947, 1.003} \\
 inflation: RF, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.921, 0.923, 0.976, 0.933 & 0.921, 0.923, 0.977, 0.931 & \textbf{0.738, 0.920, 0.910, 0.944} \\
 inflation: LGBM, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.932, 0.925, 0.978, 0.910 & 0.918, 0.928, 0.985, 0.910 & \textbf{0.734, 0.944, 0.918, 0.916} \\
@@ -186,7 +186,7 @@ unemployment: RMSE of the autoregression at 1, 3, 6 and 12 months & A2 & 0.388, 
 unemployment: DI, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.983, 0.879, 0.942, 1.057 & 0.983, 0.879, 0.942, 1.057 & \textbf{0.980, 0.881, 0.931, 1.057} \\
 unemployment: FAVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.942, 0.832, 0.938, 0.971 & 0.942, 0.832, 0.938, 0.971 & \textbf{0.941, 0.831, 0.945, 0.978} \\
 unemployment: FAVAR\_TEXT, RMSE ratio at 1, 3, 6 and 12 months & A2, C2, D1 & 0.946, 0.846, 0.953, 0.976 & 0.947, 0.846, 0.952, 0.976 & \textbf{0.945, 0.843, 0.959, 0.982} \\
-unemployment: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, A5 & 0.962, 0.865, 0.879, 0.809 & 0.962, 0.865, 0.879, 0.809 & \textbf{0.997, 0.885, 0.931, 0.866} \\
+unemployment: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A2, C2, A5 & 0.962, 0.865, 0.879, 0.809 & 0.962, 0.865, 0.879, 0.809 & \textbf{0.997, 0.885, 0.931, 0.866} \\
 unemployment: ENET, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 0.963, 0.899, 0.902, 0.859 & 0.963, 0.900, 0.902, 0.859 & \textbf{0.961, 0.898, 0.904, 0.851} \\
 unemployment: RF, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 1.033, 0.904, 0.963, 0.963 & 1.028, 0.904, 0.962, 0.970 & \textbf{1.030, 0.903, 0.960, 0.976} \\
 unemployment: LGBM, RMSE ratio at 1, 3, 6 and 12 months & A2, C2 & 1.030, 0.877, 0.914, 0.995 & 1.020, 0.872, 0.919, 0.999 & \textbf{1.038, 0.885, 0.936, 0.996} \\
@@ -202,21 +202,21 @@ with speeches: lowest Clark-West p-value (of 12) & D1, A2, C2 & 0.2170 & 0.2165 
 IP: RMSE of the autoregression at 1, 3, 6 and 12 months & none & 14.479, 9.983, 7.074, 5.352 & 14.479, 9.983, 7.074, 5.352 & 14.479, 9.983, 7.074, 5.352 \\
 IP: DI, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.919, 0.935, 0.984, 0.997 & 0.919, 0.935, 0.984, 0.997 & \textbf{0.968, 0.975, 1.001, 1.021} \\
 IP: FAVAR, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.906, 0.960, 1.052, 1.193 & 0.906, 0.960, 1.052, 1.193 & \textbf{0.971, 1.112, 1.217, 1.318} \\
-IP: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A5, C2 & 1.015, 1.055, 0.960, 0.932 & 1.015, 1.055, 0.960, 0.932 & \textbf{1.083, 1.175, 1.074, 0.938} \\
+IP: BVAR, RMSE ratio at 1, 3, 6 and 12 months & C2, A5 & 1.015, 1.055, 0.960, 0.932 & 1.015, 1.055, 0.960, 0.932 & \textbf{1.083, 1.175, 1.074, 0.938} \\
 IP: ENET, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.929, 0.881, 0.890, 0.994 & 0.929, 0.881, 0.890, 0.994 & \textbf{0.952, 0.895, 0.897, 0.995} \\
 IP: RF, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.930, 0.874, 0.865, 0.879 & 0.930, 0.874, 0.865, 0.879 & \textbf{0.931, 0.872, 0.865, 0.883} \\
 IP: LGBM, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.922, 0.890, 0.885, 0.915 & 0.922, 0.890, 0.885, 0.915 & \textbf{0.931, 0.894, 0.888, 0.920} \\
 inflation: RMSE of the autoregression at 1, 3, 6 and 12 months & none & 3.416, 2.867, 2.343, 2.001 & 3.416, 2.867, 2.343, 2.001 & 3.416, 2.867, 2.343, 2.001 \\
 inflation: DI, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.998, 1.052, 1.106, 1.161 & 0.998, 1.052, 1.106, 1.161 & \textbf{1.006, 1.061, 1.104, 1.168} \\
 inflation: FAVAR, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.982, 1.017, 1.000, 0.974 & 0.982, 1.017, 1.000, 0.974 & \textbf{0.989, 1.026, 1.011, 0.986} \\
-inflation: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A5, C2 & 1.000, 1.009, 0.997, 1.027 & 1.000, 1.009, 0.997, 1.027 & \textbf{1.005, 1.029, 1.007, 1.026} \\
+inflation: BVAR, RMSE ratio at 1, 3, 6 and 12 months & C2, A5 & 1.000, 1.009, 0.997, 1.027 & 1.000, 1.009, 0.997, 1.027 & \textbf{1.005, 1.029, 1.007, 1.026} \\
 inflation: ENET, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.925, 0.950, 0.967, 1.012 & 0.925, 0.950, 0.967, 1.012 & \textbf{0.927, 0.952, 0.968, 1.012} \\
 inflation: RF, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.978, 0.953, 0.874, 0.792 & 0.978, 0.953, 0.874, 0.792 & \textbf{0.980, 0.949, 0.876, 0.797} \\
 inflation: LGBM, RMSE ratio at 1, 3, 6 and 12 months & C2 & 1.019, 0.979, 0.900, 0.829 & 1.019, 0.979, 0.900, 0.829 & \textbf{1.016, 0.973, 0.901, 0.857} \\
 unemployment: RMSE of the autoregression at 1, 3, 6 and 12 months & none & 0.772, 1.307, 1.818, 2.273 & 0.772, 1.307, 1.818, 2.273 & 0.772, 1.307, 1.818, 2.273 \\
 unemployment: DI, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.865, 0.791, 0.727, 0.728 & 0.865, 0.791, 0.727, 0.728 & \textbf{0.931, 0.801, 0.738, 0.736} \\
 unemployment: FAVAR, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.815, 0.876, 0.877, 0.909 & 0.815, 0.876, 0.877, 0.909 & \textbf{0.870, 0.982, 1.038, 1.120} \\
-unemployment: BVAR, RMSE ratio at 1, 3, 6 and 12 months & A5, C2 & 0.832, 0.859, 0.772, 0.648 & 0.832, 0.859, 0.772, 0.648 & \textbf{0.825, 0.938, 0.839, 0.692} \\
+unemployment: BVAR, RMSE ratio at 1, 3, 6 and 12 months & C2, A5 & 0.832, 0.859, 0.772, 0.648 & 0.832, 0.859, 0.772, 0.648 & \textbf{0.825, 0.938, 0.839, 0.692} \\
 unemployment: ENET, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.886, 0.796, 0.716, 0.718 & 0.886, 0.796, 0.716, 0.718 & \textbf{0.926, 0.808, 0.723, 0.723} \\
 unemployment: RF, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.816, 0.815, 0.754, 0.739 & 0.816, 0.815, 0.754, 0.739 & \textbf{0.815, 0.817, 0.756, 0.743} \\
 unemployment: LGBM, RMSE ratio at 1, 3, 6 and 12 months & C2 & 0.836, 0.812, 0.759, 0.756 & 0.836, 0.812, 0.759, 0.756 & \textbf{0.825, 0.816, 0.761, 0.762} \\
@@ -232,8 +232,8 @@ inflation: FAVAR, RMSE ratio without the origins May and June 2020 (made after t
 unemployment: FAVAR, RMSE ratio without the origins May and June 2020 (made after the results) & C2 & 0.911, 0.948, 0.959, 1.062 & 0.911, 0.948, 0.959, 1.062 & \textbf{0.913, 0.957, 0.969, 1.072} \\
 \addlinespace
 \multicolumn{5}{l}{\textit{Model confidence sets}} \\*
-sets that keep every model (of 24), blocks of random length & A2, C2, A5 & 18 & 19 & \textbf{16} \\
-sets that keep every model (of 24), blocks of h months (on the published forecasts counted afterwards) & A6, A2, C2, A5 & 15 & 16 & \textbf{17} \\
+sets that keep every model (of 24), blocks of random length & A2, C2, A5, D1 & 18 & 19 & \textbf{16} \\
+sets that keep every model (of 24), blocks of h months (on the published forecasts counted afterwards) & A6, A2, C2, A5, D1 & 15 & 16 & \textbf{17} \\
 \addlinespace
 \bottomrule
 \end{longtable}
