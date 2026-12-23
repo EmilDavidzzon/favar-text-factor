@@ -7,3 +7,4 @@ One line per automated run (GitHub Actions).
 - 2026-12-20T11:03Z: ok fetch, text, ledger, monthly, report
 - 2026-12-21T11:51Z: ok fetch, text, ledger, monthly, report
 - 2026-12-22T11:39Z: ok fetch, text, ledger, monthly, report
+- 2026-12-23T11:31Z: ok text, ledger, monthly, report; failed fetch
