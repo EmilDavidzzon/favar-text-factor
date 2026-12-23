@@ -6,8 +6,8 @@
 # So: on a rejected push, rebase the bot's commit onto the new main and push again. If the rebase
 # conflicts, main changed files that this run also wrote (generated report or site files, usually), and
 # this run's outputs were built from the old code: abort, and queue one fresh run on the new main
-# instead (not again if this run is itself such a retry). The job then fails, so the Pages workflow
-# does not deploy this run's outputs.
+# instead (not again if this run is itself such a retry). The job then fails, and the Pages workflow
+# deploys main, which does not have this run's outputs.
 set -euo pipefail
 git config user.name "favar-text-factor bot"
 git config user.email "actions@users.noreply.github.com"

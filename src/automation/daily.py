@@ -1,6 +1,7 @@
 """Daily update, run by GitHub Actions (.github/workflows/daily.yml) without Claude.
 
     python -m src.automation.daily
+    python -m src.automation.daily --verdict
 
 Steps, each isolated so that one failure keeps the last good data of the others:
   1. fetch: FRED-MD (current and new vintages), SCB, Riksbank, Eurostat, ECB
@@ -8,14 +9,20 @@ Steps, each isolated so that one failure keeps the last good data of the others:
      newest one in them, src/text/bis_listing.py), scored with the frozen pipeline; rebuild the monthly factors
   3. ledger: live forecasts at a new monthly origin, scores for outcomes that arrived
   4. monthly (only when a new FRED-MD vintage or a new Swedish month arrived): panels and FAVARs
-  5. report and site data
-Every run appends one line to reports/run_log.md and writes site/data/status.json.
+  5. report: generated tables and figures, site data
+  6. pdf: the report itself; needs LaTeX, which the workflow installs before this script
+Every run appends one line to reports/run_log.md and writes site/data/status.json. A failed step does not
+fail the script, so the workflow commits what worked; its last step is --verdict, which reads status.json
+and ends the job with an error if a step failed.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import json
+import shutil
+import subprocess
+import sys
 import traceback
 from pathlib import Path
 
@@ -85,13 +92,31 @@ def report() -> None:
     site_data.main()
 
 
-def main() -> None:
+def pdf() -> None:
+    """If the report cannot be built, the page keeps the last PDF that could."""
+    subprocess.run(["make", "-C", str(REPO / "report")], check=True)
+    shutil.copy(REPO / "report" / "report.pdf", REPO / "site" / "report.pdf")
+
+
+def verdict() -> int:
+    """Exit code 1, with one error line per failed step for the Actions page, if a step of the last run failed."""
+    bad = {k: v for k, v in json.loads(STATUS.read_text())["steps"].items() if not v["ok"]}
+    for name, v in bad.items():
+        print(f"::error::daily update, step {name}: {' '.join(v['error'].split())}")
+    return 1 if bad else 0
+
+
+def main(argv: list[str] | None = None) -> None:
+    if "--verdict" in (sys.argv[1:] if argv is None else argv):
+        if code := verdict():
+            sys.exit(code)
+        return
     status = {"run_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "steps": {}}
     if STATUS.exists():
         status["last_success"] = json.loads(STATUS.read_text()).get("last_success", {})
     else:
         status["last_success"] = {}
-    for name, fn in (("fetch", fetch_all), ("text", text), ("ledger", ledger), ("monthly", monthly), ("report", report)):
+    for name, fn in (("fetch", fetch_all), ("text", text), ("ledger", ledger), ("monthly", monthly), ("report", report), ("pdf", pdf)):
         if step(name, fn, status):
             status["last_success"][name] = status["steps"][name]["at"]
     STATUS.parent.mkdir(parents=True, exist_ok=True)
