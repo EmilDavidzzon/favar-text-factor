@@ -12,7 +12,7 @@ Written by `src/eval/live.py` in the daily workflow. Rows are only ever appended
 | `target` | `ip`, `inflation` or `unemployment` (units below) |
 | `h` | horizon in months: 1, 3, 6 or 12 |
 | `model` | one of the preregistered models (`config/preregistration.yaml`) |
-| `forecast` | the forecast, in the target's unit (below); empty if the model returned none |
+| `forecast` | the forecast, in the target's unit (below); empty if the model returned none; for the model with speeches the step stops instead, writes nothing for that country and tries again the next day |
 | `input_sha256` | hash of the input data file |
 | `written_at` | when the row was written (UTC) |
 

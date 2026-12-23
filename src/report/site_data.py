@@ -84,7 +84,7 @@ def text_note(col: dict) -> str:
         note += f" (newest speech in them published {col['bulk_newest_publication']})"
     if col["from_website"]:
         n = col["from_website"]
-        note += (f" and, for the {n} speech{'es' if n != 1 else ''} published since then, from the BIS website "
+        note += (f" and, for the {n} speech{'es' if n != 1 else ''} not in them yet, from the BIS website "
                  "(the text of each speech's PDF, or of its page when there is no PDF), scored with the same frozen pipeline")
     return note + "."
 

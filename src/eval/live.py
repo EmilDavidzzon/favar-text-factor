@@ -35,6 +35,10 @@ SCORE_FIELDS = ["country", "origin", "target", "h", "model", "forecast", "outcom
 MODELS = {"sweden": R.ALL, "us": [m for m in R.ALL if m != "FAVAR_TEXT"]}
 
 
+class NoSpeechScores(RuntimeError):
+    """The speech scores do not reach the origin, so the model with speeches has no forecast."""
+
+
 def row_hash(row: dict) -> str:
     return hashlib.sha256("|".join(str(row[k]) for k in FIELDS).encode()).hexdigest()
 
@@ -98,6 +102,10 @@ def forecast_now(country: str) -> int:
             fc = R.forecasts(d, tg, h, hp, MODELS[country])
             for m in MODELS[country]:
                 v = fc.get(m)
+                if m == "FAVAR_TEXT" and (v is None or np.isnan(v)):
+                    # a row never changes once it is written, so the whole origin waits for the scores
+                    raise NoSpeechScores(f"{country} {origin}: no {m} forecast of {tg} at h = {h}, because the speech scores do not "
+                                         "reach the origin; nothing written, the next run tries again")
                 rows.append({"country": country, "origin": origin, "data_end": d["date"].strftime("%Y-%m"), "target": tg, "h": h,
                              "model": m, "forecast": "" if v is None or np.isnan(v) else f"{v:.6g}", "input_sha256": ih, "written_at": now})
     append(rows)
@@ -139,10 +147,15 @@ def score() -> int:
 
 
 def main() -> None:
+    waiting = []
     for c in ("sweden", "us"):
-        n = forecast_now(c)
-        print(f"{c}: {n} new forecasts")
+        try:
+            print(f"{c}: {forecast_now(c)} new forecasts")
+        except NoSpeechScores as e:   # the other country and the scores do not wait
+            waiting.append(str(e))
     print(f"scored: {score()}")
+    if waiting:
+        raise NoSpeechScores("; ".join(waiting))
 
 
 if __name__ == "__main__":

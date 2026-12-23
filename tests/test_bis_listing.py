@@ -213,7 +213,7 @@ def site(tmp_path, monkeypatch, pdf_lines=None, broken=()):
         return pdf if u.endswith(".pdf") else pages[slug].encode()
     monkeypatch.setattr(L, "_get", fake_get)
     bulk = pd.DataFrame({"url": ["https://www.bis.org/speeches/20260930-last-in-bulk", "https://www.bis.org/speeches/20260929-inbulk",
-                                 "https://www.bis.org/review/r260801a.htm"]})
+                                 "https://www.bis.org/review/r260801a.htm"], "title": "In bulk", "file_year": 2026})
     return bulk
 
 
@@ -249,9 +249,11 @@ def test_load_new_skips_a_speech_it_cannot_download(tmp_path, monkeypatch, no_ne
     assert "skipped for now" in capsys.readouterr().out
 
 
-def test_bulk_cutoff_is_the_newest_publication():
-    bulk = pd.DataFrame({"url": ["https://www.bis.org/review/r260813a.htm", "https://www.bis.org/speeches/20260930-x", "odd"]})
-    assert L.bulk_cutoff(bulk) == dt.date(2026, 9, 30)
+def test_the_website_is_read_from_the_newest_publication_in_the_bulk_files():
+    bulk = pd.DataFrame({"url": ["https://www.bis.org/review/r260813a.htm", "https://www.bis.org/speeches/20260930-x", "odd"], "file_year": 2026})
+    assert L.periods(bulk) == [(dt.date(2026, 9, 23), None)]
+    with pytest.raises(ValueError, match="no publication date"):
+        L.periods(pd.DataFrame({"url": ["odd"], "file_year": 2026}))
 
 
 # ------------------------------------------------------------------------- joining the bulk corpus
@@ -337,7 +339,7 @@ def test_dashboard_note_says_how_speeches_were_collected():
     col = site_data.collection(s)
     assert col == {"bulk_newest_publication": "2026-09-30", "from_website": 1}
     note = site_data.text_note(col)
-    assert "2026-09-30" in note and "the 1 speech published since then" in note and "BIS website" in note
+    assert "2026-09-30" in note and "the 1 speech not in them yet" in note and "BIS website" in note
     # scores written before the website was added have no source column
     old = site_data.collection(s.drop(columns="source"))
     assert old["from_website"] == 0 and "website" not in site_data.text_note(old)

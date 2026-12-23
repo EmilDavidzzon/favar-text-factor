@@ -42,11 +42,15 @@ INSTITUTIONS = {
 }
 
 
-def year_file(year: int, today: dt.date | None = None, raw_root: Path = RAW_ROOT, refresh: bool = False) -> Path:
+def year_file(year: int, today: dt.date | None = None, raw_root: Path = RAW_ROOT, refresh: bool = False) -> Path | None:
     """Path of the year's zip, downloading it if today's copy is not cached.
 
     Past years are reused from any earlier download unless refresh is set; the current and the
     previous year are downloaded again once per day, since the BIS keeps adding speeches.
+
+    None if the current year has no file yet. The BIS posts the first one some time into the year; until then the
+    year's speeches come from the website (load_corpus with listing=True). Any other failure raises, and so does a
+    file that was there before and is gone.
     """
     today = today or dt.date.today()
     fname = f"speeches-{year}.zip"
@@ -59,6 +63,9 @@ def year_file(year: int, today: dt.date | None = None, raw_root: Path = RAW_ROOT
             return old[-1]
     time.sleep(1.0)
     r = requests.get(BASE + fname, timeout=300)
+    if r.status_code == 404 and year == today.year and not list((raw_root / SOURCE).glob(f"*/{fname}")):
+        print(f"BIS {fname}: no file for {year} yet")
+        return None
     if r.status_code != 200:
         raise RuntimeError(f"BIS {fname}: HTTP {r.status_code}")
     return save_raw(SOURCE, fname, r.content, BASE + fname, "speeches", today, raw_root=raw_root)
@@ -235,7 +242,7 @@ def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb
                 raw_root: Path = RAW_ROOT) -> pd.DataFrame:
     """All speeches by the kept institutions, with dates, institution, language flag and text.
 
-    With listing=True, speeches published after the newest one in the bulk files are added from the
+    With listing=True, speeches published on days that the bulk files do not cover are added from the
     BIS website (src/text/bis_listing.py). Column `source` says where a row comes from ("bulk" or
     "listing"); where both have a speech, the bulk row is kept, by URL and by text.
     """
@@ -243,8 +250,11 @@ def load_corpus(years=None, today: dt.date | None = None, keep=("riksbank", "ecb
     years = years or range(FIRST_YEAR, today.year + 1)
     out, urls = [], []
     for y in years:
-        df = read_year(year_file(y, today, raw_root=raw_root))
-        urls.append(df[["url"]])
+        path = year_file(y, today, raw_root=raw_root)
+        if path is None:
+            continue
+        df = read_year(path)
+        urls.append(df[["url", "title"]].assign(file_year=y))
         df = tag(clean_page_dumps(df), keep)
         df["file_year"] = y
         out.append(df)
