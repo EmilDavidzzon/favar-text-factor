@@ -118,7 +118,7 @@
 
 - {key: jorda2005estimation, wp_version: "U.C. Davis Working Paper 03-08 (``Model-Free Impulse Responses'', 2003)", check: crossref, doi: 10.1257/0002828053828518, first: Jord, year: 2005, title: "Estimation and Inference of Impulse Responses by Local Projections"}
 - {key: diebold1995comparing, wp_version: "NBER Technical Working Paper 169 (1994)", check: crossref, first: Diebold, year: 1995, title: "Comparing Predictive Accuracy"}
-- {key: harvey1997testing, check: crossref, first: Harvey, year: 1997, title: "Testing the equality of prediction mean squared errors"}
+- {key: harvey2017forecast, wp_version: "Granger Centre Discussion Paper 17/03 (2017)", check: crossref, doi: 10.1016/j.ijforecast.2017.05.001, first: Harvey, year: 2017, title: "Forecast evaluation tests and negative long-run variance estimates in small samples"}
 - {key: giacomini2006tests, check: crossref, first: Giacomini, year: 2006, title: "Tests of Conditional Predictive Ability"}
 - {key: hansen2011model, wp_version: "Federal Reserve Bank of Atlanta Working Paper 2005-7a (2009)", check: crossref, doi: 10.3982/ECTA5771, authors_from_doi: 10.2139/ssrn.522382, first: Hansen, year: 2011, title: "The Model Confidence Set"}
 - {key: clark2001tests, author_override: "Clark, Todd E. and McCracken, Michael W.",
