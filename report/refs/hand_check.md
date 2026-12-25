@@ -43,12 +43,16 @@ Emil supplied full texts for six references on the hand-check list. None of them
 - **Diebold-Mariano description (documentation fix, Emil's review before merging):** the design section and the appendix said nested pairs get the Clark-West test and other pairs the Diebold-Mariano test, but `src/eval/evaluate.py` runs Diebold-Mariano with the HLN correction against the autoregression for every model, nested ones included (the table captions already said so). Both now describe what the code does and add that for nested pairs the Diebold-Mariano test is undersized (Clark and McCracken, WP p. 15), so the Clark-West test is the one to use for them. No test or result changed, and no sentence in the report draws a conclusion from a Diebold-Mariano result on a nested pair.
 - None of the changed sentences is in Emil's rewritten paragraphs (abstract, introduction, the readings in the results, discussion, conclusion).
 
-## Not checked against a full text (Emil)
+## Seventh run, 25 December 2026: the last three references
 
-Three references, whose claims stay cut back to what the abstract or title supports:
+Emil supplied the published versions of two of the three references that had been checked only against an abstract or a title. They are not in the repository.
 
-1. Mumtaz and Surico (2009): no open version found. Abstract only.
-2. Huang, Wang and Yang (2023): no open version found; the HKUST page links only to Wiley. Abstract only.
-3. Harvey, Leybourne and Newbold (1997): no open version found. Title only.
+- **Published version read:** Mumtaz and Surico (2009), pp. 71-74, and Huang, Wang and Yang (2023), the abstract, the results in the introduction and Table 1 (p. 815). Both support the claims as they stood, which now have page references.
+- **Replaced:** Harvey, Leybourne and Newbold (1997) could not be obtained. The report still names the authors of the correction but cites Harvey, Leybourne and Whitehouse (2017), where it is given in section 2. That was read in the working-paper version, Granger Centre Discussion Paper 17/03.
+- **Found while checking:** the original test leaves the autocovariances up to lag h - 1 unweighted (WP pp. 3-4), while `dm_hln` in `src/eval/stats.py` gives them Bartlett weights, as the preregistration says. One sentence in the appendix now says so. No code, test or result changed.
 
-Also open: Stock and Watson (2002, JBES), whose earlier, more specific claim (215 series; small VARs) is only in the published abstract; the JBES article on scholar.harvard.edu refuses the build. The report now uses the narrower claim that the working paper supports. `stock2016dynamic` and `araci2019finbert` remain out of the references and uncited.
+Every reference that the report cites has now been checked against a full text, in the version that the claims table names.
+
+## Still open
+
+Stock and Watson (2002, JBES), whose earlier, more specific claim (215 series; small VARs) is only in the published abstract; the JBES article on scholar.harvard.edu refuses the build. The report now uses the narrower claim that the working paper supports. `stock2016dynamic` and `araci2019finbert` remain out of the references and uncited.
