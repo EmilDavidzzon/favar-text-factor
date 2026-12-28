@@ -104,6 +104,30 @@ def test_a_missing_page_is_not_asked_for_again(source, server, tmp_path):
     assert len(asked) == 1
 
 
+def test_statistics_sweden_is_asked_again_after_a_400(server, tmp_path):
+    """SCB refused good requests with a 400 on 28 December 2026. Elsewhere a 400 stays final."""
+    answers, asked = server
+    answers += [Answer(400), Answer(400), Answer()]
+    assert FETCHERS["Statistics Sweden"](tmp_path).ok and len(asked) == 3
+
+
+def test_a_query_that_statistics_sweden_keeps_refusing_raises(server, tmp_path):
+    answers, asked = server
+    answers += [Answer(400, b"Bad Request")]
+    with pytest.raises(scb.ScbError, match="400 Bad Request"):
+        FETCHERS["Statistics Sweden"](tmp_path)
+    assert len(asked) == 5
+
+
+@pytest.mark.parametrize("source", [s for s in FETCHERS if s != "Statistics Sweden"])
+def test_a_400_from_another_source_is_final(source, server, tmp_path):
+    answers, asked = server
+    answers += [Answer(400)]
+    with pytest.raises((requests.HTTPError, RuntimeError)):
+        FETCHERS[source](tmp_path)
+    assert len(asked) == 1
+
+
 def test_a_download_that_breaks_off_starts_again(server, tmp_path):
     class Broken(Answer):
         def iter_content(self, chunk_size):

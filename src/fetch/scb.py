@@ -4,7 +4,9 @@ A table is addressed by its path in SCB's subject tree, e.g.
 ``NV/NV0402/NV0402A/IPI2010KedjM``. A query selects values for each
 variable; the response is JSON-stat 2.0. SCB allows about 10 calls per 10
 seconds per IP, so calls are spaced by at least 1.1 seconds; timeouts and 429
-or 5xx responses are tried again (src/fetch/retry.py).
+or 5xx responses are tried again (src/fetch/retry.py). So is 400: on 28 December
+2026 SCB refused requests with "400 Bad Request" that it answered when they were
+made again, for a different table in each of two runs.
 
 Each response is saved under data/raw/scb/<download date>/ together with the
 query that produced it, and reused if the same query was already made today.
@@ -21,7 +23,7 @@ import pandas as pd
 import requests
 
 from src.fetch.cache import RAW_ROOT, cached_today, query_key, save_raw
-from src.fetch.retry import with_retries
+from src.fetch.retry import PASSING, with_retries
 
 BASE = "https://api.scb.se/OV0104/v1/doris/en/ssd/"
 SOURCE = "scb"
@@ -44,7 +46,7 @@ def _request(session: requests.Session, method: str, url: str, **kw) -> requests
     def send():
         _pace()
         return session.request(method, url, timeout=120, **kw)
-    r = with_retries(send, tries=5)
+    r = with_retries(send, tries=5, wait=10, passing=(400, *PASSING))   # a query that is really wrong still fails, 100 s later
     if not r.ok:
         raise ScbError(f"SCB {method} {url} failed: {r.status_code} {r.text[:200]}")
     return r
