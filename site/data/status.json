@@ -1,47 +1,50 @@
 {
- "run_at": "2026-12-27T11:12Z",
+ "run_at": "2026-12-28T13:11Z",
  "steps": {
   "fetch_us": {
    "ok": true,
-   "at": "2026-12-27T11:13Z"
+   "at": "2026-12-28T13:11Z"
   },
   "fetch_sweden": {
-   "ok": true,
-   "at": "2026-12-27T11:18Z"
+   "ok": false,
+   "at": "2026-12-28T13:12Z",
+   "error": "ScbError: SCB GET https://api.scb.se/OV0104/v1/doris/en/ssd/NV/NV0402/NV0402A/IPI2010KedjM failed: 400 Bad Request"
   },
   "fetch_euro_area": {
    "ok": true,
-   "at": "2026-12-27T11:19Z"
+   "at": "2026-12-28T13:16Z"
   },
   "text": {
    "ok": true,
-   "at": "2026-12-27T11:22Z"
+   "at": "2026-12-28T13:20Z"
   },
   "ledger": {
-   "ok": true,
-   "at": "2026-12-27T11:22Z"
+   "ok": false,
+   "at": "2026-12-28T13:20Z",
+   "error": "RuntimeError: sweden: FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/favar-text-factor/favar-text-factor/data/processed/sweden_levels.csv'; scores: FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/favar-text-factor/favar-text-factor/data/processe"
   },
   "monthly": {
-   "ok": true,
-   "at": "2026-12-27T11:22Z"
+   "ok": false,
+   "at": "2026-12-28T13:20Z",
+   "error": "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/favar-text-factor/favar-text-factor/data/processed/sweden_levels.csv'"
   },
   "report": {
    "ok": true,
-   "at": "2026-12-27T11:22Z"
+   "at": "2026-12-28T13:20Z"
   },
   "pdf": {
    "ok": true,
-   "at": "2026-12-27T11:23Z"
+   "at": "2026-12-28T13:20Z"
   }
  },
  "last_success": {
-  "text": "2026-12-27T11:22Z",
+  "text": "2026-12-28T13:20Z",
   "ledger": "2026-12-27T11:22Z",
   "monthly": "2026-12-27T11:22Z",
-  "report": "2026-12-27T11:22Z",
-  "fetch_us": "2026-12-27T11:13Z",
+  "report": "2026-12-28T13:20Z",
+  "fetch_us": "2026-12-28T13:11Z",
   "fetch_sweden": "2026-12-27T11:18Z",
-  "fetch_euro_area": "2026-12-27T11:19Z",
-  "pdf": "2026-12-27T11:23Z"
+  "fetch_euro_area": "2026-12-28T13:16Z",
+  "pdf": "2026-12-28T13:20Z"
  }
 }
