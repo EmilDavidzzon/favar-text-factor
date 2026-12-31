@@ -30,9 +30,9 @@
       "neutral": -0.02
     },
     "auc_hawkish_vs_dovish": 0.51,
-    "exact_agreement_terciles": 0.326,
+    "exact_agreement_terciles": 0.333,
     "tercile_cut_points": [
-      -0.1254,
+      -0.1255,
       0.0752
     ],
     "by_institution_spearman": {
@@ -72,9 +72,9 @@
       "neutral": 0.025
     },
     "auc_hawkish_vs_dovish": 0.616,
-    "exact_agreement_terciles": 0.375,
+    "exact_agreement_terciles": 0.379,
     "tercile_cut_points": [
-      -0.1254,
+      -0.1255,
       0.0752
     ],
     "by_institution_spearman": {
@@ -116,7 +116,7 @@
     "auc_hawkish_vs_dovish": 0.733,
     "exact_agreement_terciles": 0.424,
     "tercile_cut_points": [
-      -0.1254,
+      -0.1255,
       0.0752
     ],
     "by_institution_spearman": {
