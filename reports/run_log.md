@@ -21,3 +21,4 @@ One line per automated run (GitHub Actions).
 - 2026-12-29T12:36Z: ok fetch_us, fetch_sweden, fetch_euro_area, text, ledger, monthly, report, pdf
 - 2026-12-30T11:56Z: ok fetch_us, fetch_sweden, fetch_euro_area, text, ledger, monthly, report, pdf
 - 2026-12-31T12:22Z: ok fetch_us, fetch_sweden, fetch_euro_area, text, ledger, monthly, report, pdf
+- 2027-01-01T13:03Z: ok fetch_us, fetch_sweden, fetch_euro_area, text, ledger, monthly, report, pdf
